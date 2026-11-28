@@ -1,5 +1,8 @@
 # BuchstabSwitchingK2 (`1 + 2`, Pure GRH + Unconditional Kernel)
 
+> *Dedicated to the 60th Anniversary of Chen's Theorem (1966–2026): Mathematics for the Millions.*  
+> *致陈氏定理提出60周年：为百万人的数学*
+
 Lean 4 / Mathlib formalization and zero-float 90-digit interval certification for pure-GRH
 and unconditional kernel `1 + 2` results (`AllEvenPrimePlusAlmostPrime 2`), completely free of
 beyond-$\sqrt{N}$ or sub-$\sqrt{N}$ cancellation conjectures.

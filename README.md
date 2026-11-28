@@ -4,6 +4,9 @@
 
 # buchstab-switching
 
+> *Dedicated to the 60th Anniversary of Chen's Theorem (1966–2026): Mathematics for the Millions.*  
+> *致陈氏定理提出60周年：为百万人的数学*
+
 Explicit conditional Chen-type representations $N = p + m$ for **every** even integer $N \ge 4$
 under the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions, with no "sufficiently
 large" threshold. The repository is split symmetrically into two verified packages plus shared
