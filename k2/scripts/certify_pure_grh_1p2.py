@@ -6,9 +6,11 @@ for Pure-GRH `1 + 2` Smooth Positivity Frontiers:
   2) 1-Step Variable Strip Weight LP (`pure_grh_quad_lp_witness.json`)
   3) 2-Step Quadratic Role Reversal + `S_4` LP (`pure_grh_quad_lp_witness.json`)
 
-Runs against BOTH conservative Parzen `delta = 1/25` explicit-formula constants
-(`k1_hat = 4`, `k0_hat = 11`) AND Lean-proved literature-premise-free `polySplineKernel`
-constants (`k1_hat = 688`, `k0_hat = 84741000`).
+Runs against conservative Parzen `delta = 1/25` explicit-formula constants (`k1_hat = 4`,
+`k0_hat = 11`), Lean-proved literature-premise-free `polySplineKernel` constants
+(`k1_hat = 688`, `k0_hat = 84741000`), and Lean-proved literature-premise-free `bochnerKernel`
+constants (`k1_hat = 3/2`, `k0_hat = 96`) under both `c_mod = 1` and odd-squarefree
+`c_mod = 41/100`.
 """
 
 from __future__ import annotations
@@ -191,11 +193,11 @@ def smooth_theta_bounds_iv(
     rem_a_frac: Fraction,
     k1_hat: Iv,
     k0_hat: Iv,
-    u_factor: int = 1,
+    u_factor: Fraction = Fraction(1, 1),
 ) -> tuple[Iv, Iv, Iv, Iv]:
     ln_n_lo = Iv(exp10, exp10) * LN_10
     rem_a_iv = Iv.from_frac(rem_a_frac)
-    rhs = Iv.from_frac(Fraction(1, 2)) * ln_n_lo + ln_iv(Iv(u_factor, u_factor) * rem_a_iv * U_MIN / ln_n_lo)
+    rhs = Iv.from_frac(Fraction(1, 2)) * ln_n_lo + ln_iv(Iv.from_frac(u_factor) * rem_a_iv * U_MIN / ln_n_lo)
     ln_d_est = rhs - ln_iv(k1_hat * Iv.from_frac(Fraction(1, 2)) * ln_n_lo + k0_hat)
     for _ in range(6):
         ln_d_est = rhs - ln_iv(k1_hat * Iv(ln_d_est.hi, ln_d_est.hi) + k0_hat)
@@ -474,7 +476,15 @@ def verify_combinatorial_dominance_exact(
     return n_sf, n_nsf
 
 
-def certify_const_1step(exp10: int, beta_f: Fraction, k1_hat: Iv, k0_hat: Iv, f_lb_iv, F_ub_iv, u_factor: int = 1) -> dict:
+def certify_const_1step(
+    exp10: int,
+    beta_f: Fraction,
+    k1_hat: Iv,
+    k0_hat: Iv,
+    f_lb_iv,
+    F_ub_iv,
+    u_factor: Fraction = Fraction(1, 1),
+) -> dict:
     rem_a_f = Fraction(1, 25)
     th_a, th_b, ln_n_lo, rem_b = smooth_theta_bounds_iv(exp10, rem_a_f, k1_hat, k0_hat, u_factor=u_factor)
     beta_iv = Iv.from_frac(beta_f)
@@ -483,19 +493,21 @@ def certify_const_1step(exp10: int, beta_f: Fraction, k1_hat: Iv, k0_hat: Iv, f_
     m_b = Iv.from_frac(Fraction(1, 2)) * (TWO_EG / th_b) * eval_IB_strip_iv(beta_f, Fraction(1, 3), Fraction(1, 3), n_u1=40)
     q2_loss = q2_edge_loss_iv(ln_n_lo, beta_f)
     err = m_aq + m_b + Iv.from_frac(rem_a_f) + rem_b + q2_loss
-    net = Iv(m_a.lo, m_a.lo) - Iv(err.hi, err.hi)
+    main_lb_str = fmt_dec(m_a.lo, 6, ROUND_FLOOR)
+    err_ub_str = fmt_dec(err.hi, 6, ROUND_CEILING)
+    net_aligned = Iv.from_str(main_lb_str) - Iv.from_str(err_ub_str)
     return {
         "exp10": exp10,
         "beta": f"{beta_f.numerator}/{beta_f.denominator}",
         "theta_a_lo": fmt_dec(th_a.lo, 6, ROUND_FLOOR),
         "theta_b_lo": fmt_dec(th_b.lo, 6, ROUND_FLOOR),
-        "main_lb": fmt_dec(m_a.lo, 6, ROUND_FLOOR),
+        "main_lb": main_lb_str,
         "m_aq_ub": fmt_dec(m_aq.hi, 6, ROUND_CEILING),
         "m_b_ub": fmt_dec(m_b.hi, 6, ROUND_CEILING),
-        "err_ub": fmt_dec(err.hi, 6, ROUND_CEILING),
-        "net_lo": fmt_dec(net.lo, 6, ROUND_FLOOR),
-        "net_lo_dec": net.lo,
-        "pass": bool(net.lo > D_ZERO),
+        "err_ub": err_ub_str,
+        "net_lo": fmt_dec(net_aligned.lo, 6, ROUND_FLOOR),
+        "net_lo_dec": net_aligned.lo,
+        "pass": bool(net_aligned.lo > D_ZERO),
     }
 
 
@@ -505,7 +517,7 @@ def certify_witness_record(
     k0_hat: Iv,
     f_lb_iv,
     F_ub_iv,
-    u_factor: int,
+    u_factor: Fraction,
     expect_unit_w1z: bool = False,
 ) -> dict:
     exp10 = int(w_dict["exp10"])
@@ -667,7 +679,14 @@ def certify_witness_record(
     }
 
 
-def bsearch_const_threshold(betas: list[Fraction], k1_hat: Iv, k0_hat: Iv, u_factor: int, lo_e: int, hi_e: int) -> tuple[dict, list[dict]]:
+def bsearch_const_threshold(
+    betas: list[Fraction],
+    k1_hat: Iv,
+    k0_hat: Iv,
+    u_factor: Fraction,
+    lo_e: int,
+    hi_e: int,
+) -> tuple[dict, list[dict]]:
     cache: dict[int, dict] = {}
 
     def eval_at(e: int) -> dict:
@@ -710,8 +729,10 @@ def main() -> None:
     witness_db = json.loads(witness_path.read_text(encoding="utf-8"))
 
     configs = [
-        ("parzen_delta_1_25", Iv(4, 4), Iv(11, 11), 1),
-        ("polyspline_uncond_ef", Iv(688, 688), Iv(84741000, 84741000), 1),
+        ("parzen_delta_1_25", Iv(4, 4), Iv(11, 11), Fraction(1, 1)),
+        ("polyspline_uncond_ef", Iv(688, 688), Iv(84741000, 84741000), Fraction(1, 1)),
+        ("bochner_uncond_ef", Iv.from_frac(Fraction(3, 2)), Iv(96, 96), Fraction(1, 1)),
+        ("bochner_sqfree_uncond_ef", Iv.from_frac(Fraction(3, 2)), Iv(96, 96), Fraction(100, 41)),
     ]
     out: dict = {"ast_audit": ast_info, "regimes": {}}
     for label, k1, k0, ufac in configs:

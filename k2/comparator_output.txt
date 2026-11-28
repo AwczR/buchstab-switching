@@ -7,9 +7,9 @@ Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
 [exit 0]
 == build Challenge & BuchstabSwitchingK2
 $ lake build Challenge BuchstabSwitchingK2
-⚠ [7391/7724] Replayed Challenge
+⚠ [7391/7948] Replayed Challenge
 warning: Challenge.lean:57:8: declaration uses `sorry`
-⚠ [7813/8421] Replayed BuchstabSwitchingK2.Sieve.ChenSwitching.Lemma21Hook
+⚠ [7812/7948] Replayed BuchstabSwitchingK2.Sieve.ChenSwitching.Lemma21Hook
 warning: BuchstabSwitchingK2/Sieve/ChenSwitching/Lemma21Hook.lean:88:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
@@ -18,7 +18,7 @@ warning: BuchstabSwitchingK2/Sieve/ChenSwitching/Lemma21Hook.lean:90:10: `if_neg
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-⚠ [8191/8421] Replayed BuchstabSwitchingK2.Sieve.WeightedSmoothedSwitching
+⚠ [8191/8439] Replayed BuchstabSwitchingK2.Sieve.WeightedSmoothedSwitching
 warning: BuchstabSwitchingK2/Sieve/WeightedSmoothedSwitching.lean:260:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
@@ -43,7 +43,7 @@ warning: BuchstabSwitchingK2/Sieve/WeightedSmoothedSwitching.lean:274:12: `if_ne
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-⚠ [8211/8421] Replayed BuchstabSwitching.Core.ShiftedPrimes
+⚠ [8211/8439] Replayed BuchstabSwitching.Core.ShiftedPrimes
 warning: BuchstabSwitching/Core/ShiftedPrimes.lean:61:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
 If you'd rather continue using `push_neg` in your project, you can implement it as follows:
 ```
@@ -72,7 +72,7 @@ open Lean.Parser.Tactic in
 macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
   `(tactic| push $cfg:optConfig Not $[$loc]?)
 ```
-⚠ [8213/8421] Replayed BuchstabSwitching.Sieve.OneStepSwitching
+⚠ [8213/8439] Replayed BuchstabSwitching.Sieve.OneStepSwitching
 warning: BuchstabSwitching/Sieve/OneStepSwitching.lean:63:8: `push_neg` has been deprecated. Prefer using `push Not` instead.
 If you'd rather continue using `push_neg` in your project, you can implement it as follows:
 ```
@@ -87,7 +87,7 @@ open Lean.Parser.Tactic in
 macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
   `(tactic| push $cfg:optConfig Not $[$loc]?)
 ```
-ℹ [8239/8421] Replayed BuchstabSwitching.Sieve.BuchstabFunctions.Monotonicity
+ℹ [8239/8439] Replayed BuchstabSwitching.Sieve.BuchstabFunctions.Monotonicity
 info: BuchstabSwitching/Sieve/BuchstabFunctions/Monotonicity.lean:378:45: Try this:
   [apply] ring_nf
   
@@ -100,7 +100,7 @@ info: BuchstabSwitching/Sieve/BuchstabFunctions/Monotonicity.lean:378:45: Try th
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-⚠ [8265/8421] Replayed BuchstabSwitching.Sieve.SelbergLambdaSq
+⚠ [8265/8439] Replayed BuchstabSwitching.Sieve.SelbergLambdaSq
 warning: BuchstabSwitching/Sieve/SelbergLambdaSq.lean:38:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
@@ -111,19 +111,19 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: BuchstabSwitching/Sieve/SelbergLambdaSq.lean:57:70: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-⚠ [8323/8421] Replayed BuchstabSwitchingK2.External.SmoothedBilinearDispersion
+⚠ [8323/8439] Replayed BuchstabSwitchingK2.External.SmoothedBilinearDispersion
 warning: BuchstabSwitchingK2/External/SmoothedBilinearDispersion.lean:194:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
 
 Hint: Replace the deprecated name:
   d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-ℹ [8331/8421] Replayed BuchstabSwitchingK2.Main
+ℹ [8331/8439] Replayed BuchstabSwitchingK2.Main
 info: BuchstabSwitchingK2/Main.lean:112:0: 'BuchstabSwitchingK2.even_eq_prime_add_omegaMult_le_two_above_ray' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 info: BuchstabSwitchingK2/Main.lean:113:0: 'BuchstabSwitchingK2.chen_above_ray_of_premises' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: BuchstabSwitchingK2/Main.lean:114:0: 'BuchstabSwitchingK2.even_eq_prime_add_omegaMult_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: BuchstabSwitchingK2/Main.lean:115:0: 'BuchstabSwitchingK2.all_even_one_plus_two_of_premises' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [8339/8421] Replayed BuchstabSwitchingK2.External.KernelSieveAssemblyK2
+⚠ [8339/8439] Replayed BuchstabSwitchingK2.External.KernelSieveAssemblyK2
 warning: BuchstabSwitchingK2/External/KernelSieveAssemblyK2.lean:490:50: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
@@ -168,20 +168,85 @@ warning: BuchstabSwitchingK2/External/KernelSieveAssemblyK2.lean:685:10: `if_neg
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-⚠ [8417/8421] Replayed BuchstabSwitchingK2.PureGRHShowcaseK2
-warning: BuchstabSwitchingK2/PureGRHShowcaseK2.lean:191:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+⚠ [8417/8439] Replayed BuchstabSwitchingK2.External.SmoothExplicitFormula.BochnerKernel
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:179:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:534:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: BuchstabSwitchingK2/PureGRHShowcaseK2.lean:577:77: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:535:4: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: BuchstabSwitchingK2/PureGRHShowcaseK2.lean:647:77: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:563:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-Build completed successfully (8421 jobs).
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:596:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:609:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:630:37: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:646:35: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:692:30: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:726:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:728:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:852:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:963:37: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:972:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:1055:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/External/SmoothExplicitFormula/BochnerKernel.lean:1146:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [8435/8439] Replayed BuchstabSwitchingK2.PureGRHShowcaseK2
+warning: BuchstabSwitchingK2/PureGRHShowcaseK2.lean:197:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/PureGRHShowcaseK2.lean:583:77: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: BuchstabSwitchingK2/PureGRHShowcaseK2.lean:653:77: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Build completed successfully (8439 jobs).
 [exit 0]
 == axioms check
 $ lake env lean AxiomsCheckK2.lean
@@ -197,6 +262,10 @@ $ lake env lean AxiomsCheckK2.lean
 'chen_above_parzen_quad_smooth_pure_grh'' depends on axioms: [propext, Classical.choice, Quot.sound]
 'chen_above_polySpline_varWeight_pure_grh'' depends on axioms: [propext, Classical.choice, Quot.sound]
 'chen_above_polySpline_quad_pure_grh'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'chen_above_bochner_varWeight_pure_grh'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'chen_above_bochner_quad_pure_grh'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'chen_above_bochner_sqfree_varWeight_pure_grh'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'chen_above_bochner_sqfree_quad_pure_grh'' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BuchstabSwitchingK2.omegaMult_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BuchstabSwitchingK2.omegaMult_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BuchstabSwitchingK2.pow_omegaMult_le_of_prime_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -562,6 +631,91 @@ $ lake env lean AxiomsCheckK2.lean
  Classical.choice,
  Quot.sound]
 'BuchstabSwitchingK2.PureGRH.chen_above_polySpline_quad_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.External.combinedModuli_odd_squarefree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BuchstabSwitchingK2.External.card_combinedModuli_le_sqfree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BuchstabSwitchingK2.External.abs_combined_rem_le_of_smoothEF_sqfree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.integral_bochnerKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.mellinBochner_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.mellinBochnerAux_one_sub' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.mellinBochnerAux_crit_re_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.norm_mellinBochner_crit_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.integral_mellinBochnerAux_three_halves' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.digamma_eq_gaussDigamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.norm_digamma_le_of_half_le_re' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.norm_digamma_le_of_quarter_le_re' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.logDeriv_Gammaℝ_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.norm_logDeriv_gammaFactor_three_halves_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.bochner_zero_sum_bound_primitive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.bochner_zero_sum_bound_zeta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_primitiveSmoothEF' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_principalSmoothPNT' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.bochnerKernel_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BuchstabSwitchingK2.PureGRH.pureGRHBochnerConstRayCert_valid' depends on axioms: [propext]
+'BuchstabSwitchingK2.PureGRH.pureGRHBochnerVarWeightRayCert_valid' depends on axioms: [propext]
+'BuchstabSwitchingK2.PureGRH.pureGRHBochnerQuadRayCert_valid' depends on axioms: [propext]
+'BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeConstRayCert_valid' depends on axioms: [propext]
+'BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeVarWeightRayCert_valid' depends on axioms: [propext]
+'BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeQuadRayCert_valid' depends on axioms: [propext]
+'BuchstabSwitchingK2.PureGRH.chen_above_bochner_const_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.chen_above_bochner_varWeight_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.chen_above_bochner_quad_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.chen_above_sqfree_const_smooth_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.chen_above_sqfree_varWeight_smooth_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_const_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_varWeight_pure_grh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_quad_pure_grh' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 'all_even_one_plus_two' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

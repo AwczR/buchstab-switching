@@ -28,25 +28,49 @@ beyond-$\sqrt{N}$ or sub-$\sqrt{N}$ cancellation conjectures.
     (`Barriers.adversarial_*_balance_nonpos`);
   - Unconditional multiplicative large sieve (`multiplicativeLargeSieve`), smoothed bilinear
     dispersion eliminating the $B_N$ parity error above $10^{50}$ (`smoothedBilinearDispersion`),
-    Selberg $\Lambda^2$ / $L^1$ bounds (`SelbergL1Cancellation.lean`), and primitive-character
-    1D explicit-formula reductions (`CitedPremisesK2.lean`, `KernelSieveAssemblyK2.lean`);
-  - **Complex-Analytic Proof of `SmoothExplicitFormulaLiteraturePremise` (`External/SmoothExplicitFormula/`)**:
-    - `KernelMellinDecay.lean`: general Mellin holomorphy, vertical integrability, universal
-      Fourier–Mellin uncertainty bounds (`sqrt_mul_abs_le_inv_two_pi_mellin_l1`,
-      `mass_le_two_sub_sqrt_mul_mellin_l1`), and explicit normalized $C^2$ spline
-      `polySplineKernel` (`integral_polySplineKernel = 1`, `O(|t|^{-2})` and `O(|t|^{-3})`
-      IBP Mellin bounds);
-    - `RectangleResidueMultiplicity.lean`, `MellinDirichletIdentity.lean`,
-      `RightHalfPlaneLandau.lean`, and `PrimitiveExplicitFormulaProof.lean`: Cauchy rectangle
-      residue identity with arbitrary zero multiplicity, $\sigma = 3/2$ Mellin–Dirichlet vertical
-      inversion, single-disk Blaschke + Borel–Carathéodory right-half-plane zero-density and
-      logarithmic-derivative bounds, and right-half-plane contour shifting ($\sigma_0 = 3/2 \to
-      \sigma_1 = 1/4$) proving `polySplineKernel_principalSmoothPNT`,
-      `polySplineKernel_primitiveSmoothEF`, and `polySplineKernel_smoothExplicitFormula` directly
-      from `UpstreamGRHPremise` (`DirichletLNonvanishingRightOfHalf`).
+    Selberg $\Lambda^2$ / $L^1$ bounds (`SelbergL1Cancellation.lean`), primitive-character
+    1D explicit-formula reductions (`CitedPremisesK2.lean`, `KernelSieveAssemblyK2.lean`), and
+    odd-squarefree sieve modulus density bounds (`card_combinedModuli_le_sqfree` with factor
+    $41 / 100$ and `abs_combined_rem_le_of_smoothEF_sqfree`);
+  - **Complex-Analytic Proofs of `SmoothExplicitFormulaLiteraturePremise` (`External/SmoothExplicitFormula/`)**:
+    - `BochnerKernel.lean` & `BochnerWeilExplicitFormula.lean`: positive-definite $C^2$
+      autoconvolution kernel `bochnerKernel` (`δ = 1/50`, `∫_0^1 Φ = 1`, `Φ_max ≤ 47/10`),
+      critical-line Fourier–Laplace non-negativity, $s \leftrightarrow 1 - s$ functional-equation
+      positivity identity eliminating local Borel–Carathéodory zero-sum inflation, Gauss digamma
+      representation (`digamma_eq_gaussDigamma`) and $\sigma = 3/2$ archimedean gamma-factor bounds,
+      proving `bochnerKernel_principalSmoothPNT`, `bochnerKernel_primitiveSmoothEF`, and
+      `bochnerKernel_smoothExplicitFormula` (`X₀ = 10^40`, `κ₁ = 3/2`, `κ₀ = 95`) directly from
+      `UpstreamGRHPremise`;
+    - `KernelMellinDecay.lean`, `RectangleResidueMultiplicity.lean`,
+      `MellinDirichletIdentity.lean`, `RightHalfPlaneLandau.lean`, and
+      `PrimitiveExplicitFormulaProof.lean`: general Mellin holomorphy, universal Fourier–Mellin
+      uncertainty bounds (`sqrt_mul_abs_le_inv_two_pi_mellin_l1`,
+      `mass_le_two_sub_sqrt_mul_mellin_l1`), Cauchy rectangle residue identity with arbitrary zero
+      multiplicity, $\sigma = 3/2$ Mellin–Dirichlet vertical inversion, and single-disk Blaschke +
+      Borel–Carathéodory contour shifting proving `polySplineKernel_smoothExplicitFormula`
+      (`X₀ = 1`, `κ₁ = 688`, `κ₀ = 84741000`).
 - **Certified Pure-GRH `1 + 2` Rays (`PureGRHShowcaseK2.lean`, `scripts/certify_pure_grh_1p2.py`)**:
+  - **Literature-Premise-Free Odd-Squarefree `bochnerKernel` (`δ = 1/50`, `∫_0^1 Φ = 1`,
+    `Φ_max = 47/10`, `κ₁ = 3/2`, `κ₀ = 95`, odd-squarefree modulus factor `41/100` — zero
+    `SmoothExplicitFormulaLiteraturePremise` hypothesis)**:
+    - `chen_above_bochner_sqfree_quad_pure_grh`: 2-step quadratic role-reversal LP ray for
+      $N \ge 10^{287}$ (`net_lo = +0.001138`, `c_mult = 10499/10000`, `25,247` squarefree +
+      non-squarefree multisets verified in exact `Fraction`);
+    - `chen_above_bochner_sqfree_varWeight_pure_grh`: 1-step variable-weight LP ray for
+      $N \ge 10^{288}$ (`net_lo = +0.005563`);
+    - `chen_above_bochner_sqfree_const_pure_grh`: 1-step constant-weight ray for $N \ge 10^{356}$
+      (`net_lo = +0.004549`);
+  - **Literature-Premise-Free `bochnerKernel` (`δ = 1/50`, `∫_0^1 Φ = 1`, `Φ_max = 47/10`,
+    `κ₁ = 3/2`, `κ₀ = 95` — zero `SmoothExplicitFormulaLiteraturePremise` hypothesis)**:
+    - `chen_above_bochner_quad_pure_grh`: 2-step quadratic role-reversal LP ray for
+      $N \ge 10^{301}$ (`net_lo = +0.004041`, disjoint-modulus `c_mult = 1`, `21,214` squarefree +
+      non-squarefree multisets verified in exact `Fraction`);
+    - `chen_above_bochner_varWeight_pure_grh`: 1-step variable-weight LP ray for
+      $N \ge 10^{303}$ (`net_lo = +0.007720`);
+    - `chen_above_bochner_const_pure_grh`: 1-step constant-weight ray for $N \ge 10^{372}$
+      (`net_lo = +0.000002`);
   - **Literature-Premise-Free `polySplineKernel` (`δ = 1/25`, `∫_0^1 Φ = 1`, `Φ_max = 875/368`,
-    `κ₁ = 688`, `κ₀ = 84741000` proved unconditionally in Lean — zero `SmoothExplicitFormulaLiteraturePremise` hypothesis)**:
+    `κ₁ = 688`, `κ₀ = 84741000` — zero `SmoothExplicitFormulaLiteraturePremise` hypothesis)**:
     - `chen_above_polySpline_quad_pure_grh`: 2-step quadratic role-reversal LP ray for
       $N \ge 10^{478}$ (`net_lo = +0.004049`, disjoint-modulus `c_mult = 1`, `7,864` squarefree +
       non-squarefree multisets verified in exact `Fraction`);
@@ -67,7 +91,7 @@ beyond-$\sqrt{N}$ or sub-$\sqrt{N}$ cancellation conjectures.
 - **Full-Range Reduction Interface (`Main.lean`, `comparator/ChallengeK2Reduction.lean`)**:
   - `even_eq_prime_add_omegaMult_le_two` & `all_even_one_plus_two_of_premises` reduce full
     `AllEvenPrimePlusAlmostPrime 2` (`N ≥ 4`) to `ExternalPremisesK2`. Notice that without
-    additional distribution inputs, the low finite gap `[4 * 10^18, ~10^316)` remains open under
+    additional distribution inputs, the low finite gap `[4 * 10^18, ~10^287)` remains open under
     pure GRH + linear/quadratic switching cones.
 
 ## Verification

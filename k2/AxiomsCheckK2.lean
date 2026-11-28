@@ -130,6 +130,72 @@ theorem chen_above_polySpline_quad_pure_grh'
   refine ⟨p, m, hp, hm_pos, hpN, ?_⟩
   simpa [ArithmeticFunction.cardFactors_apply] using hm
 
+/-- Literature-premise-free `bochnerKernel` 1-step variable-weight LP pure-GRH ray (`N ≥ 10^303`),
+discharging `SmoothExplicitFormulaLiteraturePremise` unconditionally inside Lean (`κ₁ = 3 / 2`,
+`κ₀ = 95`) and aligned with `Challenge.lean`. -/
+theorem chen_above_bochner_varWeight_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
+    (hLemmas : BuchstabSwitchingK2.PureGRH.PureGRHVarWeightSieveLemmas
+      BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95
+      BuchstabSwitchingK2.PureGRH.pureGRHBochnerVarWeightRayCert) :
+    ∀ N : ℕ, 10 ^ 303 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ m.primeFactorsList.length ≤ 2 := by
+  intro N hN hEven
+  rcases BuchstabSwitchingK2.PureGRH.chen_above_bochner_varWeight_pure_grh
+      hGRH hLemmas N hN hEven with ⟨p, m, hp, hm_pos, hpN, hm⟩
+  refine ⟨p, m, hp, hm_pos, hpN, ?_⟩
+  simpa [ArithmeticFunction.cardFactors_apply] using hm
+
+/-- Literature-premise-free `bochnerKernel` 2-step quadratic LP pure-GRH ray (`N ≥ 10^301`),
+discharging `SmoothExplicitFormulaLiteraturePremise` unconditionally inside Lean (`κ₁ = 3 / 2`,
+`κ₀ = 95`) and aligned with `Challenge.lean`. -/
+theorem chen_above_bochner_quad_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
+    (hLemmas : BuchstabSwitchingK2.PureGRH.PureGRHQuadSieveLemmas
+      BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95
+      BuchstabSwitchingK2.PureGRH.pureGRHBochnerQuadRayCert) :
+    ∀ N : ℕ, 10 ^ 301 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ m.primeFactorsList.length ≤ 2 := by
+  intro N hN hEven
+  rcases BuchstabSwitchingK2.PureGRH.chen_above_bochner_quad_pure_grh
+      hGRH hLemmas N hN hEven with ⟨p, m, hp, hm_pos, hpN, hm⟩
+  refine ⟨p, m, hp, hm_pos, hpN, ?_⟩
+  simpa [ArithmeticFunction.cardFactors_apply] using hm
+
+/-- Literature-premise-free odd-squarefree `bochnerKernel` 1-step variable-weight LP pure-GRH ray
+(`N ≥ 10^288`), aligned with `Challenge.lean`. -/
+theorem chen_above_bochner_sqfree_varWeight_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
+    (hLemmas : BuchstabSwitchingK2.PureGRH.PureGRHSqfreeVarWeightSieveLemmas
+      BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95
+      BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeVarWeightRayCert) :
+    ∀ N : ℕ, 10 ^ 288 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ m.primeFactorsList.length ≤ 2 := by
+  intro N hN hEven
+  rcases BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_varWeight_pure_grh
+      hGRH hLemmas N hN hEven with ⟨p, m, hp, hm_pos, hpN, hm⟩
+  refine ⟨p, m, hp, hm_pos, hpN, ?_⟩
+  simpa [ArithmeticFunction.cardFactors_apply] using hm
+
+/-- Literature-premise-free odd-squarefree `bochnerKernel` 2-step quadratic LP pure-GRH ray
+(`N ≥ 10^287`), aligned with `Challenge.lean`. -/
+theorem chen_above_bochner_sqfree_quad_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
+    (hLemmas : BuchstabSwitchingK2.PureGRH.PureGRHQuadSieveLemmas
+      BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95
+      BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeQuadRayCert) :
+    ∀ N : ℕ, 10 ^ 287 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ m.primeFactorsList.length ≤ 2 := by
+  intro N hN hEven
+  rcases BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_quad_pure_grh
+      hGRH hLemmas N hN hEven with ⟨p, m, hp, hm_pos, hpN, hm⟩
+  refine ⟨p, m, hp, hm_pos, hpN, ?_⟩
+  simpa [ArithmeticFunction.cardFactors_apply] using hm
+
 #print axioms allEvenPrimePlusAlmostPrime_agrees
 #print axioms dirichletLNonvanishingRightOfHalf_agrees
 #print axioms upstreamGRHPremise_agrees
@@ -142,6 +208,10 @@ theorem chen_above_polySpline_quad_pure_grh'
 #print axioms chen_above_parzen_quad_smooth_pure_grh'
 #print axioms chen_above_polySpline_varWeight_pure_grh'
 #print axioms chen_above_polySpline_quad_pure_grh'
+#print axioms chen_above_bochner_varWeight_pure_grh'
+#print axioms chen_above_bochner_quad_pure_grh'
+#print axioms chen_above_bochner_sqfree_varWeight_pure_grh'
+#print axioms chen_above_bochner_sqfree_quad_pure_grh'
 
 #print axioms BuchstabSwitchingK2.omegaMult_prime
 #print axioms BuchstabSwitchingK2.omegaMult_mul
@@ -336,6 +406,41 @@ theorem chen_above_polySpline_quad_pure_grh'
 #print axioms BuchstabSwitchingK2.PureGRH.chen_above_polySpline_const_pure_grh
 #print axioms BuchstabSwitchingK2.PureGRH.chen_above_polySpline_varWeight_pure_grh
 #print axioms BuchstabSwitchingK2.PureGRH.chen_above_polySpline_quad_pure_grh
+#print axioms BuchstabSwitchingK2.External.combinedModuli_odd_squarefree
+#print axioms BuchstabSwitchingK2.External.card_combinedModuli_le_sqfree
+#print axioms BuchstabSwitchingK2.External.abs_combined_rem_le_of_smoothEF_sqfree
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_admissible
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.integral_bochnerKernel
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.mellinBochner_one
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.mellinBochnerAux_one_sub
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.mellinBochnerAux_crit_re_nonneg
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.norm_mellinBochner_crit_eq
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.integral_mellinBochnerAux_three_halves
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.digamma_eq_gaussDigamma
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.norm_digamma_le_of_half_le_re
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.norm_digamma_le_of_quarter_le_re
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.logDeriv_Gammaℝ_eq
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.norm_logDeriv_gammaFactor_three_halves_le
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.bochner_zero_sum_bound_primitive
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.bochner_zero_sum_bound_zeta
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_primitiveSmoothEF
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_principalSmoothPNT
+#print axioms BuchstabSwitchingK2.SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula
+#print axioms BuchstabSwitchingK2.PureGRH.bochnerKernel_bounded
+#print axioms BuchstabSwitchingK2.PureGRH.pureGRHBochnerConstRayCert_valid
+#print axioms BuchstabSwitchingK2.PureGRH.pureGRHBochnerVarWeightRayCert_valid
+#print axioms BuchstabSwitchingK2.PureGRH.pureGRHBochnerQuadRayCert_valid
+#print axioms BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeConstRayCert_valid
+#print axioms BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeVarWeightRayCert_valid
+#print axioms BuchstabSwitchingK2.PureGRH.pureGRHBochnerSqfreeQuadRayCert_valid
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_const_pure_grh
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_varWeight_pure_grh
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_quad_pure_grh
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_sqfree_const_smooth_pure_grh
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_sqfree_varWeight_smooth_pure_grh
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_const_pure_grh
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_varWeight_pure_grh
+#print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_quad_pure_grh
 
 -- Challenge.lean: statement only. Expected to list `sorryAx`.
 #print axioms _root_.all_even_one_plus_two

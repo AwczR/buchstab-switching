@@ -904,6 +904,337 @@ theorem signed_weightedBSide_upper
       BuchstabSwitchingK2.weightedRemBSet (smoothedPrimeWeight Φ N) N z y d)
   linarith
 
+/-! ### Odd-Squarefree Sieve Modulus Density (`41 / 100`) -/
+
+/-- For even `N` and squarefree sieve supports `L.Dset` and `U.Dset q`, every modulus
+`m ∈ combinedModuli L U` is odd and squarefree (`q ≥ z` while `d ∈ U.Dset q` is `z`-smooth,
+forcing `Nat.Coprime q d`). -/
+theorem combinedModuli_odd_squarefree {N z Y : ℕ}
+    (hEven : Even N)
+    (L : LowerSieveSpec N z) (U : UpperSubSieveFamily N z Y)
+    (hL_sqf : ∀ d ∈ L.Dset, Squarefree d)
+    (hU_sqf : ∀ q ∈ BuchstabSwitchingK2.midPrimes N z Y, ∀ d ∈ U.Dset q, Squarefree d) :
+    ∀ m ∈ combinedModuli L U, ¬ (2 ∣ m) ∧ Squarefree m := by
+  intro m hm
+  have hpc := combinedModuli_pos_coprime L U m hm
+  have hodd : ¬ (2 ∣ m) := by
+    intro h2m
+    have h2N : 2 ∣ N := even_iff_two_dvd.mp hEven
+    have h2_one : 2 ∣ 1 := hpc.2.gcd_eq_one ▸ Nat.dvd_gcd h2N h2m
+    lia
+  refine ⟨hodd, ?_⟩
+  rcases Finset.mem_union.mp hm with hmL | hmU
+  · exact hL_sqf m hmL
+  · rcases Finset.mem_biUnion.mp hmU with ⟨q, hq, hmq⟩
+    rcases Finset.mem_image.mp hmq with ⟨d, hd, rfl⟩
+    have hq_pr : q.Prime := (Finset.mem_filter.mp hq).2.1
+    have hz_q : z ≤ q := (Finset.mem_Ico.mp (Finset.mem_filter.mp hq).1).1
+    have hq_ndvd : ¬ (q ∣ d) := by
+      intro hqd
+      have hlt := U.Dset_smooth q hq d hd q hq_pr hqd
+      lia
+    have hcop_qd : Nat.Coprime q d := hq_pr.coprime_iff_not_dvd.mpr hq_ndvd
+    exact Nat.squarefree_mul_iff.mpr ⟨hcop_qd, hq_pr.squarefree, hU_sqf q hq d hd⟩
+
+private lemma card_filter_mul_not_dvd_le {P : ℕ → Prop} [DecidablePred P] {M A k : ℕ}
+    (hM : 0 < M) (hk : 1 ≤ k) (hcop : Nat.Coprime M k)
+    (hper : ∀ x : ℕ, P (x + M) ↔ P x)
+    (hcard : ((Finset.range M).filter P).card ≤ A) :
+    (∀ x : ℕ, (P x ∧ ¬ (k ∣ x)) ↔ (P (x + M * k) ∧ ¬ (k ∣ x + M * k))) ∧
+      ((Finset.range (M * k)).filter (fun x => P x ∧ ¬ (k ∣ x))).card ≤ A * (k - 1) := by
+  have hper_mul : ∀ (j x : ℕ), P (x + M * j) ↔ P x := by
+    intro j
+    induction j with
+    | zero => intro x; simp
+    | succ j ih =>
+      intro x
+      rw [Nat.mul_succ, ← Nat.add_assoc, hper, ih]
+  refine ⟨fun x => ?_, ?_⟩
+  · have hdvd : k ∣ x + M * k ↔ k ∣ x := by
+      constructor
+      · rintro ⟨c, hc⟩
+        refine ⟨c - M, ?_⟩
+        rw [Nat.mul_sub_left_distrib, ← hc, Nat.mul_comm k M, Nat.add_sub_cancel]
+      · rintro ⟨c, hc⟩
+        exact ⟨c + M, by rw [Nat.mul_add, ← hc, Nat.mul_comm k M]⟩
+    rw [hper_mul k x, hdvd]
+  · let T : Finset (Σ _r : ℕ, ℕ) :=
+      ((Finset.range M).filter P).sigma (fun r => (Finset.range k).filter (fun q => ¬ (k ∣ M * q + r)))
+    let φ : ℕ → Σ _r : ℕ, ℕ := fun x => ⟨x % M, x / M⟩
+    have hmaps : ∀ x ∈ (Finset.range (M * k)).filter (fun x => P x ∧ ¬ (k ∣ x)), φ x ∈ T := by
+      intro x hx
+      rcases Finset.mem_filter.mp hx with ⟨hx_lt, hPx, hndvd⟩
+      have hx_mk : x < M * k := Finset.mem_range.mp hx_lt
+      have hdiv_eq : M * (x / M) + x % M = x := Nat.div_add_mod x M
+      have hPr : P (x % M) := by
+        have h1 := hper_mul (x / M) (x % M)
+        rw [Nat.add_comm, hdiv_eq] at h1
+        exact h1.mp hPx
+      have hq_lt : x / M < k := (Nat.div_lt_iff_lt_mul hM).mpr (by lia)
+      refine Finset.mem_sigma.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt x hM), hPr⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hq_lt, ?_⟩⟩
+      rwa [hdiv_eq]
+    have hinj : Set.InjOn φ ((Finset.range (M * k)).filter (fun x => P x ∧ ¬ (k ∣ x))) := by
+      intro x₁ _ x₂ _ heq
+      have hr : x₁ % M = x₂ % M := (Sigma.ext_iff.mp heq).1
+      have hq : x₁ / M = x₂ / M := eq_of_heq (Sigma.ext_iff.mp heq).2
+      rw [← Nat.div_add_mod x₁ M, ← Nat.div_add_mod x₂ M, hr, hq]
+    have hcard_le_T : ((Finset.range (M * k)).filter (fun x => P x ∧ ¬ (k ∣ x))).card ≤ T.card :=
+      Finset.card_le_card_of_injOn φ hmaps hinj
+    have hfiber : ∀ r : ℕ, ((Finset.range k).filter (fun q => ¬ (k ∣ M * q + r))).card ≤ k - 1 := by
+      intro r
+      let fr : ℕ → ℕ := fun q => (M * q + r) % k
+      have hf_maps : ∀ q ∈ Finset.range k, fr q ∈ Finset.range k := fun q _ =>
+        Finset.mem_range.mpr (Nat.mod_lt _ (by lia))
+      have hf_inj : Set.InjOn fr (Finset.range k) := by
+        intro q₁ hq₁ q₂ hq₂ hfeq
+        have hlt₁ : q₁ < k := Finset.mem_range.mp hq₁
+        have hlt₂ : q₂ < k := Finset.mem_range.mp hq₂
+        by_contra hne
+        have hwlog : ∀ a b : ℕ, a < b → b < k → fr a = fr b → False := by
+          intro a b hab hbk he
+          dsimp [fr] at he
+          have hda := Nat.div_add_mod (M * a + r) k
+          have hdb := Nat.div_add_mod (M * b + r) k
+          have hdvd_diff : k ∣ (M * b + r) - (M * a + r) :=
+            ⟨(M * b + r) / k - (M * a + r) / k, by
+              rw [Nat.mul_sub_left_distrib]
+              lia⟩
+          have hdiff_eq : (M * b + r) - (M * a + r) = M * (b - a) := by
+            rw [Nat.add_sub_add_right, ← Nat.mul_sub_left_distrib]
+          rw [hdiff_eq] at hdvd_diff
+          have hdvd_ba : k ∣ b - a := hcop.symm.dvd_of_dvd_mul_left hdvd_diff
+          have hle_k : k ≤ b - a := Nat.le_of_dvd (by lia) hdvd_ba
+          lia
+        rcases lt_or_gt_of_ne hne with hlt | hgt
+        · exact hwlog q₁ q₂ hlt hlt₂ hfeq
+        · exact hwlog q₂ q₁ hgt hlt₁ hfeq.symm
+      have himg_eq : (Finset.range k).image fr = Finset.range k := by
+        refine Finset.eq_of_subset_of_card_le
+          (fun y hy => by rcases Finset.mem_image.mp hy with ⟨q, hq, rfl⟩; exact hf_maps q hq) ?_
+        rw [Finset.card_image_of_injOn hf_inj]
+      have h0_mem : 0 ∈ (Finset.range k).image fr := by
+        rw [himg_eq]; exact Finset.mem_range.mpr (by lia)
+      rcases Finset.mem_image.mp h0_mem with ⟨q₀, hq₀, hfr0⟩
+      have hdvd0 : k ∣ M * q₀ + r := Nat.dvd_of_mod_eq_zero hfr0
+      have hsub : (Finset.range k).filter (fun q => ¬ (k ∣ M * q + r)) ⊆ (Finset.range k).erase q₀ := by
+        intro q hq
+        rcases Finset.mem_filter.mp hq with ⟨hq_r, hnd⟩
+        exact Finset.mem_erase.mpr ⟨fun he => hnd (he ▸ hdvd0), hq_r⟩
+      calc ((Finset.range k).filter (fun q => ¬ (k ∣ M * q + r))).card
+          ≤ ((Finset.range k).erase q₀).card := Finset.card_le_card hsub
+        _ = k - 1 := by rw [Finset.card_erase_of_mem hq₀, Finset.card_range]
+    calc ((Finset.range (M * k)).filter (fun x => P x ∧ ¬ (k ∣ x))).card
+        ≤ T.card := hcard_le_T
+      _ = ∑ r ∈ (Finset.range M).filter P,
+            ((Finset.range k).filter (fun q => ¬ (k ∣ M * q + r))).card := Finset.card_sigma _ _
+      _ ≤ ∑ _r ∈ (Finset.range M).filter P, (k - 1) := Finset.sum_le_sum fun r _ => hfiber r
+      _ = ((Finset.range M).filter P).card * (k - 1) := by rw [Finset.sum_const, smul_eq_mul]
+      _ ≤ A * (k - 1) := Nat.mul_le_mul_right _ hcard
+
+private lemma card_filter_periodic_blocks {P : ℕ → Prop} [DecidablePred P] {M A : ℕ}
+    (_hM : 0 < M) (hper : ∀ x : ℕ, P (x + M) ↔ P x)
+    (hcard : ((Finset.range M).filter P).card ≤ A) (Q : ℕ) :
+    ((Finset.range (Q * M)).filter P).card ≤ Q * A := by
+  have hper_mul : ∀ j x : ℕ, P (x + j * M) ↔ P x := by
+    intro j
+    induction j with
+    | zero => intro x; simp
+    | succ j ihj => intro x; rw [Nat.succ_mul, ← Nat.add_assoc, hper, ihj]
+  induction Q with
+  | zero => simp
+  | succ q ih =>
+    rw [Nat.succ_mul]
+    have hsplit : ((Finset.range (q * M + M)).filter P).card =
+        ((Finset.range (q * M)).filter P).card +
+          ((Finset.Ico (q * M) (q * M + M)).filter P).card := by
+      rw [← Finset.card_union_of_disjoint]
+      · congr 1
+        ext x
+        simp only [Finset.mem_filter, Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
+        exact ⟨fun ⟨hlt, hP⟩ => if h : x < q * M then Or.inl ⟨h, hP⟩ else Or.inr ⟨⟨by lia, hlt⟩, hP⟩,
+          fun h => by rcases h with ⟨hlt, hP⟩ | ⟨⟨_, hlt⟩, hP⟩ <;> exact ⟨by lia, hP⟩⟩
+      · refine Finset.disjoint_left.mpr fun x hx1 hx2 => ?_
+        have h1 := Finset.mem_range.mp (Finset.mem_filter.mp hx1).1
+        have h2 := (Finset.mem_Ico.mp (Finset.mem_filter.mp hx2).1).1
+        lia
+    have hshift : ((Finset.Ico (q * M) (q * M + M)).filter P).card =
+        ((Finset.range M).filter P).card := by
+      refine Finset.card_bij (fun x _ => x - q * M) ?_ ?_ ?_
+      · intro x hx
+        rcases Finset.mem_filter.mp hx with ⟨hx_ico, hPx⟩
+        rcases Finset.mem_Ico.mp hx_ico with ⟨hlo, hhi⟩
+        have h1 := hper_mul q (x - q * M)
+        rw [Nat.sub_add_cancel hlo] at h1
+        exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by lia), h1.mp hPx⟩
+      · intro x₁ hx₁ x₂ hx₂ heq
+        have h1 := (Finset.mem_Ico.mp (Finset.mem_filter.mp hx₁).1).1
+        have h2 := (Finset.mem_Ico.mp (Finset.mem_filter.mp hx₂).1).1
+        lia
+      · intro r hr
+        rcases Finset.mem_filter.mp hr with ⟨hr_mem, hPr⟩
+        have hr_lt : r < M := Finset.mem_range.mp hr_mem
+        refine ⟨r + q * M, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by lia, by lia⟩,
+          (hper_mul q r).mpr hPr⟩, Nat.add_sub_cancel r (q * M)⟩
+    rw [hsplit, hshift, Nat.succ_mul]
+    exact Nat.add_le_add ih hcard
+
+/-- Explicit CRT modulus-density bound `(41 / 100) * D_max` for odd-squarefree sieve moduli at
+`10 ^ 20 ≤ D_max` (`∏_{p ∈ {3..19}} (1 - 1/p^2) / 2 = 299376 / 731809 ≈ 0.40909 < 41 / 100`). -/
+theorem card_combinedModuli_le_sqfree {N z Y : ℕ}
+    (hEven : Even N)
+    (L : LowerSieveSpec N z) (U : UpperSubSieveFamily N z Y)
+    (hL_sqf : ∀ d ∈ L.Dset, Squarefree d)
+    (hU_sqf : ∀ q ∈ BuchstabSwitchingK2.midPrimes N z Y, ∀ d ∈ U.Dset q, Squarefree d)
+    (D_max : ℝ) (hD : (10 : ℝ) ^ (20 : ℕ) ≤ D_max)
+    (hL : ∀ d ∈ L.Dset, (d : ℝ) ≤ D_max)
+    (hU : ∀ q ∈ BuchstabSwitchingK2.midPrimes N z Y, ∀ d ∈ U.Dset q, ((q * d : ℕ) : ℝ) ≤ D_max) :
+    ((combinedModuli L U).card : ℝ) ≤ (41 / 100) * D_max := by
+  classical
+  have hD_nn : 0 ≤ D_max := le_trans (by positivity) hD
+  have hm_le := (combinedModuli_le_and_card_le L U D_max hD_nn hL hU).1
+  have hodd_sqf := combinedModuli_odd_squarefree hEven L U hL_sqf hU_sqf
+  let P0 : ℕ → Prop := fun _ => True
+  let P1 : ℕ → Prop := fun x => P0 x ∧ ¬ (2 ∣ x)
+  let P2 : ℕ → Prop := fun x => P1 x ∧ ¬ (9 ∣ x)
+  let P3 : ℕ → Prop := fun x => P2 x ∧ ¬ (25 ∣ x)
+  let P4 : ℕ → Prop := fun x => P3 x ∧ ¬ (49 ∣ x)
+  let P5 : ℕ → Prop := fun x => P4 x ∧ ¬ (121 ∣ x)
+  let P6 : ℕ → Prop := fun x => P5 x ∧ ¬ (169 ∣ x)
+  let P7 : ℕ → Prop := fun x => P6 x ∧ ¬ (289 ∣ x)
+  let P8 : ℕ → Prop := fun x => P7 x ∧ ¬ (361 ∣ x)
+  have s1 := card_filter_mul_not_dvd_le (P := P0) (M := 1) (A := 1) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num) (fun _ => Iff.rfl) (by simp [P0])
+  have s2 := card_filter_mul_not_dvd_le (P := P1) (M := 2) (A := 1) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num) (fun x => (s1.1 x).symm) (by simpa [P1] using s1.2)
+  have s3 := card_filter_mul_not_dvd_le (P := P2) (M := 18) (A := 8) (k := 25)
+    (by norm_num) (by norm_num) (by norm_num) (fun x => (s2.1 x).symm) (by simpa [P2] using s2.2)
+  have s4 := card_filter_mul_not_dvd_le (P := P3) (M := 450) (A := 192) (k := 49)
+    (by norm_num) (by norm_num) (by norm_num) (fun x => (s3.1 x).symm) (by simpa [P3] using s3.2)
+  have s5 := card_filter_mul_not_dvd_le (P := P4) (M := 22050) (A := 9216) (k := 121)
+    (by norm_num) (by norm_num) (by norm_num) (fun x => (s4.1 x).symm) (by simpa [P4] using s4.2)
+  have s6 := card_filter_mul_not_dvd_le (P := P5) (M := 2668050) (A := 1105920) (k := 169)
+    (by norm_num) (by norm_num) (by norm_num) (fun x => (s5.1 x).symm) (by simpa [P5] using s5.2)
+  have s7 := card_filter_mul_not_dvd_le (P := P6) (M := 450900450) (A := 185794560) (k := 289)
+    (by norm_num) (by norm_num) (by norm_num) (fun x => (s6.1 x).symm) (by simpa [P6] using s6.2)
+  have s8 := card_filter_mul_not_dvd_le (P := P7) (M := 130310230050) (A := 53508833280) (k := 361)
+    (by norm_num) (by norm_num) (by norm_num) (fun x => (s7.1 x).symm) (by simpa [P7] using s7.2)
+  set M8 : ℕ := 47041993048050
+  set A8 : ℕ := 19263179980800
+  have hM8_pos_nat : 0 < M8 := by norm_num [M8]
+  have hM8_eq : 130310230050 * 361 = M8 := by norm_num [M8]
+  have hA8_eq : 53508833280 * (361 - 1) = A8 := by norm_num [A8]
+  have hper8 : ∀ x : ℕ, P8 (x + M8) ↔ P8 x := fun x => by
+    have h := (s8.1 x).symm; rwa [hM8_eq] at h
+  have hcard8 : ((Finset.range M8).filter P8).card ≤ A8 := by
+    have h := s8.2; rwa [hM8_eq, hA8_eq] at h
+  set K_fl : ℕ := Nat.floor D_max
+  set Q : ℕ := K_fl / M8 + 1
+  have hsub : combinedModuli L U ⊆ (Finset.range (Q * M8)).filter P8 := by
+    intro m hm
+    rcases hodd_sqf m hm with ⟨h2, hsqf⟩
+    have hm_fl : m ≤ K_fl := (Nat.le_floor_iff hD_nn).mpr (hm_le m hm)
+    have hlt_QM : m < Q * M8 := by
+      calc m ≤ K_fl := hm_fl
+        _ = M8 * (K_fl / M8) + K_fl % M8 := (Nat.div_add_mod K_fl M8).symm
+        _ < M8 * (K_fl / M8) + M8 := Nat.add_lt_add_left (Nat.mod_lt K_fl hM8_pos_nat) _
+        _ = (K_fl / M8 + 1) * M8 := by rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm M8 (K_fl / M8)]
+    have hnsq : ∀ p : ℕ, 2 ≤ p → ¬ (p * p ∣ m) := by
+      intro p hp2 hdvd
+      have hu := Nat.isUnit_iff.mp (hsqf p hdvd)
+      lia
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hlt_QM, ?_⟩
+    refine ⟨⟨⟨⟨⟨⟨⟨⟨trivial, h2⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+    · exact hnsq 3 (by norm_num)
+    · exact hnsq 5 (by norm_num)
+    · exact hnsq 7 (by norm_num)
+    · exact hnsq 11 (by norm_num)
+    · exact hnsq 13 (by norm_num)
+    · exact hnsq 17 (by norm_num)
+    · exact hnsq 19 (by norm_num)
+  have hnat_bd : (combinedModuli L U).card ≤ Q * A8 :=
+    (Finset.card_le_card hsub).trans (card_filter_periodic_blocks hM8_pos_nat hper8 hcard8 Q)
+  have hreal_bd : ((combinedModuli L U).card : ℝ) ≤ ((Q : ℝ)) * (A8 : ℝ) := by
+    exact_mod_cast hnat_bd
+  have hM8_cast : (M8 : ℝ) = 47041993048050 := by norm_num [M8]
+  have hA8_cast : (A8 : ℝ) = 19263179980800 := by norm_num [A8]
+  have hQ_le : (Q : ℝ) ≤ D_max / (M8 : ℝ) + 1 := by
+    dsimp [Q]
+    push_cast
+    have h1 : ((K_fl / M8 : ℕ) : ℝ) * (M8 : ℝ) ≤ (K_fl : ℝ) := by
+      exact_mod_cast Nat.div_mul_le_self K_fl M8
+    have h2 : (K_fl : ℝ) ≤ D_max := Nat.floor_le hD_nn
+    have hM8_pos : (0 : ℝ) < (M8 : ℝ) := by linarith [hM8_cast]
+    have hdiv : ((K_fl / M8 : ℕ) : ℝ) ≤ D_max / (M8 : ℝ) :=
+      (le_div_iff₀ hM8_pos).mpr (h1.trans h2)
+    linarith
+  have hA8_nn : (0 : ℝ) ≤ (A8 : ℝ) := by linarith [hA8_cast]
+  have hmul_Q : (Q : ℝ) * (A8 : ℝ) ≤ (D_max / (M8 : ℝ) + 1) * (A8 : ℝ) :=
+    mul_le_mul_of_nonneg_right hQ_le hA8_nn
+  refine (hreal_bd.trans hmul_Q).trans ?_
+  rw [hM8_cast, hA8_cast]
+  have hD' : (100000000000000000000 : ℝ) ≤ D_max := by
+    calc (100000000000000000000 : ℝ) = (10 : ℝ) ^ (20 : ℕ) := by norm_num
+      _ ≤ D_max := hD
+  linarith
+
+/-- Sharp `(41 / 100) * D_max` combined sieve remainder bound for odd-squarefree sieve supports
+under `SmoothExplicitFormulaPremise` and `DirichletLNonvanishingRightOfHalf` (`10 ^ 20 ≤ D_max ≤ √N`). -/
+theorem abs_combined_rem_le_of_smoothEF_sqfree
+    {Φ : ℝ → ℝ} {X₀ κ₁ κ₀ : ℝ}
+    (hGRH : DirichletLNonvanishingRightOfHalf)
+    (hEF : SmoothExplicitFormulaPremise Φ X₀ κ₁ κ₀)
+    (hκ₁ : 0 ≤ κ₁) (hκ₀ : 0 ≤ κ₀)
+    {N z Y : ℕ} (hEven : Even N) (hX₀ : X₀ ≤ (N : ℝ))
+    (u : ℕ → ℚ)
+    (hu_nn : ∀ q ∈ BuchstabSwitchingK2.midPrimes N z Y, 0 ≤ u q)
+    (hu_ub : ∀ q ∈ BuchstabSwitchingK2.midPrimes N z Y, u q ≤ 1)
+    (L : LowerSieveSpec N z) (U : UpperSubSieveFamily N z Y)
+    (hL_sqf : ∀ d ∈ L.Dset, Squarefree d)
+    (hU_sqf : ∀ q ∈ BuchstabSwitchingK2.midPrimes N z Y, ∀ d ∈ U.Dset q, Squarefree d)
+    (D_max : ℝ) (hD20 : (10 : ℝ) ^ (20 : ℕ) ≤ D_max) (hD_sqrt : D_max ≤ Real.sqrt (N : ℝ))
+    (hL : ∀ d ∈ L.Dset, (d : ℝ) ≤ D_max)
+    (hU : ∀ q ∈ BuchstabSwitchingK2.midPrimes N z Y, ∀ d ∈ U.Dset q, ((q * d : ℕ) : ℝ) ≤ D_max) :
+    |∑ m ∈ combinedModuli L U, combinedWeight L U u m * smoothedRemAP Φ (N : ℝ) m N| ≤
+      (41 / 100) * D_max * (κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ) := by
+  have hD1 : 1 ≤ D_max := le_trans (by norm_num) hD20
+  have hwt_abs := abs_combinedWeight_le_one L U u hu_nn hu_ub
+  have hmod_le := (combinedModuli_le_and_card_le L U D_max (by linarith) hL hU).1
+  have hcard_sqf := card_combinedModuli_le_sqfree hEven L U hL_sqf hU_sqf D_max hD20 hL hU
+  have hterm : ∀ m ∈ combinedModuli L U,
+      |combinedWeight L U u m * smoothedRemAP Φ (N : ℝ) m N| ≤
+        (κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ) := by
+    intro m hm
+    have hpc := combinedModuli_pos_coprime L U m hm
+    have hm_le : (m : ℝ) ≤ D_max := hmod_le m hm
+    have hm_sqrt : (m : ℝ) ≤ Real.sqrt (N : ℝ) := le_trans hm_le hD_sqrt
+    have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hpc.1
+    have hEF_m := hEF hGRH (N : ℝ) hX₀ m N hpc.1 hm_sqrt hpc.2
+    have hlog_le : Real.log (m : ℝ) ≤ Real.log D_max := Real.log_le_log hm_pos hm_le
+    have hcoeff_le : κ₁ * Real.log (m : ℝ) + κ₀ ≤ κ₁ * Real.log D_max + κ₀ := by
+      linarith [mul_le_mul_of_nonneg_left hlog_le hκ₁]
+    have hrem_le : |smoothedRemAP Φ (N : ℝ) m N| ≤ (κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ) :=
+      le_trans hEF_m (mul_le_mul_of_nonneg_right hcoeff_le (Real.sqrt_nonneg _))
+    calc
+      |combinedWeight L U u m * smoothedRemAP Φ (N : ℝ) m N|
+          = |combinedWeight L U u m| * |smoothedRemAP Φ (N : ℝ) m N| := abs_mul _ _
+      _ ≤ 1 * ((κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ)) :=
+          mul_le_mul (hwt_abs m hm) hrem_le (abs_nonneg _) zero_le_one
+      _ = (κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ) := one_mul _
+  have hlogD_nn : 0 ≤ Real.log D_max := Real.log_nonneg hD1
+  have hcoef_nn : 0 ≤ (κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ) := by positivity
+  calc
+    |∑ m ∈ combinedModuli L U, combinedWeight L U u m * smoothedRemAP Φ (N : ℝ) m N|
+        ≤ ∑ m ∈ combinedModuli L U, |combinedWeight L U u m * smoothedRemAP Φ (N : ℝ) m N| :=
+          Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _m ∈ combinedModuli L U, (κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ) :=
+          Finset.sum_le_sum hterm
+    _ = ((combinedModuli L U).card : ℝ) * ((κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ)) := by
+          simp
+    _ ≤ ((41 / 100) * D_max) * ((κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ)) :=
+          mul_le_mul_of_nonneg_right hcard_sqf hcoef_nn
+    _ = (41 / 100) * D_max * (κ₁ * Real.log D_max + κ₀) * Real.sqrt (N : ℝ) := by ring
+
 end CombinedSieveDecomposition
 
 end BuchstabSwitchingK2.External

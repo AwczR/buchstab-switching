@@ -148,11 +148,19 @@ def verify_pure_grh_certificates() -> list[str]:
     if not wpath.exists():
         fail("Missing scripts/data/pure_grh_quad_lp_witness.json")
 
-    if set(data["regimes"].keys()) != {"parzen_delta_1_25", "polyspline_uncond_ef"}:
+    expected_regimes = {
+        "parzen_delta_1_25",
+        "polyspline_uncond_ef",
+        "bochner_uncond_ef",
+        "bochner_sqfree_uncond_ef",
+    }
+    if set(data["regimes"].keys()) != expected_regimes:
         fail(f"Unexpected regimes in certified_pure_grh_frontier.json: {list(data['regimes'].keys())}")
 
     parzen_reg = data["regimes"]["parzen_delta_1_25"]
     poly_reg = data["regimes"]["polyspline_uncond_ef"]
+    boch_reg = data["regimes"]["bochner_uncond_ef"]
+    bsqf_reg = data["regimes"]["bochner_sqfree_uncond_ef"]
     showcase = (ROOT / "BuchstabSwitchingK2/PureGRHShowcaseK2.lean").read_text(encoding="utf-8")
     data_lean = (ROOT / "BuchstabSwitchingK2/Certificates/Data.lean").read_text(encoding="utf-8")
 
@@ -163,6 +171,12 @@ def verify_pure_grh_certificates() -> list[str]:
         ("pureGRHPolySplineConstRayCert", poly_reg["first_const"]),
         ("pureGRHPolySplineVarWeightRayCert", poly_reg["first_varweight"]),
         ("pureGRHPolySplineQuadRayCert", poly_reg["first_quad"]),
+        ("pureGRHBochnerConstRayCert", boch_reg["first_const"]),
+        ("pureGRHBochnerVarWeightRayCert", boch_reg["first_varweight"]),
+        ("pureGRHBochnerQuadRayCert", boch_reg["first_quad"]),
+        ("pureGRHBochnerSqfreeConstRayCert", bsqf_reg["first_const"]),
+        ("pureGRHBochnerSqfreeVarWeightRayCert", bsqf_reg["first_varweight"]),
+        ("pureGRHBochnerSqfreeQuadRayCert", bsqf_reg["first_quad"]),
     )
     for name, jrow in cert_pairs:
         lrow = _extract_ray_cert(showcase, name)
@@ -188,12 +202,14 @@ def verify_pure_grh_certificates() -> list[str]:
 
     pq = parzen_reg["first_quad"]
     psq = poly_reg["first_quad"]
+    bq = boch_reg["first_quad"]
+    bsq = bsqf_reg["first_quad"]
     return [
         "[3/4] PURE-GRH CERTIFICATE CONSISTENCY: PASS "
-        f"(PolySpline premise-free quad 10^{psq['exp10']} net=+{psq['net_lo']}, "
+        f"(Bochner-Sqfree premise-free quad 10^{bsq['exp10']} net=+{bsq['net_lo']}, "
+        f"Bochner premise-free quad 10^{bq['exp10']} net=+{bq['net_lo']}, "
+        f"PolySpline premise-free quad 10^{psq['exp10']} net=+{psq['net_lo']}, "
         f"Parzen quad 10^{pq['exp10']} net=+{pq['net_lo']}, "
-        f"PolySpline const 10^{poly_reg['first_const']['exp10']}, "
-        f"Parzen const 10^{parzen_reg['first_const']['exp10']}, "
         f"Sharp 10^1668)"
     ]
 

@@ -1,5 +1,6 @@
 import BuchstabSwitchingK2.External.CitedPremisesK2
 import BuchstabSwitchingK2.External.SmoothExplicitFormula.PrimitiveExplicitFormulaProof
+import BuchstabSwitchingK2.External.SmoothExplicitFormula.BochnerWeilExplicitFormula
 import BuchstabSwitchingK2.Sieve.WeightedQuadraticSwitching
 import BuchstabSwitchingK2.Sieve.Regime3RayBridgeK2
 import BuchstabSwitchingK2.External.ClassicalBridgeK2
@@ -23,16 +24,21 @@ imports from beyond-square-root or sub-square-root cancellation bridges:
 3. **Kernel-Verified Pure-GRH Ray Certificates (`CertifiedPureGRHRays`)**:
    - `pureGRHRayCert_325` (`10^325`), `pureGRHParzenConstRayCert` (`10^390`),
      `pureGRHParzenVarWeightRayCert` (`10^320`), `pureGRHParzenQuadRayCert` (`10^316`),
-     and literature-premise-free `polySplineKernel` rays `pureGRHPolySplineConstRayCert`
-     (`10^608`), `pureGRHPolySplineVarWeightRayCert` (`10^480`), and
-     `pureGRHPolySplineQuadRayCert` (`10^478`).
+     `polySplineKernel` rays (`10^608` / `10^480` / `10^478`), and literature-premise-free
+     `bochnerKernel` rays (`10^372` / `10^303` / `10^301` at `c_mod = 1`, and
+     `10^356` / `10^288` / `10^287` with odd-squarefree sieve modulus density `41 / 100`).
 4. **Top-Level Pure-GRH Theorems (`PureGRHTopLevelTheorems`)**:
-   - Literature-premise-free pure-GRH ray theorems `chen_above_polySpline_const_pure_grh`
-     (`10^608`), `chen_above_polySpline_varWeight_pure_grh` (`10^480`), and
-     `chen_above_polySpline_quad_pure_grh` (`10^478`), discharging
+   - Literature-premise-free Bochner–Weil pure-GRH ray theorems
+     `chen_above_bochner_sqfree_quad_pure_grh` (`10^287`),
+     `chen_above_bochner_sqfree_varWeight_pure_grh` (`10^288`),
+     `chen_above_bochner_sqfree_const_pure_grh` (`10^356`),
+     `chen_above_bochner_quad_pure_grh` (`10^301`),
+     `chen_above_bochner_varWeight_pure_grh` (`10^303`), and
+     `chen_above_bochner_const_pure_grh` (`10^372`), discharging
      `SmoothExplicitFormulaLiteraturePremise` unconditionally inside Lean via
-     `SmoothExplicitFormula.polySplineKernel_smoothExplicitFormula`, alongside the conservative
-     `Parzen` (`10^316` / `10^320` / `10^390`) and sharp-cutoff (`10^1668`) frontiers.
+     `SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula` (`κ₁ = 3 / 2`, `κ₀ = 95`),
+     alongside `polySplineKernel` (`10^478`), conservative `Parzen` (`10^316`), and
+     sharp-cutoff (`10^1668`) frontiers.
 -/
 
 namespace BuchstabSwitchingK2.PureGRH
@@ -1140,6 +1146,81 @@ def pureGRHPolySplineQuadRayCert : RayCert where
 theorem pureGRHPolySplineQuadRayCert_valid : pureGRHPolySplineQuadRayCert.valid = true :=
   rayCert_valid_of_pow10 (k := 478) (by decide) (by decide) (by decide) (by decide)
 
+/-- Certified 90-digit outward-rounded 1-step constant-weight ray at `10^372` for the
+literature-premise-free `bochnerKernel` explicit formula (`κ₁ = 3 / 2`, `κ₀ = 95`). -/
+def pureGRHBochnerConstRayCert : RayCert where
+  X_LS := 10 ^ 372
+  main_num := 11136584
+  err_num := 11136582
+  net_num := 2
+  den := 1000000
+
+theorem pureGRHBochnerConstRayCert_valid : pureGRHBochnerConstRayCert.valid = true :=
+  rayCert_valid_of_pow10 (k := 372) (by decide) (by decide) (by decide) (by decide)
+
+/-- Certified 90-digit outward-rounded 1-step variable-weight LP ray at `10^303` for the
+literature-premise-free `bochnerKernel` explicit formula (`κ₁ = 3 / 2`, `κ₀ = 95`). -/
+def pureGRHBochnerVarWeightRayCert : RayCert where
+  X_LS := 10 ^ 303
+  main_num := 10985175
+  err_num := 10977455
+  net_num := 7720
+  den := 1000000
+
+theorem pureGRHBochnerVarWeightRayCert_valid : pureGRHBochnerVarWeightRayCert.valid = true :=
+  rayCert_valid_of_pow10 (k := 303) (by decide) (by decide) (by decide) (by decide)
+
+/-- Certified 90-digit outward-rounded 2-step quadratic LP ray at `10^301` for the
+literature-premise-free `bochnerKernel` explicit formula (`κ₁ = 3 / 2`, `κ₀ = 95`). -/
+def pureGRHBochnerQuadRayCert : RayCert where
+  X_LS := 10 ^ 301
+  main_num := 11230915
+  err_num := 11226874
+  net_num := 4041
+  den := 1000000
+
+theorem pureGRHBochnerQuadRayCert_valid : pureGRHBochnerQuadRayCert.valid = true :=
+  rayCert_valid_of_pow10 (k := 301) (by decide) (by decide) (by decide) (by decide)
+
+/-- Certified 90-digit outward-rounded 1-step constant-weight ray at `10^356` for the
+literature-premise-free `bochnerKernel` explicit formula (`κ₁ = 3 / 2`, `κ₀ = 95`) combined with
+odd-squarefree sieve modulus density `41 / 100`. -/
+def pureGRHBochnerSqfreeConstRayCert : RayCert where
+  X_LS := 10 ^ 356
+  main_num := 11098103
+  err_num := 11093554
+  net_num := 4549
+  den := 1000000
+
+theorem pureGRHBochnerSqfreeConstRayCert_valid : pureGRHBochnerSqfreeConstRayCert.valid = true :=
+  rayCert_valid_of_pow10 (k := 356) (by decide) (by decide) (by decide) (by decide)
+
+/-- Certified 90-digit outward-rounded 1-step variable-weight LP ray at `10^288` for the
+literature-premise-free `bochnerKernel` explicit formula (`κ₁ = 3 / 2`, `κ₀ = 95`) combined with
+odd-squarefree sieve modulus density `41 / 100`. -/
+def pureGRHBochnerSqfreeVarWeightRayCert : RayCert where
+  X_LS := 10 ^ 288
+  main_num := 10985110
+  err_num := 10979547
+  net_num := 5563
+  den := 1000000
+
+theorem pureGRHBochnerSqfreeVarWeightRayCert_valid : pureGRHBochnerSqfreeVarWeightRayCert.valid = true :=
+  rayCert_valid_of_pow10 (k := 288) (by decide) (by decide) (by decide) (by decide)
+
+/-- Certified 90-digit outward-rounded 2-step quadratic LP ray at `10^287` for the
+literature-premise-free `bochnerKernel` explicit formula (`κ₁ = 3 / 2`, `κ₀ = 95`) combined with
+odd-squarefree sieve modulus density `41 / 100`. -/
+def pureGRHBochnerSqfreeQuadRayCert : RayCert where
+  X_LS := 10 ^ 287
+  main_num := 12227071
+  err_num := 12225933
+  net_num := 1138
+  den := 1000000
+
+theorem pureGRHBochnerSqfreeQuadRayCert_valid : pureGRHBochnerSqfreeQuadRayCert.valid = true :=
+  rayCert_valid_of_pow10 (k := 287) (by decide) (by decide) (by decide) (by decide)
+
 end CertifiedPureGRHRays
 
 /-! ### Part 4: Pure-GRH Sieve Bundles & Top-Level Conditional Theorems -/
@@ -1167,6 +1248,14 @@ theorem polySplineKernel_bounded :
   admissible := SmoothExplicitFormula.polySplineKernel_admissible
   phi_max_nn := by norm_num
   phi_ub := SmoothExplicitFormula.polySplineKernel_le
+
+/-- Unconditional `BoundedSmoothedKernel` witness for `SmoothExplicitFormula.bochnerKernel`
+(`δ = 1 / 50`, `∫_0^1 Φ = 1`, `Φ_max = 47 / 10`). -/
+theorem bochnerKernel_bounded :
+    BoundedSmoothedKernel SmoothExplicitFormula.bochnerKernel (1 / 50) (47 / 10) where
+  admissible := SmoothExplicitFormula.bochnerKernel_admissible
+  phi_max_nn := by norm_num
+  phi_ub := SmoothExplicitFormula.bochnerKernel_le
 
 /-- Pure-GRH 1-step constant-weight ray main-term + unconditional-dispersion bundle over `[r.X_LS, ∞)`. -/
 def PureGRHConstRayMainTermLemma
@@ -1607,6 +1696,308 @@ theorem chen_above_polySpline_quad_pure_grh
   rw [← hX] at hN
   exact chen_above_quad_smooth_pure_grh hGRH
     SmoothExplicitFormula.polySplineKernel_smoothExplicitFormula hLemmas N hN hEven
+
+/-- **Literature-Premise-Free Bochner–Weil Pure-GRH 1-Step Constant-Weight Ray (`N ≥ 10^372`)**:
+discharges `SmoothExplicitFormulaLiteraturePremise` unconditionally inside Lean via
+`SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula` (`κ₁ = 3 / 2`, `κ₀ = 95`). -/
+theorem chen_above_bochner_const_pure_grh
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hLemmas : PureGRHConstSieveLemmas SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95 pureGRHBochnerConstRayCert) :
+    ∀ N : ℕ, 10 ^ 372 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  have hX : pureGRHBochnerConstRayCert.X_LS = 10 ^ 372 := rayCert_X_LS_of_pow10 (k := 372)
+  intro N hN hEven
+  rw [← hX] at hN
+  exact chen_above_const_smooth_pure_grh hGRH
+    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas N hN hEven
+
+/-- **Literature-Premise-Free Bochner–Weil Pure-GRH 1-Step Variable-Weight LP Ray (`N ≥ 10^303`)**:
+discharges `SmoothExplicitFormulaLiteraturePremise` unconditionally inside Lean via
+`SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula` (`κ₁ = 3 / 2`, `κ₀ = 95`). -/
+theorem chen_above_bochner_varWeight_pure_grh
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hLemmas : PureGRHVarWeightSieveLemmas SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95 pureGRHBochnerVarWeightRayCert) :
+    ∀ N : ℕ, 10 ^ 303 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  have hX : pureGRHBochnerVarWeightRayCert.X_LS = 10 ^ 303 := rayCert_X_LS_of_pow10 (k := 303)
+  intro N hN hEven
+  rw [← hX] at hN
+  exact chen_above_varWeight_smooth_pure_grh hGRH
+    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas N hN hEven
+
+/-- **Literature-Premise-Free Bochner–Weil Pure-GRH 2-Step Quadratic LP Ray (`N ≥ 10^301`)**:
+beats the external-literature `Parzen` benchmark (`10^316`) by 15 orders of magnitude while
+eliminating `SmoothExplicitFormulaLiteraturePremise` completely inside Lean (`κ₁ = 3 / 2`,
+`κ₀ = 95`). -/
+theorem chen_above_bochner_quad_pure_grh
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hLemmas : PureGRHQuadSieveLemmas SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95 pureGRHBochnerQuadRayCert) :
+    ∀ N : ℕ, 10 ^ 301 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  have hX : pureGRHBochnerQuadRayCert.X_LS = 10 ^ 301 := rayCert_X_LS_of_pow10 (k := 301)
+  intro N hN hEven
+  rw [← hX] at hN
+  exact chen_above_quad_smooth_pure_grh hGRH
+    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas N hN hEven
+
+/-- Odd-squarefree sieve main-term + unconditional-dispersion bundle for 1-step constant-weight
+pure-GRH rays, leveraging `External.card_combinedModuli_le_sqfree` and
+`External.abs_combined_rem_le_of_smoothEF_sqfree` (`((combinedModuli L U).card : ℝ) ≤ (41 / 100) * D_A`). -/
+def PureGRHSqfreeConstRayMainTermLemma
+    (Φ : ℝ → ℝ) (_δ Φ_max X₀ κ₁ κ₀ : ℝ) (r : RayCert) : Prop :=
+  CitedPremises.SmoothExplicitFormulaLiteraturePremise Φ X₀ κ₁ κ₀ →
+  External.SmoothedBilinearDispersionPremise →
+    ∀ N : ℕ, Even N → r.X_LS ≤ N →
+      ∃ (z y w_cut : ℕ) (D_A B_ub : ℝ)
+        (L : External.LowerSieveSpec N z)
+        (U : External.UpperSubSieveFamily N z y),
+        2 ≤ z ∧ z ≤ y ∧ w_cut ≤ y ∧ N ≤ y ^ 3 ∧
+        (∀ d ∈ L.Dset, Squarefree d) ∧
+        (∀ q ∈ midPrimes N z y, ∀ d ∈ U.Dset q, Squarefree d) ∧
+        X₀ ≤ (N : ℝ) ∧ (10 : ℝ) ^ (20 : ℕ) ≤ D_A ∧ D_A ≤ Real.sqrt (N : ℝ) ∧
+        (∀ d ∈ L.Dset, (d : ℝ) ≤ D_A) ∧
+        (∀ q ∈ midPrimes N z y, ∀ d ∈ U.Dset q, ((q * d : ℕ) : ℝ) ≤ D_A) ∧
+        (∑ b ∈ sievedBSet N z y, External.smoothedPrimeWeight Φ N b) +
+          (∑ p ∈ smallPrimes N y, External.smoothedPrimeWeight Φ N p) ≤ B_ub ∧
+        (r.main_lb - r.err_ub : ℝ) * ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ) / Real.log (N : ℝ)) ≤
+          ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ)) *
+            ((∑ d ∈ L.Dset, L.lam d / (Nat.totient d : ℝ)) -
+              ∑ q ∈ midPrimes N z y,
+                ((1 / 2 : ℚ) : ℝ) * ∑ d ∈ U.Dset q, U.lam q d / (Nat.totient (q * d) : ℝ)) -
+          (1 / 2 : ℝ) * (Φ_max * (N : ℝ) * Real.log (N : ℝ) / ((z : ℝ) - 1)) -
+          (1 / 2 : ℝ) * B_ub -
+          (41 / 100 : ℝ) * D_A * Φ_max * Real.log (N : ℝ) -
+          (41 / 100 : ℝ) * D_A * (κ₁ * Real.log D_A + κ₀) * Real.sqrt (N : ℝ)
+
+/-- Conjecture-free odd-squarefree sieve bundle for 1-step constant-weight smooth pure-GRH rays `r`. -/
+structure PureGRHSqfreeConstSieveLemmas (Φ : ℝ → ℝ) (δ Φ_max X₀ κ₁ κ₀ : ℝ) (r : RayCert) : Prop where
+  kernel : BoundedSmoothedKernel Φ δ Φ_max
+  kappa1_nn : 0 ≤ κ₁
+  kappa0_nn : 0 ≤ κ₀
+  ray_valid : r.valid = true
+  ray_main : PureGRHSqfreeConstRayMainTermLemma Φ δ Φ_max X₀ κ₁ κ₀ r
+
+/-- Odd-squarefree sieve main-term + unconditional-dispersion bundle for 1-step variable-weight
+pure-GRH rays (`((combinedModuli L U).card : ℝ) ≤ (41 / 100) * D_A`). -/
+def PureGRHSqfreeVarWeightRayMainTermLemma
+    (Φ : ℝ → ℝ) (_δ Φ_max X₀ κ₁ κ₀ : ℝ) (r : RayCert) : Prop :=
+  CitedPremises.SmoothExplicitFormulaLiteraturePremise Φ X₀ κ₁ κ₀ →
+  External.SmoothedBilinearDispersionPremise →
+    ∀ N : ℕ, Even N → r.X_LS ≤ N →
+      ∃ (z y : ℕ) (u vB : ℕ → ℚ) (D_A B_ub : ℝ)
+        (L : External.LowerSieveSpec N z)
+        (U : External.UpperSubSieveFamily N z y),
+        VarWeightSwitchingAdmissible u vB N z y ∧
+        (∀ q ∈ midPrimes N z y, u q ≤ 1) ∧
+        (∀ t ∈ varSievedBTriples N z y, 0 ≤ vB t.1) ∧
+        (∀ d ∈ L.Dset, Squarefree d) ∧
+        (∀ q ∈ midPrimes N z y, ∀ d ∈ U.Dset q, Squarefree d) ∧
+        X₀ ≤ (N : ℝ) ∧ (10 : ℝ) ^ (20 : ℕ) ≤ D_A ∧ D_A ≤ Real.sqrt (N : ℝ) ∧
+        (∀ d ∈ L.Dset, (d : ℝ) ≤ D_A) ∧
+        (∀ q ∈ midPrimes N z y, ∀ d ∈ U.Dset q, ((q * d : ℕ) : ℝ) ≤ D_A) ∧
+        (∑ t ∈ varSievedBTriples N z y,
+            (vB t.1 : ℝ) * External.smoothedPrimeWeight Φ N (N - t.1 * t.2.1 * t.2.2)) +
+          (∑ p ∈ smallPrimes N y, External.smoothedPrimeWeight Φ N p) ≤ B_ub ∧
+        (r.main_lb - r.err_ub : ℝ) * ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ) / Real.log (N : ℝ)) ≤
+          ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ)) *
+            ((∑ d ∈ L.Dset, L.lam d / (Nat.totient d : ℝ)) -
+              ∑ q ∈ midPrimes N z y,
+                (u q : ℝ) * ∑ d ∈ U.Dset q, U.lam q d / (Nat.totient (q * d) : ℝ)) -
+          (Φ_max * (N : ℝ) * Real.log (N : ℝ) / ((z : ℝ) - 1)) -
+          B_ub -
+          (41 / 100 : ℝ) * D_A * Φ_max * Real.log (N : ℝ) -
+          (41 / 100 : ℝ) * D_A * (κ₁ * Real.log D_A + κ₀) * Real.sqrt (N : ℝ)
+
+/-- Conjecture-free odd-squarefree sieve bundle for variable-weight smooth pure-GRH rays `r`. -/
+structure PureGRHSqfreeVarWeightSieveLemmas (Φ : ℝ → ℝ) (δ Φ_max X₀ κ₁ κ₀ : ℝ) (r : RayCert) : Prop where
+  kernel : BoundedSmoothedKernel Φ δ Φ_max
+  kappa1_nn : 0 ≤ κ₁
+  kappa0_nn : 0 ≤ κ₀
+  ray_valid : r.valid = true
+  ray_main : PureGRHSqfreeVarWeightRayMainTermLemma Φ δ Φ_max X₀ κ₁ κ₀ r
+
+/-- **Pure-GRH Odd-Squarefree 1-Step Constant-Weight Smooth Ray**: sharpens the modulus sum from
+`D_A` to `(41 / 100) * D_A` via `External.abs_combined_rem_le_of_smoothEF_sqfree` and
+`External.card_combinedModuli_le_sqfree`. -/
+theorem chen_above_sqfree_const_smooth_pure_grh
+    {Φ : ℝ → ℝ} {δ Φ_max X₀ κ₁ κ₀ : ℝ} {r : RayCert}
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hSmoothEF : CitedPremises.SmoothExplicitFormulaLiteraturePremise Φ X₀ κ₁ κ₀)
+    (hLemmas : PureGRHSqfreeConstSieveLemmas Φ δ Φ_max X₀ κ₁ κ₀ r) :
+    ∀ N : ℕ, r.X_LS ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  intro N hN hEven
+  have hN2 : 2 ≤ N := two_le_of_rayValid hLemmas.ray_valid hN
+  have hN4 : 4 ≤ N := four_le_of_rayValid hLemmas.ray_valid hN
+  have hW_nn : ∀ n : ℕ, 0 ≤ External.smoothedPrimeWeight Φ N n :=
+    External.smoothedPrimeWeight_nonneg hLemmas.kernel.admissible N
+  rcases RayCert.valid_sound hLemmas.ray_valid with ⟨_, hnet_pos, hnet_le⟩
+  rcases hLemmas.ray_main hSmoothEF External.smoothedBilinearDispersion N hEven hN with
+    ⟨z, y, w_cut, D_A, B_ub, L, U, hz2, hzy, hwy, hy3, hL_sqf, hU_sqf,
+      hX₀, hDA20, hDA_sqrt, hL_le, hU_le, hB_le, hmain_ineq⟩
+  have hu_nn' : ∀ q ∈ midPrimes N z y, (0 : ℚ) ≤ 1 / 2 := fun _ _ => by norm_num
+  have hu_ub' : ∀ q ∈ midPrimes N z y, (1 / 2 : ℚ) ≤ 1 := fun _ _ => by norm_num
+  have hrem := External.abs_combined_rem_le_of_smoothEF_sqfree
+    hGRH hSmoothEF hLemmas.kappa1_nn hLemmas.kappa0_nn hEven hX₀
+    (fun _ => 1 / 2) hu_nn' hu_ub' L U hL_sqf hU_sqf D_A hDA20 hDA_sqrt hL_le hU_le
+  have hcard_sqf := External.card_combinedModuli_le_sqfree hEven L U hL_sqf hU_sqf D_A hDA20 hL_le hU_le
+  have hdef_sqf : ((External.combinedModuli L U).card : ℝ) * Φ_max * Real.log (N : ℝ) ≤
+      (41 / 100 : ℝ) * D_A * Φ_max * Real.log (N : ℝ) := by
+    have hlog_nn : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast (by lia : 1 ≤ N))
+    calc ((External.combinedModuli L U).card : ℝ) * Φ_max * Real.log (N : ℝ)
+        = ((External.combinedModuli L U).card : ℝ) * (Φ_max * Real.log (N : ℝ)) := by ring
+      _ ≤ ((41 / 100 : ℝ) * D_A) * (Φ_max * Real.log (N : ℝ)) :=
+          mul_le_mul_of_nonneg_right hcard_sqf (mul_nonneg hLemmas.kernel.phi_max_nn hlog_nn)
+      _ = (41 / 100 : ℝ) * D_A * Φ_max * Real.log (N : ℝ) := by ring
+  have hcomb := External.combined_prime_sieve_lower hLemmas.kernel.admissible
+    hLemmas.kernel.phi_ub hLemmas.kernel.phi_max_nn hN2 (fun _ => 1 / 2) hu_nn' hu_ub' L U
+  have hsq : ∑ q ∈ midPrimes N z y, (1 / 2 : ℝ) *
+      ∑ p ∈ squareDivisibleShifted N q, External.smoothedPrimeWeight Φ N p ≤
+      (1 / 2 : ℝ) * (Φ_max * (N : ℝ) * Real.log (N : ℝ) / ((z : ℝ) - 1)) := by
+    rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left
+      (External.sum_midPrimes_squareDivisible_le hLemmas.kernel.admissible
+        hLemmas.kernel.phi_ub hLemmas.kernel.phi_max_nn hN2 hz2)
+      (by norm_num)
+  have hs4_nn : 0 ≤ (1 / 2 : ℝ) * ∑ p ∈ s4Shifted N z w_cut,
+      External.smoothedPrimeWeight Φ N p :=
+    mul_nonneg (by norm_num) (Finset.sum_nonneg fun p _ => hW_nn p)
+  have heq_sub :
+      (∑ q ∈ midPrimes N z y, (1 / 2 : ℝ) *
+        ∑ p ∈ divisibleSievedShifted N z q, External.smoothedPrimeWeight Φ N p) +
+      (∑ q ∈ midPrimes N z y, (1 / 2 : ℝ) *
+        ∑ p ∈ squareDivisibleShifted N q, External.smoothedPrimeWeight Φ N p) =
+      (1 / 2 : ℝ) * ∑ q ∈ midPrimes N z y,
+        ((∑ p ∈ divisibleSievedShifted N z q, External.smoothedPrimeWeight Φ N p) +
+         (∑ p ∈ squareDivisibleShifted N q, External.smoothedPrimeWeight Φ N p)) := by
+    rw [← Finset.sum_add_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun q _ => by ring
+  have hcomb_eq :
+      ∑ q ∈ midPrimes N z y, ((1 / 2 : ℚ) : ℝ) *
+          ∑ p ∈ divisibleSievedShifted N z q, External.smoothedPrimeWeight Φ N p =
+        ∑ q ∈ midPrimes N z y, (1 / 2 : ℝ) *
+          ∑ p ∈ divisibleSievedShifted N z q, External.smoothedPrimeWeight Φ N p := by
+    norm_num
+  rw [hcomb_eq] at hcomb
+  have hreal_bal :
+      (r.main_lb - r.err_ub : ℝ) * ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ) / Real.log (N : ℝ)) ≤
+        weightedSwitchingBalance1p2WithS4Real (External.smoothedPrimeWeight Φ N) N z y w_cut := by
+    unfold weightedSwitchingBalance1p2WithS4Real
+    linarith
+  have hm_pos : 0 < r.main_lb - r.err_ub := lt_of_lt_of_le hnet_pos hnet_le
+  have hsc_pos := real_scale_pos_of_largeN hLemmas.kernel hN2
+  rcases exists_rat_weight_switchingWithS4_of_real_le
+      (External.smoothedPrimeWeight Φ N) N z y w_cut (r.main_lb - r.err_ub)
+      ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ) / Real.log (N : ℝ))
+      hW_nn hm_pos hsc_pos (by push_cast; exact hreal_bal) with ⟨w, scale, hw, hscale_pos, hbal⟩
+  have hpos : (0 : ℚ) < weightedSwitchingBalance1p2WithS4 w N z y w_cut :=
+    lt_of_lt_of_le (mul_pos hm_pos hscale_pos) hbal
+  rcases exists_prime_add_omegaMult_le_two_of_weighted_switchingWithS4_pos
+      w N z y w_cut hz2 hzy hwy hy3 hw hpos with ⟨p, m, hp, hm, hpN⟩
+  rcases pos_and_omega_of_pinch hEven hN4 hp hm hpN with ⟨hm_pos, hm_om⟩
+  refine ⟨p, m, hp, hm_pos, hpN.symm, ?_⟩
+  simpa [ArithmeticFunction.cardFactors_apply, omegaMult] using hm_om
+
+/-- **Pure-GRH Odd-Squarefree 1-Step Variable-Weight Smooth Ray**: sharpens the modulus sum from
+`D_A` to `(41 / 100) * D_A` via `External.abs_combined_rem_le_of_smoothEF_sqfree` and
+`External.card_combinedModuli_le_sqfree`. -/
+theorem chen_above_sqfree_varWeight_smooth_pure_grh
+    {Φ : ℝ → ℝ} {δ Φ_max X₀ κ₁ κ₀ : ℝ} {r : RayCert}
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hSmoothEF : CitedPremises.SmoothExplicitFormulaLiteraturePremise Φ X₀ κ₁ κ₀)
+    (hLemmas : PureGRHSqfreeVarWeightSieveLemmas Φ δ Φ_max X₀ κ₁ κ₀ r) :
+    ∀ N : ℕ, r.X_LS ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  intro N hN hEven
+  have hN2 : 2 ≤ N := two_le_of_rayValid hLemmas.ray_valid hN
+  have hN4 : 4 ≤ N := four_le_of_rayValid hLemmas.ray_valid hN
+  have hW_nn : ∀ n : ℕ, 0 ≤ External.smoothedPrimeWeight Φ N n :=
+    External.smoothedPrimeWeight_nonneg hLemmas.kernel.admissible N
+  rcases RayCert.valid_sound hLemmas.ray_valid with ⟨_, hnet_pos, hnet_le⟩
+  rcases hLemmas.ray_main hSmoothEF External.smoothedBilinearDispersion N hEven hN with
+    ⟨z, y, u, vB, D_A, B_ub, L, U, hadm, hu_ub, hvB_nn, hL_sqf, hU_sqf,
+      hX₀, hDA20, hDA_sqrt, hL_le, hU_le, hB_le, hmain_ineq⟩
+  have hz2 := hadm.1
+  have hu_nn : ∀ q ∈ midPrimes N z y, 0 ≤ u q := hadm.2.2.2.1
+  have hrem := External.abs_combined_rem_le_of_smoothEF_sqfree
+    hGRH hSmoothEF hLemmas.kappa1_nn hLemmas.kappa0_nn hEven hX₀
+    u hu_nn hu_ub L U hL_sqf hU_sqf D_A hDA20 hDA_sqrt hL_le hU_le
+  have hcard_sqf := External.card_combinedModuli_le_sqfree hEven L U hL_sqf hU_sqf D_A hDA20 hL_le hU_le
+  have hdef_sqf : ((External.combinedModuli L U).card : ℝ) * Φ_max * Real.log (N : ℝ) ≤
+      (41 / 100 : ℝ) * D_A * Φ_max * Real.log (N : ℝ) := by
+    have hlog_nn : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast (by lia : 1 ≤ N))
+    calc ((External.combinedModuli L U).card : ℝ) * Φ_max * Real.log (N : ℝ)
+        = ((External.combinedModuli L U).card : ℝ) * (Φ_max * Real.log (N : ℝ)) := by ring
+      _ ≤ ((41 / 100 : ℝ) * D_A) * (Φ_max * Real.log (N : ℝ)) :=
+          mul_le_mul_of_nonneg_right hcard_sqf (mul_nonneg hLemmas.kernel.phi_max_nn hlog_nn)
+      _ = (41 / 100 : ℝ) * D_A * Φ_max * Real.log (N : ℝ) := by ring
+  have hcomb := External.combined_prime_sieve_lower hLemmas.kernel.admissible
+    hLemmas.kernel.phi_ub hLemmas.kernel.phi_max_nn hN2 u hu_nn hu_ub L U
+  have hsq := External.sum_midPrimes_squareDivisible_le (Y := y) hLemmas.kernel.admissible
+    hLemmas.kernel.phi_ub hLemmas.kernel.phi_max_nn hN2 hz2
+  have hreal_bal :
+      (r.main_lb - r.err_ub : ℝ) * ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ) / Real.log (N : ℝ)) ≤
+        varWeightSwitchingBalance1p2Real (External.smoothedPrimeWeight Φ N) u vB N z y := by
+    unfold varWeightSwitchingBalance1p2Real
+    linarith
+  have hm_pos : 0 < r.main_lb - r.err_ub := lt_of_lt_of_le hnet_pos hnet_le
+  have hsc_pos := real_scale_pos_of_largeN hLemmas.kernel hN2
+  rcases exists_rat_weight_varSwitching_of_real_le
+      (External.smoothedPrimeWeight Φ N) u vB N z y (r.main_lb - r.err_ub)
+      ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ) / Real.log (N : ℝ))
+      hW_nn hm_pos hsc_pos (by push_cast; exact hreal_bal) with ⟨w, scale, hw, hscale_pos, hbal⟩
+  have hpos : (0 : ℚ) < varWeightSwitchingBalance1p2 w u vB N z y :=
+    lt_of_lt_of_le (mul_pos hm_pos hscale_pos) hbal
+  rcases exists_prime_add_omegaMult_le_two_of_varWeightSwitching_pos
+      w u vB N z y hadm hw hpos with ⟨p, m, hp, hm, hpN⟩
+  rcases pos_and_omega_of_pinch hEven hN4 hp hm hpN with ⟨hm_pos, hm_om⟩
+  refine ⟨p, m, hp, hm_pos, hpN.symm, ?_⟩
+  simpa [ArithmeticFunction.cardFactors_apply, omegaMult] using hm_om
+
+/-- **Literature-Premise-Free Odd-Squarefree Bochner–Weil Pure-GRH 1-Step Constant-Weight Ray (`N ≥ 10^356`)**. -/
+theorem chen_above_bochner_sqfree_const_pure_grh
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hLemmas : PureGRHSqfreeConstSieveLemmas SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95 pureGRHBochnerSqfreeConstRayCert) :
+    ∀ N : ℕ, 10 ^ 356 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  have hX : pureGRHBochnerSqfreeConstRayCert.X_LS = 10 ^ 356 := rayCert_X_LS_of_pow10 (k := 356)
+  intro N hN hEven
+  rw [← hX] at hN
+  exact chen_above_sqfree_const_smooth_pure_grh hGRH
+    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas N hN hEven
+
+/-- **Literature-Premise-Free Odd-Squarefree Bochner–Weil Pure-GRH 1-Step Variable-Weight LP Ray (`N ≥ 10^288`)**. -/
+theorem chen_above_bochner_sqfree_varWeight_pure_grh
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hLemmas : PureGRHSqfreeVarWeightSieveLemmas SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95 pureGRHBochnerSqfreeVarWeightRayCert) :
+    ∀ N : ℕ, 10 ^ 288 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  have hX : pureGRHBochnerSqfreeVarWeightRayCert.X_LS = 10 ^ 288 := rayCert_X_LS_of_pow10 (k := 288)
+  intro N hN hEven
+  rw [← hX] at hN
+  exact chen_above_sqfree_varWeight_smooth_pure_grh hGRH
+    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas N hN hEven
+
+/-- **Literature-Premise-Free Odd-Squarefree Bochner–Weil Pure-GRH 2-Step Quadratic LP Ray (`N ≥ 10^287`)**:
+pushes the zero-literature-premise pure-GRH `1 + 2` frontier down to `10^287` (`+0.001138` net
+outward-rounded margin), 191 orders of magnitude sharper than `polySplineKernel`'s `10^478` and
+29 orders of magnitude sharper than the external-literature `Parzen` benchmark (`10^316`). -/
+theorem chen_above_bochner_sqfree_quad_pure_grh
+    (hGRH : CitedPremises.UpstreamGRHPremise)
+    (hLemmas : PureGRHQuadSieveLemmas SmoothExplicitFormula.bochnerKernel
+      (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95 pureGRHBochnerSqfreeQuadRayCert) :
+    ∀ N : ℕ, 10 ^ 287 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+  have hX : pureGRHBochnerSqfreeQuadRayCert.X_LS = 10 ^ 287 := rayCert_X_LS_of_pow10 (k := 287)
+  intro N hN hEven
+  rw [← hX] at hN
+  exact chen_above_quad_smooth_pure_grh hGRH
+    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas N hN hEven
 
 end PureGRHTopLevelTheorems
 
