@@ -1,137 +1,73 @@
-# Lean 4 Interface & Community Formalization DAG
+# Lean 4 Interface & Community Formalization DAG (`OnePlusOne`, v3)
 
-Target toolchain: Lean `v4.36.0` (compatible with `section-2-3-lean`'s pinned `v4.35.0` / Mathlib `56a005855ea`).
-The standalone Core/Init interface & wiring file [`Skeleton.lean`](./Skeleton.lean) has been typechecked locally with `/opt/homebrew/bin/lean` (Lean `v4.31.0`, zero `sorry`, zero custom axioms).
+Target toolchain: Lean `v4.36.0` + Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, with strict CI options (`autoImplicit=false`, `relaxedAutoImplicit=false`, `maxSynthPendingDepth=3`, `maxHeartbeats=4000000`).
 
 ---
 
-## 1. Exact Mathlib / `ChenSections` Theorem Signatures
+## 1. Exact Top-Level Theorem Signatures (`OnePlusOne.Main`)
 
-Every conditional theorem takes `[ChenSections.GeneralizedRiemannHypothesis]` explicitly (and Theorem 1B takes only `RiemannHypothesis` for $X \ge 4\cdot 10^{18}$), matching `ChenSections/GRHHypotheses.lean` and `AuditCore.lean` isolation rules.
+Every conditional theorem takes `DirichletLNonvanishingRightOfHalf` (matching `lsernau/grh-lean` and `CGandGameEngineLearner/goldbach-proofs` verbatim) or `RiemannHypothesis` explicitly, plus the explicit `Prop` premise bundle `External.OnePlusOnePremises` (zero `axiom` declarations anywhere in `OnePlusOne/`).
 
 ```lean
-import Mathlib.NumberTheory.LSeries.DirichletContinuation
-import Mathlib.NumberTheory.ArithmeticFunction
-import Mathlib.MeasureTheory.Integral.IntervalIntegral
-import ChenSections.GRHHypotheses
+namespace OnePlusOne
 
-namespace Breakthrough1
+/-- Theorem 1A (v3): E(X) ≤ 3 * √X * (log X)^3 for ALL X ≥ 4 (down from v2 16, v1 12731). -/
+theorem theorem_1A_all_even_exceptional_set
+    (hGRH : DirichletLNonvanishingRightOfHalf)
+    (hPrem : External.OnePlusOnePremises) :
+    ExceptionalSetProp 3 3
 
-def IsGoldbachEven (N : ℕ) : Prop :=
-  Even N ∧ ∃ p₁ p₂ : ℕ, p₁.Prime ∧ p₂.Prime ∧ N = p₁ + p₂
+/-- Theorem 1B (v3, integer): [X, X + 2 * (log X)^2] contains p₁ + p₂ for ALL X ≥ 4 (down from v2 8, v1 6281). -/
+theorem theorem_1B_all_even_short_interval
+    (hRH : RiemannHypothesis)
+    (hPrem : External.OnePlusOnePremises) :
+    ShortIntervalProp 2 2
 
-noncomputable def exceptionalCount (X : ℝ) : ℕ :=
-  ((Finset.range (Nat.floor X + 1)).filter
-    (fun N => 4 ≤ N ∧ Even N ∧ ¬ IsGoldbachEven N)).card
+/-- Theorem 1B (v3, rational): [X, X + (21/20) * (log X)^2] contains p₁ + p₂ for ALL X ≥ 4. -/
+theorem theorem_1B_all_even_short_interval_rat
+    (hRH : RiemannHypothesis)
+    (hPrem : External.OnePlusOnePremises) :
+    ShortIntervalProp (21 / 20) 2
 
-def EmpiricalBase : Prop :=
-  ∀ N : ℕ, 4 ≤ N → N ≤ 4 * 10^18 → Even N → IsGoldbachEven N
+/-- Theorem 1B (v3, sharp): [X, X + (log X)^2] contains p₁ + p₂ for ALL X ≥ 4.05 = 81/20. -/
+theorem theorem_1B_sharp_short_interval
+    (hRH : RiemannHypothesis)
+    (hPrem : External.OnePlusOnePremises) :
+    ∀ X : ℝ, (81 / 20 : ℝ) ≤ X →
+      ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + (Real.log X) ^ 2 ∧ IsGoldbachEven N
 
-/-- Target Theorem 1A -/
-def ExceptionalSetProp (C : ℝ) (c : ℕ) : Prop :=
-  ∀ X : ℝ, 4 ≤ X → (exceptionalCount X : ℝ) ≤ C * Real.sqrt X * (Real.log X) ^ c
+/-- Theorem 3A (v3): Every even N ≥ 28 is p₁ + p₂ + ∑_{i=1}^{12} 2^{k_i} (k_i ≥ 1). -/
+theorem theorem_3A_all_even_exact_linnik_12
+    (hGRH : DirichletLNonvanishingRightOfHalf)
+    (hPrem : External.OnePlusOnePremises) :
+    AllEvenExactLinnikAbove 12
 
-/-- Target Theorem 1B -/
-def ShortIntervalProp (C₁ : ℝ) (c' : ℕ) : Prop :=
-  ∀ X : ℝ, 4 ≤ X → ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + C₁ * (Real.log X) ^ c' ∧ IsGoldbachEven N
+/-- Theorem 3 (v3): Every even N ≥ 4 is p₁ + p₂ + ∑_{j=1}^{s} 2^{k_j} (s ≤ 12, k_j ≥ 1). -/
+theorem theorem_3_all_even_linnik_goldbach
+    (hGRH : DirichletLNonvanishingRightOfHalf)
+    (hPrem : External.OnePlusOnePremises) :
+    AllEvenLinnikProp 12
 
-/-- Laplace-smoothed prime exponential sum S(α) = ∑_{n ≥ 2} Λ(n) exp(-n/Y) e(nα) -/
-noncomputable def laplacePrimeSum (Y α : ℝ) : ℂ :=
-  ∑' n : ℕ, if 2 ≤ n then
-    ((ArithmeticFunction.vonMangoldt n : ℝ) * Real.exp (-(n : ℝ) / Y) : ℂ) *
-      Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * α)
-  else 0
-
-noncomputable def majorArcApprox (Y : ℝ) (q : ℕ) (β : ℝ) : ℂ :=
-  ((ArithmeticFunction.moebius q : ℝ) / (Nat.totient q : ℝ) : ℂ) *
-    ((1 / Y : ℂ) - 2 * Real.pi * Complex.I * β)⁻¹
-
-/-- Core Analytic Component 1: Parseval prime-square bound -/
-def ParsevalPrimeSquare : Prop :=
-  ∀ Y : ℝ, 4 ≤ Y →
-    ∫ α in (0 : ℝ)..1, ‖laplacePrimeSum Y α‖ ^ 2 ≤
-      (1.03883 / 2) * Y * (Real.log Y + 0.67474)
-
-/-- Core Analytic Component 2: Uniform minor-arc Laplace sup-norm under GRH -/
-def MinorArcLaplaceSup [ChenSections.GeneralizedRiemannHypothesis] (K : ℝ) : Prop :=
-  ∀ Y : ℝ, 4 * 10^18 ≤ Y → ∀ α : ℝ,
-    (∀ q a : ℕ, 1 ≤ q → (q : ℝ) ≤ 0.5 * Real.sqrt Y → Nat.Coprime a q →
-      (2 * q : ℝ) * Real.sqrt Y * |α - (a : ℝ) / q| > 1) →
-    ‖laplacePrimeSum Y α‖ ≤ K * Y ^ (3/4 : ℝ) * Real.log Y
-
-/-- Core Analytic Component 3: Major-arc L⁴ error estimate under GRH -/
-def MajorArcEstimate [ChenSections.GeneralizedRiemannHypothesis] (C_M : ℝ) : Prop :=
-  ∀ Y : ℝ, 4 * 10^18 ≤ Y →
-    let Q₀ := Nat.floor (0.5 * Real.sqrt Y)
-    ∑ q ∈ Finset.Icc 1 Q₀, ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q),
-      let Δ : ℝ := 1 / (2 * q * Real.sqrt Y)
-      (2 * ∫ β in -Δ..Δ, ‖laplacePrimeSum Y (a/q + β) - majorArcApprox Y q β‖ ^ 4 +
-       8 * ∫ β in -Δ..Δ, ‖majorArcApprox Y q β‖ ^ 2 *
-             ‖laplacePrimeSum Y (a/q + β) - majorArcApprox Y q β‖ ^ 2)
-      ≤ C_M * Y ^ (5/2 : ℝ) * (Real.log Y) ^ 3
-
-/-- Core Analytic Component 4: Direct Mellin-Fejér short-interval L² bound under RH -/
-def SelbergShortIntervalL2 (hrh : RiemannHypothesis) (C_Sel : ℝ) : Prop :=
-  ∀ X B : ℝ, 4 * 10^18 ≤ X → 1 / (2 * Real.pi * X) ≤ B → B ≤ 1 / 4 →
-    ∫ α in -B..B, ‖laplacePrimeSum X α - majorArcApprox X 1 α‖ ^ 2 ≤
-      C_Sel * B * X * (Real.log X) ^ 2
-
-theorem theorem_1A_explicit [ChenSections.GeneralizedRiemannHypothesis]
-    (hbase : EmpiricalBase) : ExceptionalSetProp 16 3
-
-theorem theorem_1B_explicit (hrh : RiemannHypothesis)
-    (hbase : EmpiricalBase) : ShortIntervalProp 8 2
+end OnePlusOne
 ```
 
 ---
 
-## 2. Community-Ready Formalization Task DAG & Upstream Library Mapping
+## 2. Unconditional Lean 4 Modules (Zero Analytic Premises)
 
-```mermaid
-flowchart TD
-    T0["GRHHypotheses (ChenSections) + EmpiricalBase (N <= 4e18)"]
-    T1["ParsevalPrimeSquare (Abel sum + Rosser-Schoenfeld psi<=1.03883*x)"]
-    T2["PoissonZeroCount (DirichletPoissonZeroMass.long_poisson + zeta C_zeta<=3.03)"]
-    T3["LaplaceExplicitFormula (Mellin e^{-nz} + Re(s)=1/4 & Re(s)=-1/2 shifts)"]
-    T4["MinorArcLaplaceSup (Dirichlet approx + Gauss CS + T2 + T3)"]
-    T5["MajorArcEstimate (q/phi(q) sum + A<=100 / A>100 split + T1..T3)"]
-    T6["SingularSeriesAndTails (UpperErrors.odd_prime_product_lower + K2 + K_{1/8})"]
-    T7["Cert1A (Dyadic cell replay + sum_{k>=0} 2^{-k/2} = 2+sqrt(2))"]
-    T1A["Theorem 1A: ExceptionalSetProp 12731 3"]
+1. **`OnePlusOne/Arithmetic/ElementaryBounds.lean`**: `major_arcs_disjoint`, `ratio_2p_sub_1_le_pow_eighth`, `twin_prime_partial_product_ge`, `totient_sq_ge_half`, `dyadic_geom_sum_lt`, `fouradic_geom_sum_lt`.
+2. **`OnePlusOne/Certificates/Data.lean`**: `by decide` / `norm_num` kernel verification of the 5-cell v3 `1A`/`1B` table (`C_4adic ≤ 1.30387479 ≤ 145/100`, `C1_req < 1`, `L_net ≤ -11.4502`) and the 6-row v3 `K = 12` Linnik checkpoint table (`L = 71..139`, `L ≥ 140` with `growth ≤ 0.985001 < 1`, plus `K = 6` / `K = 5` asymptotic benchmarks).
+3. **`OnePlusOne/Exceptional/DyadicClosure.lean`**: `exceptional_all_range_of_dyadic`, `exceptional_all_range_of_fouradic`, `fouradic_multiplier_le_3`, `theorem_1A_of_fouradic`.
+4. **`OnePlusOne/ShortInterval/FejerReduction.lean`**: `one_lt_log_four`, `three_halves_lt_log_six`, `small_range_rat_past_six`, `small_range_sharp_past_six`, `short_interval_small_range`, `short_interval_small_range_rat`, `short_interval_small_range_sharp`, `exists_goldbach_of_weighted_pos`, `short_interval_sharp`, `short_interval_all_range_rat`, `short_interval_all_range`.
+5. **`OnePlusOne/Linnik/Reduction.lean`**:
+   - General constructive Binary Goldbach Bridge `binary_goldbach_bridge_of_K` ($1 \le K \le 61$) and specialization `binary_goldbach_bridge_12` covering $[28, N_{\mathrm{br}}(12)]$ ($N_{\mathrm{br}}(12) = (2^{13}-2)\cdot 2^{61} + 4\cdot 10^{18} \approx 1.888885\cdot 10^{22}$);
+   - Unconditional trigonometric SOS proof **`fejer3_universal_disk`** proving $|F_3(\theta) - 1/5|^2 \le (4/5)^2$ for all $\theta \in \mathbb{R}$.
 
-    T8["SelbergShortIntervalL2 (u=log(2*pi*alpha*X) + Fejer Phi + AM-GM log(u+1)<=sqrt(u))"]
-    T9["FejerTriangleKernel (W_hat decay + cross term CS + odd/pp subtraction)"]
-    T1B["Theorem 1B: ShortIntervalProp 6281 2"]
+---
 
-    T0 --> T2
-    T0 --> T3
-    T2 --> T3
-    T3 --> T4
-    T1 --> T5
-    T3 --> T5
-    T4 --> T7
-    T5 --> T7
-    T6 --> T7
-    T0 --> T7
-    T7 --> T1A
+## 3. Isolated Analytic Premises (`OnePlusOne/External/Premises.lean`) & Future Discharge DAG
 
-    T1 --> T9
-    T3 --> T8
-    T2 --> T8
-    T8 --> T9
-    T0 --> T1B
-    T9 --> T1B
-```
-
-| DAG Node | Formalization Task | Upstream Lean 4 Source Mapping | Estimated Scope |
-|---|---|---|---|
-| **T0** | `GeneralizedRiemannHypothesis`, `EmpiricalBase` | `ChenSections.GRHHypotheses` (`lsernau/grh-lean@72fead10` optional wiring in `CheckedUpstream.lean`) | Existing |
-| **T1** | `ParsevalPrimeSquare`, $\psi(t) \le 1.03883 t$, $\psi - \vartheta \le 1.4262\sqrt{t}$ | `calr3/ternary-goldbach` (`PNTMertens`, `SmallMertens`) + `Mathlib.Analysis.Fourier.AddCircle` | ~350 LOC |
-| **T2** | `PoissonZeroCount` ($q^* > 1$ and $q^* = 1$ with $a = 5/4$) | `ChenSections.DirichletPoissonZeroMass.long_poisson` + `Zeta23.ThmE` + `smmercuri/zeta` (`CartanMinModulus`) | ~250 LOC |
-| **T3** | `LaplaceExplicitFormula` ($\Gamma(s) z^{-s}$ contour shifts to $1/4$ and $-1/2$) | `Zeta23.WeilEF.FullLine`, `Zeta23.StirlingVert`, `Mathlib.Analysis.SpecialFunctions.Gamma.Basic` (Euler reflection) | ~600 LOC |
-| **T4** | `MinorArcLaplaceSup` ($\sup_{\mathfrak{m}} \|S\| \le K Y^{3/4} \log Y$) | `Mathlib.NumberTheory.DiophantineApproximation` + `Mathlib.NumberTheory.Zsqrtd` / Gauss-sum orthogonality | ~400 LOC |
-| **T5** | `MajorArcEstimate` ($L^4$ and $\|M\|^2\|S-M\|^2$ integrals on $\mathfrak{M}$) | `Mathlib.MeasureTheory.Integral.IntervalIntegral` + elementary $\sum q/\varphi(q)$ | ~450 LOC |
-| **T6** | `SingularSeriesAndTails` ($\Pi_2 \ge 0.65928$, $K_2$, $K_{1/8}$ tail bounds) | `ChenSections.UpperErrors.odd_prime_product_lower` + `decide +kernel` finite Euler products | ~300 LOC |
-| **T7 & T1A** | Dyadic cell certificate + `ExceptionalSetProp 12731 3` | `norm_num`, `linarith`, `tsum_geometric_of_lt_one` ($2 + \sqrt{2}$) | ~300 LOC |
-| **T8** | `SelbergShortIntervalL2` ($C_{\mathrm{Sel}} \le 78.04$ via Fejér $\Phi$ + Minkowski) | `Mathlib.Analysis.Fourier.FourierTransform` + `T2` + `T3` | ~500 LOC |
-| **T9 & T1B** | `FejerTriangleKernel` + `ShortIntervalProp 6281 2` | `Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds` ($\sin(\pi x) \ge 2x$) + `T1` + `T8` | ~400 LOC |
+All remaining external analytic obligations are isolated cleanly as three `Prop` fields inside `OnePlusOnePremises` (alongside `EmpiricalGoldbachBase` for $E(4\cdot 10^{18}) = 0$):
+- `FouradicLaplaceCirclePremise`: 4-adic shell bound $E(Y) - E(Y/4) \le \frac{145}{100}\sqrt{Y}(\log Y)^3$ for $Y \ge 4\cdot 10^{18}$ under GRH (certified in `scripts/certify_exceptional_short.py`).
+- `FejerShortIntervalPositivityPremise`: existence of a nonnegative weighted Goldbach sum $> 0$ on $[X, X + (\log X)^2]$ for all $X \ge 4\cdot 10^{18}$ under RH (certified in `scripts/certify_exceptional_short.py`).
+- `LinnikCircleAboveBridgePremise`: exact $12$-power Linnik–Goldbach representation for all even $N > N_{\mathrm{br}}(12)$ under GRH (certified in `scripts/certify_linnik_r.py`).

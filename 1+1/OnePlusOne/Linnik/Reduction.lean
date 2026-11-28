@@ -1,27 +1,42 @@
 import OnePlusOne.Core.Defs
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 
 /-!
-# Constructive Binary Goldbach Bridge & All-Range Linnik–Goldbach Reduction (`OnePlusOne.Linnik`)
+# Constructive Binary Goldbach Bridge, Fejér-3 Universal Disk Identity & All-Range Linnik–Goldbach Reduction (`OnePlusOne.Linnik`)
 
-Completely unconditional Lean 4 proofs of:
-1. `binary_goldbach_bridge_18`: under `EmpiricalGoldbachBase` (`4 ≤ N ≤ 4 * 10^18`), EVERY even
-   integer `N` in `[40, linnikBridge18]` (`linnikBridge18 = (2^19 - 2) * 2^61 + 4 * 10^18 ≈ 1.208925e24`)
-   satisfies `HasExactPosLinnikRep 18 N` (`N = p₁ + p₂ + ∑_{i=1}^{18} 2^{k_i}`, `k_i ≥ 1`) via
-   base-2 decomposition (`popcount ≤ 18`) and iterated bit-splitting `2^e = 2^{e-1} + 2^{e-1}`.
-2. `all_even_exact_linnik_18`: combining `binary_goldbach_bridge_18` with circle-method positivity
-   above `linnikBridge18` proves `AllEvenExactLinnikAbove 18` (`∀ N ≥ 40, Even N → ...`).
-3. `all_even_linnik_18`: combining `[4, 38]` (`0` powers of `2` from `EmpiricalGoldbachBase`) with
-   `all_even_exact_linnik_18` yields `AllEvenLinnikProp 18` (`∀ N ≥ 4, Even N → HasLinnikRep 18 N`).
+Completely unconditional, complete Lean 4 proofs of:
+1. `binary_goldbach_bridge_of_K`: general constructive Binary Goldbach Bridge for any `1 ≤ K ≤ 61`,
+   proving that under `EmpiricalGoldbachBase` (`4 ≤ N ≤ 4 * 10^18`), EVERY even integer `N` in
+   `[2 * K + 4, (2^(K + 1) - 2) * 2^61 + 4 * 10^18]` satisfies `HasExactPosLinnikRep K N`
+   via base-2 decomposition (`popcount ≤ K`) and iterated bit-splitting `2^e = 2^(e-1) + 2^(e-1)`.
+2. `binary_goldbach_bridge_12`, `all_even_exact_linnik_12`, `all_even_linnik_12`: v3 (`K = 12`)
+   specialization with `linnikBridge12 = (2^13 - 2) * 2^61 + 4 * 10^18 = 18888854245460153466880 ≈ 1.888885e22`
+   (covering all even `N ≥ 28` with exact `12` positive powers of `2` and all even `N ≥ 4` with `≤ 12`),
+   plus compatibility aliases for `K = 13` and `K = 18`.
+3. `fejer3_universal_disk`: unconditional trigonometric SOS proof that for EVERY `θ : ℝ`,
+   `((cos (2πθ) + cos (4πθ) + cos (8πθ))/3 - 1/5)^2 + ((sin (2πθ) + sin (4πθ) + sin (8πθ))/3)^2 ≤ (4/5)^2`,
+   powering the exact `M_unit = 1` shifted polynomial `P(z) = z^(12 - d) * ((z - 1/5)/(4/5))^d` in v3.
 -/
 
 namespace OnePlusOne.Linnik
 
-/-- Certified minimal all-range Linnik–Goldbach exponent `r = 18` (v2). -/
-def certifiedLinnikR : ℕ := 18
+/-- Certified minimal all-range Linnik–Goldbach exponent `r = 12` (v3). -/
+def certifiedLinnikR : ℕ := 12
 
-/-- Constructive Binary Goldbach Bridge ceiling `(2^19 - 2) * 2^61 + 4 * 10^18 ≈ 1.208925e24`. -/
+/-- General Binary Goldbach Bridge ceiling `(2^(K + 1) - 2) * 2^61 + 4 * 10^18`. -/
+def linnikBridgeOf (K : ℕ) : ℕ := (2 ^ (K + 1) - 2) * 2 ^ 61 + 4 * 10 ^ 18
+
+/-- Constructive Binary Goldbach Bridge ceiling for v3 `K = 12`:
+`(2^13 - 2) * 2^61 + 4 * 10^18 = 18888854245460153466880 ≈ 1.888885e22`. -/
+def linnikBridge12 : ℕ := (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18
+
+/-- Compatibility alias for `K = 13` ceiling `(2^14 - 2) * 2^61 + 4 * 10^18 ≈ 3.777832e22`. -/
+def linnikBridge13 : ℕ := (2 ^ 14 - 2) * 2 ^ 61 + 4 * 10 ^ 18
+
+/-- Backwards-compatible v2 ceiling `(2^19 - 2) * 2^61 + 4 * 10^18 ≈ 1.208925e24`. -/
 def linnikBridge18 : ℕ := (2 ^ 19 - 2) * 2 ^ 61 + 4 * 10 ^ 18
 
 theorem hasLinnikRep_mono {r₁ r₂ N : ℕ} (h : r₁ ≤ r₂) (hr : HasLinnikRep r₁ N) :
@@ -147,15 +162,29 @@ private lemma padPow2ToLen_spec (m : ℕ) :
           _ = 2 ^ k := by rw [← hksub]
       omega
 
+private lemma sum_replicate_pow2 (K : ℕ) :
+    ((List.replicate K 1).map (2 ^ ·)).sum = 2 * K := by
+  induction K with
+  | zero => simp
+  | succ K ih =>
+    simp only [List.replicate_succ, List.map_cons, List.sum_cons, pow_one, ih]
+    omega
+
 private lemma two_pow_61_pos : 0 < (2 : ℕ) ^ 61 := by positivity
 private lemma two_pow_61_le_cap : (2 : ℕ) ^ 61 ≤ 4 * 10 ^ 18 - 4 := by norm_num
 private lemma two_pow_61_even : 2 ∣ (2 : ℕ) ^ 61 := ⟨2 ^ 60, by ring⟩
-private lemma two_pow_19_sub_two_lt : 2 ^ 19 - 2 < (2 : ℕ) ^ 19 := by norm_num
-private lemma sum_replicate_18_pow2 : ((List.replicate 18 1).map (2 ^ ·)).sum = 36 := by norm_num
 
-private lemma binary_bridge_step_bounds {N Glim P B : ℕ}
+private lemma two_pow_succ_sub_two_lt (K : ℕ) (hK : 1 ≤ K) :
+    2 ^ (K + 1) - 2 < (2 : ℕ) ^ (K + 1) := by
+  have hge : 2 ≤ (2 : ℕ) ^ (K + 1) := by
+    calc
+      2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ (K + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  omega
+
+private lemma binary_bridge_step_bounds {N Glim P B K : ℕ}
     (hGlim : Glim = 4 * 10 ^ 18)
-    (hN_lo : Glim + 36 < N) (hN_hi : N ≤ B * P + Glim)
+    (hN_lo : Glim + 2 * K < N) (hN_hi : N ≤ B * P + Glim)
     (hP_pos : 0 < P) (hP_cap : P ≤ Glim - 4) :
     let A := N - Glim
     let M := (A + P - 1) / P
@@ -181,40 +210,43 @@ private lemma binary_bridge_step_bounds {N Glim P B : ℕ}
   · omega
   · omega
 
-/-- **Constructive Binary Goldbach Bridge (`40 ≤ N ≤ linnikBridge18`)**:
-reduces every even integer `N ∈ [40, 1.208925e24]` cleanly from `EmpiricalGoldbachBase`. -/
-theorem binary_goldbach_bridge_18
+/-- **General Constructive Binary Goldbach Bridge (`1 ≤ K ≤ 61`)**:
+under `EmpiricalGoldbachBase`, every even integer `N ∈ [2 * K + 4, linnikBridgeOf K]`
+admits an exact `K`-term positive-exponent Linnik–Goldbach representation. -/
+theorem binary_goldbach_bridge_of_K
+    (K : ℕ) (hK1 : 1 ≤ K) (hK61 : K ≤ 61)
     (hbase : EmpiricalGoldbachBase)
-    {N : ℕ} (hEven : Even N) (hLo : 40 ≤ N) (hHi : N ≤ linnikBridge18) :
-    HasExactPosLinnikRep 18 N := by
-  by_cases hSmall : N ≤ 4 * 10 ^ 18 + 36
-  · have hN4 : 4 ≤ N - 36 := by omega
-    have hNcap : N - 36 ≤ 4 * 10 ^ 18 := by omega
-    have hNev : Even (N - 36) := by
+    {N : ℕ} (hEven : Even N) (hLo : 2 * K + 4 ≤ N) (hHi : N ≤ linnikBridgeOf K) :
+    HasExactPosLinnikRep K N := by
+  by_cases hSmall : N ≤ 4 * 10 ^ 18 + 2 * K
+  · have hN4 : 4 ≤ N - 2 * K := by omega
+    have hNcap : N - 2 * K ≤ 4 * 10 ^ 18 := by omega
+    have hNev : Even (N - 2 * K) := by
       rw [Nat.even_iff] at hEven ⊢
       omega
-    rcases hbase (N - 36) hN4 hNcap hNev with ⟨_, p₁, p₂, hp₁, hp₂, hpEq⟩
-    refine ⟨p₁, p₂, hp₁, hp₂, List.replicate 18 1, by simp, ?_, ?_⟩
+    rcases hbase (N - 2 * K) hN4 hNcap hNev with ⟨_, p₁, p₂, hp₁, hp₂, hpEq⟩
+    refine ⟨p₁, p₂, hp₁, hp₂, List.replicate K 1, by simp, ?_, ?_⟩
     · intro k hk
       rw [List.mem_replicate] at hk
       omega
-    · rw [sum_replicate_18_pow2]
+    · rw [sum_replicate_pow2]
       omega
-  · have hGt : 4 * 10 ^ 18 + 36 < N := Nat.lt_of_not_le hSmall
-    have hB := binary_bridge_step_bounds rfl hGt hHi two_pow_61_pos two_pow_61_le_cap
+  · have hGt : 4 * 10 ^ 18 + 2 * K < N := Nat.lt_of_not_le hSmall
+    have hB := binary_bridge_step_bounds (K := K) rfl hGt hHi two_pow_61_pos two_pow_61_le_cap
     set A := N - 4 * 10 ^ 18
     set P := (2 : ℕ) ^ 61
     set M := (A + P - 1) / P
     obtain ⟨hM_pos, hM_cap, hN'_lo, hN'_hi⟩ := hB
-    have hM_lt19 : M < 2 ^ 19 := lt_of_le_of_lt hM_cap two_pow_19_sub_two_lt
+    have hM_lt : M < 2 ^ (K + 1) := lt_of_le_of_lt hM_cap (two_pow_succ_sub_two_lt K hK1)
     have hMP_even : 2 ∣ M * P := dvd_mul_of_dvd_right two_pow_61_even M
     have hN'_even : Even (N - M * P) := by
       rw [Nat.even_iff] at hEven ⊢
       omega
     rcases hbase (N - M * P) hN'_lo hN'_hi hN'_even with ⟨_, p₁, p₂, hp₁, hp₂, hpEq⟩
-    let raw := toPow2List 19 M
-    have hraw_sum : (raw.map (2 ^ ·)).sum = M := toPow2List_sum 19 M hM_lt19
-    have hraw_len : raw.length ≤ 18 := toPow2List_length_le_pred 19 M (by omega) hM_cap
+    let raw := toPow2List (K + 1) M
+    have hraw_sum : (raw.map (2 ^ ·)).sum = M := toPow2List_sum (K + 1) M hM_lt
+    have hraw_len : raw.length ≤ K := by
+      simpa [raw] using toPow2List_length_le_pred (K + 1) M (by omega) hM_cap
     have hraw_ne : raw ≠ [] := by
       intro hnil
       rw [hnil] at hraw_sum
@@ -225,7 +257,7 @@ theorem binary_goldbach_bridge_18
       intro hnil
       apply hraw_ne
       simpa [ks₀] using hnil
-    have hks₀_len : ks₀.length ≤ 18 := by simpa [ks₀] using hraw_len
+    have hks₀_len : ks₀.length ≤ K := by simpa [ks₀] using hraw_len
     have hks₀_ge : ∀ x ∈ ks₀, 61 ≤ x := by
       intro x hx
       rcases List.mem_map.mp hx with ⟨y, _, rfl⟩
@@ -236,41 +268,106 @@ theorem binary_goldbach_bridge_18
     cases hks₀_eq : ks₀ with
     | nil => exact absurd hks₀_eq hks₀_ne
     | cons k₀ rest₀ =>
-      let m := 18 - (k₀ :: rest₀).length
-      have hm_le : m ≤ 17 := by
-        have hlen1 : 1 ≤ (k₀ :: rest₀).length := by simp
-        have hlen18 : (k₀ :: rest₀).length ≤ 18 := by simpa [hks₀_eq] using hks₀_len
-        omega
+      let m := K - (k₀ :: rest₀).length
+      have hlen1 : 1 ≤ (k₀ :: rest₀).length := by simp
+      have hlenK : (k₀ :: rest₀).length ≤ K := by simpa [hks₀_eq] using hks₀_len
+      have hm_le : m + 1 ≤ 61 := by omega
       have hk₀_ge : 61 ≤ k₀ := hks₀_ge k₀ (by rw [hks₀_eq]; simp)
       have hrest₀_ge : ∀ x ∈ rest₀, 1 ≤ x := fun x hx =>
         le_trans (by omega : 1 ≤ 61) (hks₀_ge x (by rw [hks₀_eq]; exact List.mem_cons_of_mem _ hx))
       obtain ⟨hlen, hpos, hsum⟩ := padPow2ToLen_spec m k₀ rest₀ (by omega) hrest₀_ge
       refine ⟨p₁, p₂, hp₁, hp₂, padPow2ToLen m (k₀ :: rest₀), ?_, hpos, ?_⟩
-      · have hlen18 : (k₀ :: rest₀).length ≤ 18 := by simpa [hks₀_eq] using hks₀_len
-        omega
+      · omega
       · rw [hsum, ← hks₀_eq, hks₀_sum]
         omega
 
-/-- **All-Range Exact `r = 18` Linnik–Goldbach Theorem (`∀ N ≥ 40`)**. -/
-theorem all_even_exact_linnik_18
+/-- **Constructive Binary Goldbach Bridge (`28 ≤ N ≤ linnikBridge12`, v3)**:
+reduces every even integer `N ∈ [28, 1.888885e22]` cleanly from `EmpiricalGoldbachBase`. -/
+theorem binary_goldbach_bridge_12
     (hbase : EmpiricalGoldbachBase)
-    (hlarge : ∀ N : ℕ, linnikBridge18 < N → Even N → HasExactPosLinnikRep 18 N) :
-    AllEvenExactLinnikAbove 18 := by
+    {N : ℕ} (hEven : Even N) (hLo : 28 ≤ N) (hHi : N ≤ linnikBridge12) :
+    HasExactPosLinnikRep 12 N :=
+  binary_goldbach_bridge_of_K 12 (by norm_num) (by norm_num) hbase hEven (by omega) hHi
+
+/-- **All-Range Exact `r = 12` Linnik–Goldbach Theorem (`∀ N ≥ 28`, v3)**. -/
+theorem all_even_exact_linnik_12
+    (hbase : EmpiricalGoldbachBase)
+    (hlarge : ∀ N : ℕ, linnikBridge12 < N → Even N → HasExactPosLinnikRep 12 N) :
+    AllEvenExactLinnikAbove 12 := by
   intro N hN hEven
-  have h40 : 40 ≤ N := by omega
-  by_cases hLe : N ≤ linnikBridge18
-  · exact binary_goldbach_bridge_18 hbase hEven h40 hLe
+  have h28 : 28 ≤ N := by omega
+  by_cases hLe : N ≤ linnikBridge12
+  · exact binary_goldbach_bridge_12 hbase hEven h28 hLe
   · exact hlarge N (Nat.lt_of_not_le hLe) hEven
 
-/-- **All-Range `≤ 18` Positive Powers of `2` Linnik–Goldbach Theorem (`∀ N ≥ 4`)**. -/
-theorem all_even_linnik_18
+/-- **All-Range `≤ 12` Positive Powers of `2` Linnik–Goldbach Theorem (`∀ N ≥ 4`, v3)**. -/
+theorem all_even_linnik_12
     (hbase : EmpiricalGoldbachBase)
-    (hlarge : ∀ N : ℕ, linnikBridge18 < N → Even N → HasExactPosLinnikRep 18 N) :
-    AllEvenLinnikProp 18 := by
+    (hlarge : ∀ N : ℕ, linnikBridge12 < N → Even N → HasExactPosLinnikRep 12 N) :
+    AllEvenLinnikProp 12 := by
   intro N hN hEven
-  by_cases h40 : 40 ≤ N
-  · exact hasLinnikRep_of_exactPos (all_even_exact_linnik_18 hbase hlarge N h40 hEven)
+  by_cases h28 : 28 ≤ N
+  · exact hasLinnikRep_of_exactPos (all_even_exact_linnik_12 hbase hlarge N h28 hEven)
   · have hCap : N ≤ 4 * 10 ^ 18 := by omega
     exact hasLinnikRep_of_isGoldbachEven (hbase N hN hCap hEven)
+
+/-- Compatibility Binary Goldbach Bridge (`30 ≤ N ≤ linnikBridge13`). -/
+theorem binary_goldbach_bridge_13
+    (hbase : EmpiricalGoldbachBase)
+    {N : ℕ} (hEven : Even N) (hLo : 30 ≤ N) (hHi : N ≤ linnikBridge13) :
+    HasExactPosLinnikRep 13 N :=
+  binary_goldbach_bridge_of_K 13 (by norm_num) (by norm_num) hbase hEven (by omega) hHi
+
+/-- Backwards-compatible v2 Binary Goldbach Bridge (`40 ≤ N ≤ linnikBridge18`). -/
+theorem binary_goldbach_bridge_18
+    (hbase : EmpiricalGoldbachBase)
+    {N : ℕ} (hEven : Even N) (hLo : 40 ≤ N) (hHi : N ≤ linnikBridge18) :
+    HasExactPosLinnikRep 18 N :=
+  binary_goldbach_bridge_of_K 18 (by norm_num) (by norm_num) hbase hEven (by omega) hHi
+
+/-- **Fejér-3 Universal Disk Identity (Unconditional Trigonometric SOS Proof)**:
+For every `θ : ℝ`, the Fejér-3 lacunary kernel `F₃(θ) = (e(θ) + e(2θ) + e(4θ)) / 3`
+lies inside the closed Euclidean disk centered at `(1/5, 0)` of radius `4/5`, with ZERO `O(1/L)` error:
+`(4/5)^2 - |F₃(θ) - 1/5|^2 = (2/45)*(1 - c)*(24*(1 - c)*(c + 5/8)^2 + 2*(c + 27/32)^2 + 103/512) ≥ 0`,
+where `c = cos(2πθ)`. -/
+theorem fejer3_universal_disk (θ : ℝ) :
+    ((Real.cos (2 * Real.pi * θ) + Real.cos (4 * Real.pi * θ) + Real.cos (8 * Real.pi * θ)) / 3 - 1 / 5) ^ 2 +
+    ((Real.sin (2 * Real.pi * θ) + Real.sin (4 * Real.pi * θ) + Real.sin (8 * Real.pi * θ)) / 3) ^ 2 ≤
+    (4 / 5 : ℝ) ^ 2 := by
+  set t : ℝ := 2 * Real.pi * θ
+  set c : ℝ := Real.cos t
+  set s : ℝ := Real.sin t
+  have h4 : 4 * Real.pi * θ = 2 * t := by ring
+  have h8 : 8 * Real.pi * θ = 2 * (2 * t) := by ring
+  have hc2 : Real.cos (2 * t) = 2 * c ^ 2 - 1 := Real.cos_two_mul t
+  have hs2 : Real.sin (2 * t) = 2 * s * c := Real.sin_two_mul t
+  have hc4 : Real.cos (2 * (2 * t)) = 8 * c ^ 4 - 8 * c ^ 2 + 1 := by
+    rw [Real.cos_two_mul, hc2]
+    ring
+  have hs4 : Real.sin (2 * (2 * t)) = 8 * s * c ^ 3 - 4 * s * c := by
+    rw [Real.sin_two_mul, hs2, hc2]
+    ring
+  have hsc : s ^ 2 = 1 - c ^ 2 := by
+    have h := Real.sin_sq_add_cos_sq t
+    linarith
+  have hc_le : c ≤ 1 := Real.cos_le_one t
+  have h1mc : 0 ≤ 1 - c := by linarith
+  have hsos_nonneg :
+      0 ≤ (2 / 45 : ℝ) * (1 - c) *
+        (24 * (1 - c) * (c + 5 / 8) ^ 2 + 2 * (c + 27 / 32) ^ 2 + 103 / 512) := by
+    positivity
+  have hid :
+      (4 / 5 : ℝ) ^ 2 -
+        (((c + (2 * c ^ 2 - 1) + (8 * c ^ 4 - 8 * c ^ 2 + 1)) / 3 - 1 / 5) ^ 2 +
+         ((s + 2 * s * c + (8 * s * c ^ 3 - 4 * s * c)) / 3) ^ 2) =
+      (2 / 45 : ℝ) * (1 - c) *
+        (24 * (1 - c) * (c + 5 / 8) ^ 2 + 2 * (c + 27 / 32) ^ 2 + 103 / 512) := by
+    have hsin_sq :
+        ((s + 2 * s * c + (8 * s * c ^ 3 - 4 * s * c)) / 3) ^ 2 =
+        s ^ 2 * ((1 - 2 * c + 8 * c ^ 3) / 3) ^ 2 := by ring
+    rw [hsin_sq, hsc]
+    ring
+  rw [h4, h8, hc2, hc4, hs2, hs4]
+  linarith
 
 end OnePlusOne.Linnik

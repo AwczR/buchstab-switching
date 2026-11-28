@@ -2,11 +2,18 @@ import Mathlib.Data.Rat.Defs
 import Mathlib.Tactic.NormNum
 
 /-!
-# Certified Pure-Integer Numerical Cells for `OnePlusOne`
+# Certified Pure-Integer Numerical Cells for `OnePlusOne` (v3)
 
-Records the 15 outward-rounded intervals over `[4*10^18, 10^10000]` + asymptotic tail `[10^10000, ∞)`
-produced by `scripts/certify_exceptional_short.py` (v2, directed `Decimal`, `prec=80`, zero IEEE-754
-floats, zero black-box buffers), with pure-`ℕ` `by decide` verification (`DENOM = 10^8`).
+Records:
+1. The 5 outward-rounded intervals over `[4*10^18, 10^1000]` + asymptotic tail `[10^1000, ∞)`
+   produced by `scripts/certify_exceptional_short.py` (v3, directed `Decimal`, `PREC = 40`,
+   `FloatOperation` trap armed, zero IEEE-754 floats, zero heuristic buffers), certifying:
+   - Theorem 1A v3: `C_4adic ≤ 1.30387479 ≤ 145 / 100` (`2 * C_4adic ≤ 2.607750 < 3`);
+   - Theorem 1B v3: one-shot uniform `[4*10^18, ∞)` positivity at `C_1 = 1`
+     (`C1_req ≤ 0.98710836 < 1`, `L_net ≤ -11.4502 < 0`).
+2. The 6 outward-rounded Linnik–Goldbach checkpoints (`K = 12` all-range, `L ∈ [71, 139]` +
+   uniform Collatz–Wielandt tail `L ≥ 140`, plus effective asymptotic GRH `K = 6` and
+   informational Lichtman `K = 5`) produced by `scripts/certify_linnik_r.py` (v3, strict zero-float).
 -/
 
 namespace OnePlusOne.Certificates
@@ -16,7 +23,8 @@ structure CertifiedCell where
   expHiNum : ℕ
   expDen : ℕ
   cFouradicNum : ℕ
-  cJNum : ℕ
+  c1ReqNum : ℕ
+  lNetMarginNum : ℕ
   c1Short : ℕ
   denom : ℕ
   deriving Repr, DecidableEq
@@ -25,38 +33,29 @@ def cellValid (c : CertifiedCell) : Bool :=
   decide (0 < c.expDen) &&
   decide (0 < c.denom) &&
   decide (c.expLoNum ≤ c.expHiNum) &&
-  decide (c.cFouradicNum ≤ 777 * (c.denom / 100)) &&
-  decide (c.cJNum ≤ 176 * (c.denom / 100)) &&
-  decide (c.c1Short ≤ 8)
+  decide (c.cFouradicNum ≤ 145 * (c.denom / 100)) &&
+  decide (c.c1ReqNum < c.denom) &&
+  decide (110000 ≤ c.lNetMarginNum) &&
+  decide (c.c1Short ≤ 1)
 
-/-- Certified v2 table matching `data/certify_exceptional_short_output.txt` (`denom = 10^8`). -/
+/-- Certified v3 5-cell table matching `data/certify_exceptional_short_output.txt` (`denom = 10^8`). -/
 def certifiedCells : List CertifiedCell :=
-  [ ⟨186020599, 190000000, 10000000, 776342528, 105284360, 8, 100000000⟩
-  , ⟨19, 20, 1, 731249653, 107793536, 8, 100000000⟩
-  , ⟨20, 22, 1, 650911129, 112226557, 8, 100000000⟩
-  , ⟨22, 25, 1, 569442390, 117728994, 8, 100000000⟩
-  , ⟨25, 30, 1, 528396637, 124917408, 8, 100000000⟩
-  , ⟨30, 40, 1, 513591361, 134743838, 8, 100000000⟩
-  , ⟨40, 60, 1, 501515873, 145688772, 8, 100000000⟩
-  , ⟨60, 100, 1, 489429627, 155609900, 8, 100000000⟩
-  , ⟨100, 200, 1, 479273255, 164163896, 8, 100000000⟩
-  , ⟨200, 500, 1, 471114732, 170116970, 8, 100000000⟩
-  , ⟨500, 1000, 1, 465744566, 172375961, 8, 100000000⟩
-  , ⟨1000, 2500, 1, 463773376, 173888727, 8, 100000000⟩
-  , ⟨2500, 5000, 1, 462485808, 174444962, 8, 100000000⟩
-  , ⟨5000, 10000, 1, 462018301, 174744934, 8, 100000000⟩
-  , ⟨10000, 10000, 1, 461768434, 175087527, 8, 100000000⟩
+  [ ⟨186020599, 220000000, 10000000, 130387479, 71875405, 114502, 1, 100000000⟩
+  , ⟨22, 30, 1, 119205576, 73904229, 126660, 1, 100000000⟩
+  , ⟨30, 100, 1, 107577622, 78670620, 142815, 1, 100000000⟩
+  , ⟨100, 1000, 1, 86304606, 91278031, 198981, 1, 100000000⟩
+  , ⟨1000, 1000, 1, 79651183, 98710836, 296567, 1, 100000000⟩
   ]
 
 theorem certifiedCells_valid : certifiedCells.all cellValid = true := by decide
 
-theorem certifiedCells_count : certifiedCells.length = 15 := by decide
+theorem certifiedCells_count : certifiedCells.length = 5 := by decide
 
-theorem fouradic_16_rat_check :
-    (777 : ℚ) / 100 * 2 < 16 := by
+theorem fouradic_3_rat_check :
+    (145 : ℚ) / 100 * 2 < 3 := by
   norm_num
 
-/-- Certified Breakthrough #3 v2 (All-Range Linnik–Goldbach, `r = 18`) checkpoint record (`scale = 10^4`). -/
+/-- Certified Breakthrough #3 v3 (All-Range Linnik–Goldbach, `r = 12`) checkpoint record (`scale = 10^4`). -/
 structure LinnikCheckpointCell where
   tag : ℕ
   rVal : ℕ
@@ -70,17 +69,17 @@ def linnikCellValid (c : LinnikCheckpointCell) : Bool :=
   decide (c.minorNum < c.majNetNum)
 
 /-- Outward-rounded boundary & extremal checkpoints from `data/certify_linnik_r_output.txt` (`scale = 10^4`):
-1. `L = 76` (`N_br(18) = (2^19 - 2) * 2^61 + 4e18`): crossover `r = 18`, `1.0000 > 0.9883` (margin `≥ 0.0117`);
-2. `L = 76`: worst finite slab across `[76, 119]`, `margin ≥ 0.0117`;
-3. `L = 119`: top finite slab, `1.0000 > 0.7235` (margin `≥ 0.2765`);
-4. `L ≥ 120`: pure Collatz–Wielandt uniform asymptotic tail, `1.0000 > 0.8886` (margin `≥ 0.1114`);
+1. `L = 71` (`N_br(12) = (2^13 - 2) * 2^61 + 4e18`): crossover `r = 12`, `1.0000 > 0.9745` (margin `≥ 0.0255`);
+2. `L = 71`: worst finite slab across ALL `L ∈ [71, 139]`, `margin ≥ 0.0255`;
+3. `L = 139`: top finite slab, `1.0000 > 0.7823` (margin `≥ 0.2177`);
+4. `L ≥ 140`: pure Fejér-3 Collatz–Wielandt uniform asymptotic tail, `1.0000 > 0.8755` (margin `≥ 0.1245`);
 5. Pure effective asymptotic GRH (`K = 6`, `C₁ = 8.0`, zero Siegel dependence): `0.5929 > 0.5131` (margin `≥ 0.0798`);
 6. Informational Lichtman asymptotic benchmark (`K = 5`, `C₁ = 6.7814`): `2.4062 > 2.4019` (margin `≥ 0.0044`). -/
 def linnikCheckpointCells : List LinnikCheckpointCell :=
-  [ ⟨76, 18, 10000, 9883, 10000⟩
-  , ⟨76, 18, 117, 0, 10000⟩
-  , ⟨119, 18, 10000, 7235, 10000⟩
-  , ⟨120, 18, 10000, 8886, 10000⟩
+  [ ⟨71, 12, 10000, 9745, 10000⟩
+  , ⟨71, 12, 255, 0, 10000⟩
+  , ⟨139, 12, 10000, 7823, 10000⟩
+  , ⟨140, 12, 10000, 8755, 10000⟩
   , ⟨0, 6, 5929, 5131, 10000⟩
   , ⟨0, 5, 24062, 24019, 10000⟩
   ]
@@ -89,6 +88,6 @@ theorem linnikCheckpointCells_valid : linnikCheckpointCells.all linnikCellValid 
 
 theorem linnikCheckpointCells_count : linnikCheckpointCells.length = 6 := by decide
 
-theorem linnik_tail_growth_lt_one : (916314 : ℚ) / 1000000 < 1 := by norm_num
+theorem linnik_tail_growth_lt_one : (985001 : ℚ) / 1000000 < 1 := by norm_num
 
 end OnePlusOne.Certificates

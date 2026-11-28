@@ -1,8 +1,7 @@
-# Manuscript: Explicit All-Range Linnik–Goldbach Reduction (`K = 18`, v2)
+# Manuscript: Explicit All-Range Linnik–Goldbach Reduction (`K = 12`, v3)
 
 - **LaTeX Source**: [`linnik_goldbach_all_range.tex`](linnik_goldbach_all_range.tex)
 - **Compiled PDF**: [`linnik_goldbach_all_range.pdf`](linnik_goldbach_all_range.pdf)
-- **Pinned Verified Source Snapshot**: `Visio-Vanitas/buchstab-switching` (`feat/one-plus-one-v436`), commit `d5081e7a2dae5d8067c43d92cf35403ce12f0ee4`
 
 ## Build Command
 
@@ -12,10 +11,9 @@ pdflatex -interaction=nonstopmode linnik_goldbach_all_range.tex
 pdflatex -interaction=nonstopmode linnik_goldbach_all_range.tex
 ```
 
-## Summary of v2 Upgrades Reflected in This Manuscript (vs. v1 `K = 22` Draft)
+## Summary of v3 Upgrades Reflected in This Manuscript (vs. v2 `K = 18` & v1 `K = 22`)
 
-1. All-range explicit Linnik–Goldbach reduced from **`K = 22`** (`N ≥ 48` exact) to **`K = 18`** (`N ≥ 40` exact, `N ≥ 4` with `0 ≤ s ≤ 18` and `k_j ≥ 1`); bridge threshold `N_br(18) = (2^19 - 2) * 2^61 + 4 * 10^18 ≈ 1.208925e24`.
-2. Strengthened Lean predicate `HasLinnikRep` directly enforces `(∀ k ∈ ks, 1 ≤ k)` in `OnePlusOne/Core/Defs.lean` and `comparator/ChallengeOnePlusOneDefs.lean`.
-3. Eliminated BOTH additive safety allowances from v1 (`+0.06` in `avg_S2_pintz_ruzsa_bound` and `+4.00` in `proved_C_E2_const`), replaced by exact unit-interval Bochner–Hadamard `C_E2 ≤ 31.3259`, exact Parseval prime-power bound, exact `gcd` and major-arc `U ≤ U_q` vertical contour bounds, and self-contained odd squarefree `q ≤ 105` Ramanujan sums + `D_1 = 2000` tail + prefix sums up to `1,800,000`.
-4. Added pure effective asymptotic GRH `K = 6` (`C_1 = 8.0`, no Siegel theorem, margin `≥ 0.0798`) and zero-float reproduction of Li–Liu's Lichtman `K = 5` (`C_1 = 6.7814`, margin `≥ 0.0044`).
-5. Fixed Reference `[4]` LaTeX formatting (`4 \cdot 10^{18}`).
+1. All-range explicit Linnik–Goldbach reduced from **`K = 22`** (v1) and **`K = 18`** (v2) to **`K = 12`** (`N ≥ 28` exact, `N ≥ 4` with `0 ≤ s ≤ 12` and `k_j ≥ 1`); bridge threshold `N_br(12) = (2^13 - 2) * 2^61 + 4 * 10^18 ≈ 1.888885e22` with alignment `c = 101/800` (`L ≥ 71` for all `N > N_br(12)`).
+2. Unconditional Lean 4 formalization of the general binary bridge (`binary_goldbach_bridge_of_K`, `1 ≤ K ≤ 61`) and the **Fejér-3 Universal Disk SOS Identity** (`fejer3_universal_disk`: `|F_3(θ) - 1/5|^2 ≤ (4/5)^2` for all `θ ∈ ℝ`, zero `O(1/L)` boundary loss).
+3. Elementary zero-float circle-method engine (`scripts/certify_linnik_r.py`, 100% deterministic stdout, zero `import math`, zero `import time`): Weil–Cosine + exact joint-sign `h_T(U)` + `M_Y^{glob}` (`K_S2 ≤ 2.535` / `2.486`), Amberger (2026) `C_E2 ≤ 19.8665`, exact Binet geometric-sum dyadic `Re(s)=1/4` `L^2`, strict Group-1 zero-double-counting splitting identity (`full vA_Sex + 1.0 * T11`), and shoulder-rebalanced (`super_R3`) 28-direction `B = 12` scaled-`int` automaton covering `L ∈ [71, 139]` (`margin ≥ 0.0255`) + uniform Collatz–Wielandt tail `L ≥ 140` (`growth ≤ 0.985001 < 1`, `margin ≥ 0.1245`).
+4. Documents companion v3 upgrades in `1+1/`: Theorem 1A `E(X) ≤ 3 √X (log X)^3` (`∀ X ≥ 4`) and Theorem 1B `[X, X + 2(log X)^2]` / `[X, X + (21/20)(log X)^2]` (`∀ X ≥ 4`) / `[X, X + (log X)^2]` (`∀ X ≥ 4.05`).

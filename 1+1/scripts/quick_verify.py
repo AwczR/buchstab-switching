@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Fast integrity verifier for `buchstab-switching/1+1/` (`OnePlusOne`).
+Fast integrity verifier for `buchstab-switching/1+1/` (`OnePlusOne`, v3).
 
 Checks:
   [1/4] AST zero-float & zero-`math` purity across all `scripts/**/*.py` (excluding `quick_verify.py`
         string constants) and `Decimal FloatOperation` trap verification.
-  [2/4] Re-run `certify_exceptional_short.py` (and `certify_linnik_r.py` if present) and compare
-        against `data/*_output.txt`.
-  [3/4] Cross-check `OnePlusOne/Certificates/Data.lean` integer rows against certified outputs.
+  [2/4] Re-run `certify_exceptional_short.py` and `certify_linnik_r.py` with `python3 -I` and verify
+        exact byte-for-byte match against `data/*_output.txt`.
+  [3/4] Cross-check `OnePlusOne/Certificates/Data.lean` pure-integer rows against certified v3 outputs
+        (5-cell 1A/1B table at 10^-8 scale + 6-row Linnik K=12/6/5 checkpoint table at 10^-4 scale).
   [4/4] Lean 4 module hygiene: zero `sorry`, `admit`, `axiom`, `native_decide`, `@[implemented_by`,
         `@[extern`, `unsafe` across `OnePlusOne/` (excluding `comparator/`).
 """
@@ -80,35 +81,38 @@ def verify_certifiers() -> list[str]:
 
 
 def verify_lean_data_exact() -> list[str]:
-    from decimal import Decimal, ROUND_CEILING
+    from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
     out = ["[3/4] LEAN CERTIFICATES/DATA.LEAN CONSISTENCY"]
     data_text = (ROOT / "OnePlusOne" / "Certificates" / "Data.lean").read_text(encoding="utf-8")
     rows = re.findall(
-        r"⟨(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)⟩",
+        r"⟨(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)⟩",
         data_text,
     )
-    if len(rows) < 15:
-        fail(f"Expected >= 15 CertifiedCell rows in Data.lean, found {len(rows)}")
+    if len(rows) != 5:
+        fail(f"Expected 5 v3 CertifiedCell rows in Data.lean, found {len(rows)}")
     saved_lines = (ROOT / "data" / "certify_exceptional_short_output.txt").read_text(encoding="utf-8")
     parsed = re.findall(
-        r"C_4adic\(1A\)\s*<=\s*([0-9.]+)\s*\|\s*C_J\(1B\)\s*<=\s*([0-9.]+)\s*\|\s*C1\(1B\)\s*<=\s*(\d+)",
+        r"1A C_4adic\s*<=\s*([0-9.]+)\s*\(C_all\s*<=\s*[0-9.]+\)\s*\|\s*1B C1_req\s*<=\s*([0-9.]+)\s*\(L_net\s*<=\s*-([0-9.]+)\)",
         saved_lines,
     )
-    if len(parsed) != 15:
-        fail(f"Expected 15 cell summary lines, found {len(parsed)}")
-    for idx, (row, (c4, cj, c1)) in enumerate(zip(rows[:15], parsed)):
-        _, _, _, c4_num, cj_num, c1_int, denom = map(int, row)
+    if len(parsed) != 5:
+        fail(f"Expected 5 v3 cell summary lines, found {len(parsed)}")
+    for idx, (row, (c4, c1req, lnet)) in enumerate(zip(rows, parsed)):
+        _, _, _, c4_num, c1req_num, lnet_num, c1_short, denom = map(int, row)
         if denom != 100_000_000:
             fail(f"Row {idx} denom != 10^8")
         c4_scaled = int((Decimal(c4) * Decimal(denom)).to_integral_value(rounding=ROUND_CEILING))
-        cj_scaled = int((Decimal(cj) * Decimal(denom)).to_integral_value(rounding=ROUND_CEILING))
+        c1req_scaled = int((Decimal(c1req) * Decimal(denom)).to_integral_value(rounding=ROUND_CEILING))
+        lnet_scaled = int((Decimal(lnet) * Decimal(10_000)).to_integral_value(rounding=ROUND_FLOOR))
         if c4_num != c4_scaled:
             fail(f"Row {idx} cFouradic mismatch: {c4_num} vs {c4_scaled}")
-        if cj_num != cj_scaled:
-            fail(f"Row {idx} cJ mismatch: {cj_num} vs {cj_scaled}")
-        if c1_int != int(c1):
-            fail(f"Row {idx} c1Short mismatch: {c1_int} vs {c1}")
-    out.append("  PASS 15/15 CertifiedCell rows in Data.lean match certified v2 bounds (exact 10^-8 scale)")
+        if c1req_num != c1req_scaled:
+            fail(f"Row {idx} c1Req mismatch: {c1req_num} vs {c1req_scaled}")
+        if lnet_num != lnet_scaled:
+            fail(f"Row {idx} lNetMargin mismatch: {lnet_num} vs {lnet_scaled}")
+        if c1_short != 1:
+            fail(f"Row {idx} c1Short mismatch: {c1_short} vs 1")
+    out.append("  PASS 5/5 CertifiedCell rows in Data.lean match certified v3 bounds (exact 10^-8 scale)")
 
     linnik_rows = re.findall(
         r"⟨(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)⟩",
@@ -118,25 +122,26 @@ def verify_lean_data_exact() -> list[str]:
         fail(f"Expected 6 LinnikCheckpointCell rows in Data.lean, found {len(linnik_rows)}")
     linnik_txt = (ROOT / "data" / "certify_linnik_r_output.txt").read_text(encoding="utf-8")
     expected_linnik = [
-        ("76", "18", "10000", "9883", "10000"),
-        ("76", "18", "117", "0", "10000"),
-        ("119", "18", "10000", "7235", "10000"),
-        ("120", "18", "10000", "8886", "10000"),
+        ("71", "12", "10000", "9745", "10000"),
+        ("71", "12", "255", "0", "10000"),
+        ("139", "12", "10000", "7823", "10000"),
+        ("140", "12", "10000", "8755", "10000"),
         ("0", "6", "5929", "5131", "10000"),
         ("0", "5", "24062", "24019", "10000"),
     ]
     if linnik_rows != expected_linnik:
         fail(f"LinnikCheckpointCell mismatch: {linnik_rows} vs {expected_linnik}")
     for token in [
-        "All-Range Explicit Certification: K = 18 (k=9, P(z)=z^9, c=1/8)",
-        "Worst finite slab across L in [76, 119]: L=76, margin >= 0.0117 PASS",
-        "Collatz-Wielandt max growth/step <= 0.916314",
+        "All-Range Explicit Certification: K = 12 (Fejer-3 a=1/5, c=101/800, Strict Group-1)",
+        "Worst finite slab across ALL L in [71, 139]: L=71, margin >= 0.0255 PASS",
+        "Collatz-Wielandt max growth/step <= 0.985001",
+        "L >= 140 uniform (d*=8): xmax<=0.800, H0<=0.06455, vA_tail<=0.2405, lhs >= 1.0000 > rhs <= 0.8755 (margin >= 0.1245) PASS",
         "Pure Effective GRH K=6",
         "ALL ASSERTIONS PASSED WITH EXIT CODE 0.",
     ]:
         if token not in linnik_txt:
             fail(f"Missing certified output token {token!r} in data/certify_linnik_r_output.txt")
-    out.append("  PASS 6/6 LinnikCheckpointCell rows in Data.lean match certify_linnik_r_output.txt (v2 K=18)")
+    out.append("  PASS 6/6 LinnikCheckpointCell rows in Data.lean match certify_linnik_r_output.txt (v3 K=12)")
     return out
 
 
@@ -149,11 +154,9 @@ def verify_lean_hygiene() -> list[str]:
     forbidden = re.compile(r"\b(sorry|admit|axiom|native_decide|unsafe)\b|@\[implemented_by|@\[extern|#eval\b")
     for path in lean_files:
         text = path.read_text(encoding="utf-8")
-        # Strip comments safely for basic check, also scan lines directly outside /-! -/ headers
         for lineno, line in enumerate(text.splitlines(), 1):
             stripped = line.split("--", 1)[0]
             if forbidden.search(stripped):
-                # Allow docstrings mentioning these words only inside /- ... -/
                 if not ("/-" in line or "-/" in line or "`sorry`" in line or "`axiom`" in line or "`native_decide`" in line):
                     fail(f"{path.relative_to(ROOT)}:{lineno}: forbidden token in {line!r}")
     out.append(f"  PASS {len(lean_files)} Lean files clean (zero sorry/admit/axiom/native_decide/unsafe)")

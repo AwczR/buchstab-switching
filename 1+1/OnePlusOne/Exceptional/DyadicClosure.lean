@@ -14,9 +14,10 @@ Complete Mathlib proofs of:
 2. `exceptional_all_range_of_fouradic`: under `EmpiricalGoldbachBase`, a uniform 4-adic shell bound
    `E(Y) - E(Y/4) ≤ C_4adic * √Y * (log Y)^3` for all `Y ≥ 4 * 10^18` implies
    `E(X) ≤ 2 * C_4adic * √X * (log X)^3` for all `X ≥ 4`.
-3. `theorem_1A_of_fouradic`: combining `C_4adic = 777 / 100` (from `Certificates/Data.lean`,
-   certifying `C_4adic ≤ 7.76342528` across `[4 * 10^18, ∞)`) with `(777 / 100) * 2 ≤ 16`
-   yields `ExceptionalSetProp 16 3`.
+3. `theorem_1A_of_fouradic` (v3): combining `C_4adic = 145 / 100` (from `Certificates/Data.lean`,
+   certifying `C_4adic ≤ 1.30387479` across `[4 * 10^18, ∞)` via Weil–Cosine + exact joint-sign
+   `h_T(U)` + piecewise-shrunk major arcs + Amberger 2026 `C_E2 ≤ 19.87` + Parseval subtraction)
+   with `(145 / 100) * 2 ≤ 3` yields `ExceptionalSetProp 3 3`.
 -/
 
 namespace OnePlusOne.Exceptional
@@ -132,9 +133,9 @@ theorem exceptional_all_range_of_dyadic
       exact hsum.trans (mul_le_mul_of_nonneg_right hgeom hcoef_nn)
     simpa only [mul_assoc] using hfinal
 
-/-- Exact bound `(777 / 100) * 2 ≤ 16`. -/
-theorem fouradic_multiplier_le_16 :
-    (777 / 100 : ℝ) * 2 ≤ (16 : ℝ) := by
+/-- Exact bound `(145 / 100) * 2 ≤ 3` (Theorem 1A v3). -/
+theorem fouradic_multiplier_le_3 :
+    (145 / 100 : ℝ) * 2 ≤ (3 : ℝ) := by
   norm_num
 
 /-- Telescoping identity for `E(X)` over `m` 4-adic quarterings `X / 4^k`. -/
@@ -248,7 +249,7 @@ theorem exceptional_all_range_of_fouradic
       exact hsum.trans (mul_le_mul_of_nonneg_right hgeom hcoef_nn)
     simpa only [mul_assoc] using hfinal
 
-/-- Parseval-to-4-adic bridge for Theorem 1A v2. -/
+/-- Parseval-to-4-adic bridge for Theorem 1A v3. -/
 theorem fouradic_of_parseval_bounds
     {I_tot _R_Lap _M_Lap : ℝ → ℝ} {γ₀ C_4adic : ℝ} (_hγ₀ : 0 < γ₀)
     (hparseval : ∀ Y : ℝ, ((4 * 10 ^ 18 : ℕ) : ℝ) ≤ Y →
@@ -277,24 +278,24 @@ theorem fouradic_of_parseval_bounds
     linarith [h1]
   exact le_of_mul_le_mul_left h2 hden
 
-/-- All-range Theorem 1A v2 from the 4-adic ceiling `777 / 100` verified in `Certificates/Data.lean`. -/
+/-- All-range Theorem 1A v3 from the 4-adic ceiling `145 / 100` verified in `Certificates/Data.lean`. -/
 theorem theorem_1A_of_fouradic
     (hbase : EmpiricalGoldbachBase)
     (hfour : ∀ Y : ℝ, ((4 * 10 ^ 18 : ℕ) : ℝ) ≤ Y →
       (exceptionalCount Y : ℝ) - (exceptionalCount (Y / 4) : ℝ) ≤
-        (777 / 100 : ℝ) * Real.sqrt Y * (Real.log Y) ^ 3) :
-    ExceptionalSetProp 16 3 := by
+        (145 / 100 : ℝ) * Real.sqrt Y * (Real.log Y) ^ 3) :
+    ExceptionalSetProp 3 3 := by
   have hall := exceptional_all_range_of_fouradic hbase (by norm_num) hfour
   intro X hX4
   have hX1 : 1 ≤ X := by linarith
   have hlog : 0 ≤ Real.log X := Real.log_nonneg hX1
-  have hmul : 2 * (777 / 100 : ℝ) ≤ 16 := by
-    linarith [fouradic_multiplier_le_16]
+  have hmul : 2 * (145 / 100 : ℝ) ≤ 3 := by
+    linarith [fouradic_multiplier_le_3]
   have hr : 0 ≤ Real.sqrt X * (Real.log X) ^ 3 := by positivity
   calc
-    (exceptionalCount X : ℝ) ≤ (2 * (777 / 100 : ℝ)) * Real.sqrt X * (Real.log X) ^ 3 :=
+    (exceptionalCount X : ℝ) ≤ (2 * (145 / 100 : ℝ)) * Real.sqrt X * (Real.log X) ^ 3 :=
       hall X hX4
-    _ ≤ 16 * Real.sqrt X * (Real.log X) ^ 3 := by
+    _ ≤ 3 * Real.sqrt X * (Real.log X) ^ 3 := by
       have h' := mul_le_mul_of_nonneg_right hmul hr
       linarith [h']
 

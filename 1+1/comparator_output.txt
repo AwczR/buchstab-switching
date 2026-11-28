@@ -1,6 +1,6 @@
 == toolchain
 $ lean --version
-Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
 [exit 0]
 $ lake --version
 Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
@@ -22,57 +22,74 @@ $ lake env lean AxiomsCheckOnePlusOne.lean
 'OnePlusOne.Arithmetic.fouradic_geom_sum_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.Certificates.certifiedCells_valid' does not depend on any axioms
 'OnePlusOne.Certificates.certifiedCells_count' does not depend on any axioms
-'OnePlusOne.Certificates.fouradic_16_rat_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.Certificates.fouradic_3_rat_check' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.Certificates.linnikCheckpointCells_valid' does not depend on any axioms
 'OnePlusOne.Certificates.linnikCheckpointCells_count' does not depend on any axioms
 'OnePlusOne.Certificates.linnik_tail_growth_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.Exceptional.exceptional_all_range_of_dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.Exceptional.exceptional_all_range_of_fouradic' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OnePlusOne.Exceptional.fouradic_multiplier_le_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.Exceptional.fouradic_multiplier_le_3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.Exceptional.fouradic_of_parseval_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.Exceptional.theorem_1A_of_fouradic' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.ShortInterval.one_lt_log_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.ShortInterval.three_halves_lt_log_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.ShortInterval.small_range_rat_past_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.ShortInterval.small_range_sharp_past_six' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.ShortInterval.short_interval_small_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.ShortInterval.short_interval_small_range_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.ShortInterval.short_interval_small_range_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.ShortInterval.exists_goldbach_of_weighted_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.ShortInterval.short_interval_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.ShortInterval.short_interval_all_range_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.ShortInterval.short_interval_all_range' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.Linnik.hasLinnikRep_mono' depends on axioms: [propext]
-'OnePlusOne.Linnik.binary_goldbach_bridge_18' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OnePlusOne.Linnik.all_even_exact_linnik_18' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OnePlusOne.Linnik.all_even_linnik_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.Linnik.binary_goldbach_bridge_of_K' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.Linnik.binary_goldbach_bridge_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.Linnik.all_even_exact_linnik_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.Linnik.all_even_linnik_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.Linnik.fejer3_universal_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.theorem_1A_all_even_exceptional_set' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.theorem_1B_all_even_short_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OnePlusOne.theorem_3A_all_even_exact_linnik_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.theorem_1B_all_even_short_interval_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.theorem_1B_sharp_short_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePlusOne.theorem_3A_all_even_exact_linnik_12' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OnePlusOne.theorem_3_all_even_linnik_goldbach' depends on axioms: [propext, Classical.choice, Quot.sound]
 [exit 0]
-$ env LEAN_PATH=/tmp/wt-buchstab-1p1/1+1/.lake/comparator lake env lean -Dpp.unicode.fun=true -DautoImplicit=false -DrelaxedAutoImplicit=false --root=comparator -o /tmp/wt-buchstab-1p1/1+1/.lake/comparator/ChallengeOnePlusOneDefs.olean comparator/ChallengeOnePlusOneDefs.lean
+$ env LEAN_PATH=/Volumes/External/Research/math/buchstab-switching/1+1/.lake/comparator lake env lean -Dpp.unicode.fun=true -DautoImplicit=false -DrelaxedAutoImplicit=false --root=comparator -o /Volumes/External/Research/math/buchstab-switching/1+1/.lake/comparator/ChallengeOnePlusOneDefs.olean comparator/ChallengeOnePlusOneDefs.lean
 [exit 0]
-$ env LEAN_PATH=/tmp/wt-buchstab-1p1/1+1/.lake/comparator lake env lean -Dpp.unicode.fun=true -DautoImplicit=false -DrelaxedAutoImplicit=false --root=comparator -o /tmp/wt-buchstab-1p1/1+1/.lake/comparator/ChallengeOnePlusOnePremises.olean comparator/ChallengeOnePlusOnePremises.lean
+$ env LEAN_PATH=/Volumes/External/Research/math/buchstab-switching/1+1/.lake/comparator lake env lean -Dpp.unicode.fun=true -DautoImplicit=false -DrelaxedAutoImplicit=false --root=comparator -o /Volumes/External/Research/math/buchstab-switching/1+1/.lake/comparator/ChallengeOnePlusOnePremises.olean comparator/ChallengeOnePlusOnePremises.lean
 [exit 0]
-$ env LEAN_PATH=/tmp/wt-buchstab-1p1/1+1/.lake/comparator lake env lean -Dpp.unicode.fun=true -DautoImplicit=false -DrelaxedAutoImplicit=false --root=comparator -o /tmp/wt-buchstab-1p1/1+1/.lake/comparator/ChallengeOnePlusOneReduction.olean comparator/ChallengeOnePlusOneReduction.lean
-comparator/ChallengeOnePlusOneReduction.lean:23:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:33:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:37:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:42:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:46:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:50:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:58:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:67:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:80:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:93:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:99:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:105:8: warning: declaration uses `sorry`
+$ env LEAN_PATH=/Volumes/External/Research/math/buchstab-switching/1+1/.lake/comparator lake env lean -Dpp.unicode.fun=true -DautoImplicit=false -DrelaxedAutoImplicit=false --root=comparator -o /Volumes/External/Research/math/buchstab-switching/1+1/.lake/comparator/ChallengeOnePlusOneReduction.olean comparator/ChallengeOnePlusOneReduction.lean
+comparator/ChallengeOnePlusOneReduction.lean:26:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:36:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:40:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:45:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:49:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:53:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:61:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:70:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:83:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:91:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:98:8: warning: declaration uses `sorry`
 comparator/ChallengeOnePlusOneReduction.lean:113:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:119:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:125:8: warning: declaration uses `sorry`
-comparator/ChallengeOnePlusOneReduction.lean:131:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:120:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:126:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:132:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:138:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:146:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:152:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:158:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:164:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:171:8: warning: declaration uses `sorry`
+comparator/ChallengeOnePlusOneReduction.lean:177:8: warning: declaration uses `sorry`
 [exit 0]
-$ bash -c LEAN_PATH='/tmp/wt-buchstab-1p1/1+1/.lake/comparator' lake env leanexport ChallengeOnePlusOneReduction -- $(tr -d '\r' < comparator/reduction-export-targets.txt) > '/tmp/wt-buchstab-1p1/1+1/.lake/exp/red-challenge.export'
+$ bash -c LEAN_PATH='/Volumes/External/Research/math/buchstab-switching/1+1/.lake/comparator' lake env leanexport ChallengeOnePlusOneReduction -- $(tr -d '\r' < comparator/reduction-export-targets.txt) > '/Volumes/External/Research/math/buchstab-switching/1+1/.lake/exp/red-challenge.export'
 [exit 0]
-$ bash -c lake env leanexport OnePlusOne -- $(tr -d '\r' < comparator/reduction-export-targets.txt) > '/tmp/wt-buchstab-1p1/1+1/.lake/exp/red-solution.export'
+$ bash -c lake env leanexport OnePlusOne -- $(tr -d '\r' < comparator/reduction-export-targets.txt) > '/Volumes/External/Research/math/buchstab-switching/1+1/.lake/exp/red-solution.export'
 [exit 0]
-sha256: 2f2597bf827d648df405216df3f1ab5ec6a70e981c190b9c192b16f3842c413a red-challenge.export; e96622f4baf892a4154a76122e5b9a1643359897d58d603115c780ccca643663 red-solution.export
+sha256: fe232886fce34d0aacc7f1c2bcd9cdd63e3cc8d59eb945242273e99808f437fa red-challenge.export; 531366eaaa8be723d985544b12531de8ed8efec7e4c4d0f039460df9f114afff red-solution.export
 external kernels available: leanchecker leanchecker-paranoid nanoda_bin 
-$ lake comparator --inadvisably-no-sandbox --config /tmp/wt-buchstab-1p1/1+1/comparator/reduction.json --challenge-from-export /tmp/wt-buchstab-1p1/1+1/.lake/exp/red-challenge.export --solution-from-export /tmp/wt-buchstab-1p1/1+1/.lake/exp/red-solution.export
+$ lake comparator --inadvisably-no-sandbox --config /Volumes/External/Research/math/buchstab-switching/1+1/comparator/reduction.json --challenge-from-export /Volumes/External/Research/math/buchstab-switching/1+1/.lake/exp/red-challenge.export --solution-from-export /Volumes/External/Research/math/buchstab-switching/1+1/.lake/exp/red-solution.export
 WARNING: Sandbox disabled, this run is not trustworthy.
 Running Lean paranoid kernel on solution
 Lean paranoid kernel accepts the solution
@@ -83,7 +100,7 @@ Lean default kernel accepts the solution
 Your solution is okay!
 [exit 0]
 == rehearsal: self-challenge (must reject sorryAx)
-$ lake comparator --inadvisably-no-sandbox --config /tmp/wt-buchstab-1p1/1+1/comparator/reduction.json --challenge-from-export /tmp/wt-buchstab-1p1/1+1/.lake/exp/red-challenge.export --solution-from-export /tmp/wt-buchstab-1p1/1+1/.lake/exp/red-challenge.export
+$ lake comparator --inadvisably-no-sandbox --config /Volumes/External/Research/math/buchstab-switching/1+1/comparator/reduction.json --challenge-from-export /Volumes/External/Research/math/buchstab-switching/1+1/.lake/exp/red-challenge.export --solution-from-export /Volumes/External/Research/math/buchstab-switching/1+1/.lake/exp/red-challenge.export
 WARNING: Sandbox disabled, this run is not trustworthy.
 error: Illegal axiom detected: 'sorryAx'
 [exit 1]

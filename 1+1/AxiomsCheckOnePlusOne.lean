@@ -1,7 +1,7 @@
 import OnePlusOne
 
 /-!
-# Axiom Verification for `OnePlusOne`
+# Axiom Verification for `OnePlusOne` (v3)
 
 All exported theorems must depend solely on Lean's three standard axioms:
 `[propext, Classical.choice, Quot.sound]`.
@@ -18,24 +18,35 @@ All exported theorems must depend solely on Lean's three standard axioms:
 #print axioms OnePlusOne.Arithmetic.fouradic_geom_sum_lt
 #print axioms OnePlusOne.Certificates.certifiedCells_valid
 #print axioms OnePlusOne.Certificates.certifiedCells_count
-#print axioms OnePlusOne.Certificates.fouradic_16_rat_check
+#print axioms OnePlusOne.Certificates.fouradic_3_rat_check
 #print axioms OnePlusOne.Certificates.linnikCheckpointCells_valid
 #print axioms OnePlusOne.Certificates.linnikCheckpointCells_count
 #print axioms OnePlusOne.Certificates.linnik_tail_growth_lt_one
 #print axioms OnePlusOne.Exceptional.exceptional_all_range_of_dyadic
 #print axioms OnePlusOne.Exceptional.exceptional_all_range_of_fouradic
-#print axioms OnePlusOne.Exceptional.fouradic_multiplier_le_16
+#print axioms OnePlusOne.Exceptional.fouradic_multiplier_le_3
 #print axioms OnePlusOne.Exceptional.fouradic_of_parseval_bounds
 #print axioms OnePlusOne.Exceptional.theorem_1A_of_fouradic
 #print axioms OnePlusOne.ShortInterval.one_lt_log_four
+#print axioms OnePlusOne.ShortInterval.three_halves_lt_log_six
+#print axioms OnePlusOne.ShortInterval.small_range_rat_past_six
+#print axioms OnePlusOne.ShortInterval.small_range_sharp_past_six
 #print axioms OnePlusOne.ShortInterval.short_interval_small_range
+#print axioms OnePlusOne.ShortInterval.short_interval_small_range_rat
+#print axioms OnePlusOne.ShortInterval.short_interval_small_range_sharp
 #print axioms OnePlusOne.ShortInterval.exists_goldbach_of_weighted_pos
+#print axioms OnePlusOne.ShortInterval.short_interval_sharp
+#print axioms OnePlusOne.ShortInterval.short_interval_all_range_rat
 #print axioms OnePlusOne.ShortInterval.short_interval_all_range
 #print axioms OnePlusOne.Linnik.hasLinnikRep_mono
-#print axioms OnePlusOne.Linnik.binary_goldbach_bridge_18
-#print axioms OnePlusOne.Linnik.all_even_exact_linnik_18
-#print axioms OnePlusOne.Linnik.all_even_linnik_18
+#print axioms OnePlusOne.Linnik.binary_goldbach_bridge_of_K
+#print axioms OnePlusOne.Linnik.binary_goldbach_bridge_12
+#print axioms OnePlusOne.Linnik.all_even_exact_linnik_12
+#print axioms OnePlusOne.Linnik.all_even_linnik_12
+#print axioms OnePlusOne.Linnik.fejer3_universal_disk
 #print axioms OnePlusOne.theorem_1A_all_even_exceptional_set
 #print axioms OnePlusOne.theorem_1B_all_even_short_interval
-#print axioms OnePlusOne.theorem_3A_all_even_exact_linnik_18
+#print axioms OnePlusOne.theorem_1B_all_even_short_interval_rat
+#print axioms OnePlusOne.theorem_1B_sharp_short_interval
+#print axioms OnePlusOne.theorem_3A_all_even_exact_linnik_12
 #print axioms OnePlusOne.theorem_3_all_even_linnik_goldbach

@@ -3,15 +3,18 @@ import ChallengeOnePlusOnePremises
 import Mathlib.Data.Nat.Totient
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# Comparator Challenge Spec for `OnePlusOne`
+# Comparator Challenge Spec for `OnePlusOne` (v3)
 
 Declares the exact theorem signatures exported by `OnePlusOne` (`theorem_1A_all_even_exceptional_set`,
-`theorem_1B_all_even_short_interval`, unconditional arithmetic & dyadic/short-interval reductions)
-with `:= sorry` so `lake comparator` can verify that the compiled `OnePlusOne` binary exports
-identical theorem types using strictly `[propext, Quot.sound, Classical.choice]`, and reject
-the self-challenge containing `sorryAx`.
+`theorem_1B_all_even_short_interval`, `theorem_1B_all_even_short_interval_rat`,
+`theorem_1B_sharp_short_interval`, `theorem_3A_all_even_exact_linnik_12`,
+`theorem_3_all_even_linnik_goldbach`, unconditional arithmetic, Fejér-3 SOS universal disk identity,
+binary Goldbach bridge, and dyadic/short-interval reductions) with `:= sorry` so `lake comparator`
+can verify that the compiled `OnePlusOne` binary exports identical theorem types using strictly
+`[propext, Quot.sound, Classical.choice]`, and reject the self-challenge containing `sorryAx`.
 -/
 
 namespace OnePlusOne
@@ -77,35 +80,65 @@ end Exceptional
 
 namespace ShortInterval
 
+theorem short_interval_sharp
+    (hbase : EmpiricalGoldbachBase)
+    (hlarge : ∀ X : ℝ, ((4 * 10 ^ 18 : ℕ) : ℝ) ≤ X →
+      ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + (Real.log X) ^ 2 ∧ IsGoldbachEven N) :
+    ∀ X : ℝ, (81 / 20 : ℝ) ≤ X →
+      ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + (Real.log X) ^ 2 ∧ IsGoldbachEven N := by
+  sorry
+
+theorem short_interval_all_range_rat
+    (hbase : EmpiricalGoldbachBase)
+    (hlarge : ∀ X : ℝ, ((4 * 10 ^ 18 : ℕ) : ℝ) ≤ X →
+      ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + (Real.log X) ^ 2 ∧ IsGoldbachEven N) :
+    ShortIntervalProp (21 / 20) 2 := by
+  sorry
+
 theorem short_interval_all_range
     (hbase : EmpiricalGoldbachBase)
     (hlarge : ∀ X : ℝ, ((4 * 10 ^ 18 : ℕ) : ℝ) ≤ X →
-      ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + 8 * (Real.log X) ^ 2 ∧ IsGoldbachEven N) :
-    ShortIntervalProp 8 2 := by
+      ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + (Real.log X) ^ 2 ∧ IsGoldbachEven N) :
+    ShortIntervalProp 2 2 := by
   sorry
 
 end ShortInterval
 
 namespace Linnik
 
-def linnikBridge18 : ℕ := (2 ^ 19 - 2) * 2 ^ 61 + 4 * 10 ^ 18
+def linnikBridgeOf (K : ℕ) : ℕ := (2 ^ (K + 1) - 2) * 2 ^ 61 + 4 * 10 ^ 18
 
-theorem binary_goldbach_bridge_18
+def linnikBridge12 : ℕ := (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18
+
+theorem binary_goldbach_bridge_of_K
+    (K : ℕ) (hK1 : 1 ≤ K) (hK61 : K ≤ 61)
     (hbase : EmpiricalGoldbachBase)
-    {N : ℕ} (hEven : Even N) (hLo : 40 ≤ N) (hHi : N ≤ linnikBridge18) :
-    HasExactPosLinnikRep 18 N := by
+    {N : ℕ} (hEven : Even N) (hLo : 2 * K + 4 ≤ N) (hHi : N ≤ linnikBridgeOf K) :
+    HasExactPosLinnikRep K N := by
   sorry
 
-theorem all_even_exact_linnik_18
+theorem binary_goldbach_bridge_12
     (hbase : EmpiricalGoldbachBase)
-    (hlarge : ∀ N : ℕ, linnikBridge18 < N → Even N → HasExactPosLinnikRep 18 N) :
-    AllEvenExactLinnikAbove 18 := by
+    {N : ℕ} (hEven : Even N) (hLo : 28 ≤ N) (hHi : N ≤ linnikBridge12) :
+    HasExactPosLinnikRep 12 N := by
   sorry
 
-theorem all_even_linnik_18
+theorem all_even_exact_linnik_12
     (hbase : EmpiricalGoldbachBase)
-    (hlarge : ∀ N : ℕ, linnikBridge18 < N → Even N → HasExactPosLinnikRep 18 N) :
-    AllEvenLinnikProp 18 := by
+    (hlarge : ∀ N : ℕ, linnikBridge12 < N → Even N → HasExactPosLinnikRep 12 N) :
+    AllEvenExactLinnikAbove 12 := by
+  sorry
+
+theorem all_even_linnik_12
+    (hbase : EmpiricalGoldbachBase)
+    (hlarge : ∀ N : ℕ, linnikBridge12 < N → Even N → HasExactPosLinnikRep 12 N) :
+    AllEvenLinnikProp 12 := by
+  sorry
+
+theorem fejer3_universal_disk (θ : ℝ) :
+    ((Real.cos (2 * Real.pi * θ) + Real.cos (4 * Real.pi * θ) + Real.cos (8 * Real.pi * θ)) / 3 - 1 / 5) ^ 2 +
+    ((Real.sin (2 * Real.pi * θ) + Real.sin (4 * Real.pi * θ) + Real.sin (8 * Real.pi * θ)) / 3) ^ 2 ≤
+    (4 / 5 : ℝ) ^ 2 := by
   sorry
 
 end Linnik
@@ -113,25 +146,38 @@ end Linnik
 theorem theorem_1A_all_even_exceptional_set
     (hGRH : DirichletLNonvanishingRightOfHalf)
     (hPrem : External.OnePlusOnePremises) :
-    ExceptionalSetProp 16 3 := by
+    ExceptionalSetProp 3 3 := by
   sorry
 
 theorem theorem_1B_all_even_short_interval
     (hRH : RiemannHypothesis)
     (hPrem : External.OnePlusOnePremises) :
-    ShortIntervalProp 8 2 := by
+    ShortIntervalProp 2 2 := by
   sorry
 
-theorem theorem_3A_all_even_exact_linnik_18
+theorem theorem_1B_all_even_short_interval_rat
+    (hRH : RiemannHypothesis)
+    (hPrem : External.OnePlusOnePremises) :
+    ShortIntervalProp (21 / 20) 2 := by
+  sorry
+
+theorem theorem_1B_sharp_short_interval
+    (hRH : RiemannHypothesis)
+    (hPrem : External.OnePlusOnePremises) :
+    ∀ X : ℝ, (81 / 20 : ℝ) ≤ X →
+      ∃ N : ℕ, X ≤ (N : ℝ) ∧ (N : ℝ) ≤ X + (Real.log X) ^ 2 ∧ IsGoldbachEven N := by
+  sorry
+
+theorem theorem_3A_all_even_exact_linnik_12
     (hGRH : DirichletLNonvanishingRightOfHalf)
     (hPrem : External.OnePlusOnePremises) :
-    AllEvenExactLinnikAbove 18 := by
+    AllEvenExactLinnikAbove 12 := by
   sorry
 
 theorem theorem_3_all_even_linnik_goldbach
     (hGRH : DirichletLNonvanishingRightOfHalf)
     (hPrem : External.OnePlusOnePremises) :
-    AllEvenLinnikProp 18 := by
+    AllEvenLinnikProp 12 := by
   sorry
 
 end OnePlusOne
