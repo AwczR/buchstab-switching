@@ -1,5 +1,7 @@
 # BuchstabSwitchingK2 · 1 + 2 under Dirichlet GRH · v2
 
+[论文 PDF](../paper/k2/main.pdf) · [LaTeX 源稿](../paper/k2/main.tex) · [v2 验收记录](reproduction-reports/v2-2026-11-29.md)
+
 对每个偶数 $N \ge 4\times10^{18}$，Lean 定理给出 $N=p+m$，其中 $p$ 是素数、$m>0$，且按重数计算的素因子数 $\Omega(m)\le 2$。这个范围的唯一数学前提是 Dirichlet $L$ 函数在 $\Re(s)>1/2$ 的非消失性。对所有偶数 $N\ge4$ 的推论另取显式前提 `External.SmallEvenPremise`，即 $4\le N<4\times10^{18}$ 内每个偶数是两个素数之和。
 
 | Lean 声明（命名空间 `BuchstabSwitchingK2`） | 范围 | 前提 |
