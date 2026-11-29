@@ -1,0 +1,11 @@
+# Verified MD5 locks for k2 v2 (proof commit c47c50856b45ccc869e226bc2b252ff3b251286d)
+# Run from k2/: md5sum -c verification/v2/CHECKSUMS.md5
+# External full theorem export (not committed, 5,665,725,784 bytes, BuchstabSwitchingK2.all_even_one_plus_two_pure_grh):
+# d51f7116fb5fd57d542112ae83042d3c  theorems.ndjson
+7419a9fa66a36925cbf11e4042939c45  Challenge.lean
+4418bd2a949b0699ba7f7d8d499232b4  AxiomsCheckK2.lean
+21c7d9b690377e8bf9d4cb8bfa14e195  BuchstabSwitchingK2/AllEvenOnePlusTwo.lean
+1d495bde372256f85d2b9ee8399626a0  lean-toolchain
+1691dc8d1fbf294e5b42f1625797fb50  lake-manifest.json
+472449dbc86587a6b1f2369393afabe5  lakefile.toml
+356c50258c4af323a81ec18ee6e23c73  ../paper/k2/main.pdf

@@ -1,0 +1,11 @@
+# Verified SHA-256 locks for k2 v2 (proof commit c47c50856b45ccc869e226bc2b252ff3b251286d)
+# Run from k2/: sha256sum -c verification/v2/CHECKSUMS.sha256 (or shasum -a 256 -c verification/v2/CHECKSUMS.sha256)
+# External full theorem export (not committed, 5,665,725,784 bytes, BuchstabSwitchingK2.all_even_one_plus_two_pure_grh):
+# f7395d97ce50e35cc258bde2fd26be27fd5e9f1b28c65f2a3464d70417fb54af  theorems.ndjson
+0b8c7f87471eac7790454fd7228c484bb51fdf72852e5fca36e0358b83f8d61e  Challenge.lean
+1ab967a270dd4fe91d34d6e699d83cd1d2e85e8105c0daf0a7bd4b625473bdd8  AxiomsCheckK2.lean
+8540872d74e4b745a23749bb35989b2e0ec83ff7c802eaf959c059a07bc447ce  BuchstabSwitchingK2/AllEvenOnePlusTwo.lean
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+39f0cbd0a51dec94a3fc1c2011ab7aaf91fb51191daf1e78a086c5e78fc7f4be  lake-manifest.json
+7fbb8f535fb2480dcfee2d3dccc3c7be22e0a8c134d491d56b3276d63c39f20a  lakefile.toml
+7bcb0bcdcdd66198d43fc1a732ed75b78d081e8fcd07a7cf2d81ca5d7d390c33  ../paper/k2/main.pdf

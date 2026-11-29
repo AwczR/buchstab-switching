@@ -1,19 +1,19 @@
 > **致陈氏定理提出60周年：为百万人的数学**
 > *Dedicated to the 60th Anniversary of Chen's Theorem (1966–2026): Mathematics for the Millions.*
 
-[中文说明](#buchstab-switching) · [English Overview](#english-overview) · [English README](README.en.md) · [论文 PDF](paper/k2/main.pdf) · [同期独立工作](#同期独立工作致敬) · [本地复现与提交报告](k2/reproduction-reports/README.md)
+[中文说明](#buchstab-switching) · [English Overview](#english-overview) · [English README](README.en.md) · [论文 PDF](paper/k2/main.pdf) · [同期独立工作](#同期独立工作致敬) · [本地复现与提交报告](k2/reproduction-reports/README.md) · [校验和锁](k2/verification/v2/CHECKSUMS.md5)
 
 ---
 
 # buchstab-switching
 
-本项目（[`k2/`](k2/README.md)）提供了**至本项目完整形式化代码提交为止可检索范围内首个独立、端到端完整的 $1+2$ 问题 Lean 4 形式化证明**：**仅在纯粹的 Dirichlet $L$-函数广义黎曼猜想**（`DirichletLNonvanishingRightOfHalf`）假设下，证明了**所有偶数 $N \ge 4 \times 10^{18}$** 均可表示为
+本项目（[`k2/`](k2/README.md)）提供了**全球首个独立、端到端完整的 $1+2$ 问题 Lean 4 形式化证明**：**仅在纯粹的 Dirichlet $L$-函数广义黎曼猜想**（`DirichletLNonvanishingRightOfHalf`）假设下，证明了**所有偶数 $N \ge 4 \times 10^{18}$** 均可表示为
 
 $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)$$
 
 （主定理 `BuchstabSwitchingK2.chen_above_4e18_pure_grh`），其中 $\Omega(m)$ 为 $m$ 按重数计算的素因子个数。将该定理与经典有限区间 $4 \le N < 4 \times 10^{18}$ 的初等数值验证前提（`External.SmallEvenPremise`，其中 $N < 200$ 已在 Lean 内核中直接证毕）结合，即得到覆盖**全部偶数 $N \ge 4$** 的完整定理 `AllEvenPrimePlusAlmostPrime 2`（`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`）。
 
-[K2 中文说明](k2/README.md) · [顶层定理源码](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [v2 开发机验收记录](k2/reproduction-reports/v2-2026-11-29.md)
+[K2 中文说明](k2/README.md) · [顶层定理源码](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [v2 开发机验收记录](k2/reproduction-reports/v2-2026-11-29.md) · [复现指南与 PR 模板](k2/reproduction-reports/README.md)
 
 ### 核心可信性保证（零额外假设、零第三方 Lean 依赖）
 
@@ -24,7 +24,7 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 - **零第三方 Lean 仓库依赖**：`k2/` 仅依赖官方 **Lean `v4.36.0`**（`k2/lean-toolchain`）与官方 **Mathlib**（锁定提交 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`）。（本分支中的配套包 `k3/`、`k4/` 使用 Lean `v4.37.0-rc1` 与 Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`。）
 - **与上游 GRH 陈述逐字定义对齐**：`DirichletLNonvanishingRightOfHalf` 逐字采自 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207)（提交 `72fead102f663d5c7a407964a13dc0cf9d977207`，`grh-compact/src/Statements.lean`），并由 [`k2/AxiomsCheckK2.lean`](k2/AxiomsCheckK2.lean) 以 `Iff.rfl` 核验与 [`k2/Challenge.lean`](k2/Challenge.lean) 全部五个核心谓词的定义等价性。
 
-### v2 验证统计与审计摘要
+### v2 验证统计与完整性校验锁（MD5 / SHA-256）
 
 | 指标 | 记录 |
 | :--- | :--- |
@@ -34,6 +34,19 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 | `k2/AxiomsCheckK2.lean` | **PASS**（`3.51s`，4 个顶层定理及全部 `247` 组公理清单仅含 `[propext, Classical.choice, Quot.sound]`；[`AxiomsCheckK2.log`](k2/verification/v2/AxiomsCheckK2.log)） |
 | `python3 scripts/quick_verify.py` | **4/4 PASS**（[`quick_verify.log`](k2/verification/v2/quick_verify.log)） |
 | 模块回放与完整导出 | `leanchecker -v BuchstabSwitchingK2.AllEvenOnePlusTwo` **PASS**（`5.55s`，[`leanchecker.log`](k2/verification/v2/leanchecker.log)）；`leanexport` 导出 `all_even_one_plus_two_pure_grh` 耗时 `300.23s`（`5,665,725,784 B`，`151,053` 条定理记录，[`export.json`](k2/verification/v2/export.json)） |
+
+关键锁定文件的 MD5 与 SHA-256 校验锁（清单文件：[`CHECKSUMS.md5`](k2/verification/v2/CHECKSUMS.md5) · [`CHECKSUMS.sha256`](k2/verification/v2/CHECKSUMS.sha256)）：
+
+| 锁定文件 | 字节数 | MD5 | SHA-256 |
+| :--- | ---: | :--- | :--- |
+| [`k2/Challenge.lean`](k2/Challenge.lean) | `3,291` | `7419a9fa66a36925cbf11e4042939c45` | `0b8c7f87471eac7790454fd7228c484bb51fdf72852e5fca36e0358b83f8d61e` |
+| [`k2/AxiomsCheckK2.lean`](k2/AxiomsCheckK2.lean) | `33,397` | `4418bd2a949b0699ba7f7d8d499232b4` | `1ab967a270dd4fe91d34d6e699d83cd1d2e85e8105c0daf0a7bd4b625473bdd8` |
+| [`k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean`](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) | `2,333` | `21c7d9b690377e8bf9d4cb8bfa14e195` | `8540872d74e4b745a23749bb35989b2e0ec83ff7c802eaf959c059a07bc447ce` |
+| [`k2/lean-toolchain`](k2/lean-toolchain) | `25` | `1d495bde372256f85d2b9ee8399626a0` | `582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a` |
+| [`k2/lake-manifest.json`](k2/lake-manifest.json) | `3,236` | `1691dc8d1fbf294e5b42f1625797fb50` | `39f0cbd0a51dec94a3fc1c2011ab7aaf91fb51191daf1e78a086c5e78fc7f4be` |
+| [`k2/lakefile.toml`](k2/lakefile.toml) | `555` | `472449dbc86587a6b1f2369393afabe5` | `7fbb8f535fb2480dcfee2d3dccc3c7be22e0a8c134d491d56b3276d63c39f20a` |
+| [`paper/k2/main.pdf`](paper/k2/main.pdf) | `671,889` | `356c50258c4af323a81ec18ee6e23c73` | `7bcb0bcdcdd66198d43fc1a732ed75b78d081e8fcd07a7cf2d81ca5d7d390c33` |
+| `theorems.ndjson`（`leanexport` 完整导出，不入库） | `5,665,725,784` | `d51f7116fb5fd57d542112ae83042d3c` | `f7395d97ce50e35cc258bde2fd26be27fd5e9f1b28c65f2a3464d70417fb54af` |
 
 ---
 
@@ -83,6 +96,10 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 git rev-parse HEAD
 cd k2
 
+# 0. 核验核心规格与锁定文件的 MD5 / SHA-256 校验锁
+md5sum -c verification/v2/CHECKSUMS.md5       # macOS 可用 md5 与校验表逐项比对
+sha256sum -c verification/v2/CHECKSUMS.sha256 # macOS 可用 shasum -a 256 -c
+
 # 1. 获取官方 Mathlib 预编译缓存
 lake exe cache get
 
@@ -99,9 +116,9 @@ python3 scripts/quick_verify.py
 lake env leanchecker -v BuchstabSwitchingK2.AllEvenOnePlusTwo
 ```
 
-如需运行 `leanexport`、`leanchecker-paranoid`、`lean4lean`、`nanoda_bin` 或 `bash comparator/run_comparator.sh` 进行完整导出的外部类型检查，请参见 [`k2/reproduction-reports/README.md`](k2/reproduction-reports/README.md) 中的详细命令与资源提示。
+如需运行 `leanexport`、`leanchecker-paranoid`、`lean4lean`、`nanoda_bin` 或 `bash comparator/run_comparator.sh` 进行完整导出的外部类型检查，请参见 **[`k2/reproduction-reports/README.md`](k2/reproduction-reports/README.md)** 中的完整流程、通过标准与资源提示。
 
-验证完成后，欢迎参考 **[`k2/reproduction-reports/README.md`](k2/reproduction-reports/README.md)**，复制 **[`k2/reproduction-reports/TEMPLATE.md`](k2/reproduction-reports/TEMPLATE.md)** 创建独立复现报告并发起 [Pull Request](https://github.com/Visio-Vanitas/buchstab-switching/pulls)，让您的独立验证成为公开记录的一部分！
+验证完成后，欢迎参考 **[`k2/reproduction-reports/README.md`](k2/reproduction-reports/README.md)**，复制 **[`k2/reproduction-reports/TEMPLATE.md`](k2/reproduction-reports/TEMPLATE.md)** 创建 `k2/reproduction-reports/<github-handle>-<YYYY-MM-DD>.md` 并发起 [Pull Request](https://github.com/Visio-Vanitas/buchstab-switching/pulls)，让您的独立验证成为公开记录的一部分！
 
 <details>
 <summary>展开查看配套包 <code>k3/</code>（1+3）与 <code>k4/</code>（1+4）的复现命令</summary>
@@ -134,13 +151,24 @@ bash comparator/run_comparator.sh
 
 ---
 
+## 致谢
+
+衷心感谢以下社区、机构与团队对本工作的支持：
+
+- 感谢**知乎**以及广大线上数学与形式化验证社区的朋友们在项目推进过程中给予的深入讨论、宝贵反馈与持续鼓励；
+- 感谢**阿里云（Alibaba Cloud）**提供开发与评测算力基础设施；
+- 感谢 **MiniMax** 以及为本项目自动化推理与形式化工程工具提供支持的各 **AI 模型团队**；
+- 感谢 **Million Youth's Goldbach Organization** 的全体贡献者。
+
+---
+
 ## English Overview
 
 [`k2/`](k2/README.md) provides the **world's first independent, end-to-end complete Lean 4 formalization** of Chen's $1+2$ problem covering **all even integers $N \ge 4 \times 10^{18}$** solely under pure Dirichlet GRH (`DirichletLNonvanishingRightOfHalf`, theorem `BuchstabSwitchingK2.chen_above_4e18_pure_grh`):
 
 $$N = p + m \qquad (p \text{ prime},\; m \ge 1,\; \Omega(m) \le 2).$$
 
-Paired with the classical computational verification on $4 \le N < 4 \times 10^{18}$ (`External.SmallEvenPremise`, with $N < 200$ verified directly inside the Lean kernel), this establishes `AllEvenPrimePlusAlmostPrime 2` for **all even integers $N \ge 4$** (`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`). See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/reproduction-reports/v2-2026-11-29.md), and the standalone [English README](README.en.md).
+Paired with the classical computational verification on $4 \le N < 4 \times 10^{18}$ (`External.SmallEvenPremise`, with $N < 200$ verified directly inside the Lean kernel), this establishes `AllEvenPrimePlusAlmostPrime 2` for **all even integers $N \ge 4$** (`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`). See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/reproduction-reports/v2-2026-11-29.md), [reproduction guide & PR template](k2/reproduction-reports/README.md), [MD5/SHA-256 lockfiles](k2/verification/v2/CHECKSUMS.md5), and the standalone [English README](README.en.md).
 
 ### Trust & Dependency Footprint
 
@@ -148,7 +176,7 @@ Paired with the classical computational verification on $4 \le N < 4 \times 10^{
 - **Zero `sorry`**, **zero custom `axiom`**, **zero `native_decide`**: Every proved theorem's `#print axioms` contains strictly `[propext, Classical.choice, Quot.sound]` (or `[propext]` on decidable kernel certificates); `sorryAx` appears exclusively on the standalone statement signature in [`k2/Challenge.lean`](k2/Challenge.lean).
 - **Zero third-party Lean repositories**: `k2/` depends solely on official **Lean `v4.36.0`** and official **Mathlib** (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`). (`k3/` and `k4/` on `main` use Lean `v4.37.0-rc1` with Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.)
 - **Pinned upstream GRH statement**: `DirichletLNonvanishingRightOfHalf` is copied verbatim from [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207) (commit `72fead102f663d5c7a407964a13dc0cf9d977207`, `grh-compact/src/Statements.lean`), with definitional agreement (`Iff.rfl`) across all five challenge predicates verified in [`k2/AxiomsCheckK2.lean`](k2/AxiomsCheckK2.lean).
-- **Verified v2 Snapshot**: Proof commit [`c47c50856b`](https://github.com/Visio-Vanitas/buchstab-switching/commit/c47c50856b) · `6,960` Lean files (`599,884` lines) · `AxiomsCheckK2.lean` PASS (`3.51s`, `247` axiom lists checked) · `quick_verify.py` `4/4 PASS` · `leanchecker -v BuchstabSwitchingK2.AllEvenOnePlusTwo` PASS (`5.55s`) · `leanexport` completed (`300.23s`, `151,053` theorem records; see [`k2/reproduction-reports/v2-2026-11-29.md`](k2/reproduction-reports/v2-2026-11-29.md)).
+- **Verified v2 Snapshot & Checksum Locks**: Proof commit [`c47c50856b`](https://github.com/Visio-Vanitas/buchstab-switching/commit/c47c50856b) · `6,960` Lean files (`599,884` lines) · `AxiomsCheckK2.lean` PASS (`3.51s`, `247` axiom lists checked) · `quick_verify.py` `4/4 PASS` · `leanchecker -v BuchstabSwitchingK2.AllEvenOnePlusTwo` PASS (`5.55s`) · `leanexport` completed (`300.23s`, `151,053` theorem records, MD5 `d51f7116fb5fd57d542112ae83042d3c`, SHA-256 `f7395d97ce50e35cc258bde2fd26be27fd5e9f1b28c65f2a3464d70417fb54af`) · `k2/Challenge.lean` MD5 `7419a9fa66a36925cbf11e4042939c45` / SHA-256 `0b8c7f87471eac7790454fd7228c484bb51fdf72852e5fca36e0358b83f8d61e` (full locks in [`CHECKSUMS.md5`](k2/verification/v2/CHECKSUMS.md5) and [`CHECKSUMS.sha256`](k2/verification/v2/CHECKSUMS.sha256)).
 
 ### Proof Decomposition (`k2/`) & Companion Packages
 
@@ -169,6 +197,8 @@ Professor **Hua Loo-Keng** championed *"Mathematics for the Millions"*, believin
 ```bash
 git rev-parse HEAD
 cd k2
+md5sum -c verification/v2/CHECKSUMS.md5
+sha256sum -c verification/v2/CHECKSUMS.sha256
 lake exe cache get
 lake build Challenge BuchstabSwitchingK2
 lake env lean AxiomsCheckK2.lean
@@ -176,4 +206,13 @@ python3 scripts/quick_verify.py
 lake env leanchecker -v BuchstabSwitchingK2.AllEvenOnePlusTwo
 ```
 
-Once verified, please open a [Pull Request](https://github.com/Visio-Vanitas/buchstab-switching/pulls) adding your independent reproduction report to [`k2/reproduction-reports/`](k2/reproduction-reports/README.md) (using [`k2/reproduction-reports/TEMPLATE.md`](k2/reproduction-reports/TEMPLATE.md)).
+Once verified, please open a [Pull Request](https://github.com/Visio-Vanitas/buchstab-switching/pulls) adding your independent reproduction report to [`k2/reproduction-reports/`](k2/reproduction-reports/README.md) (`k2/reproduction-reports/<github-handle>-<YYYY-MM-DD>.md`, based on [`k2/reproduction-reports/TEMPLATE.md`](k2/reproduction-reports/TEMPLATE.md)).
+
+### Acknowledgments
+
+We gratefully acknowledge the support that made this work possible:
+
+- Friends and participants from **Zhihu** and the broader online mathematics and formalization community for discussions, feedback, and encouragement;
+- **Alibaba Cloud** for providing development and evaluation compute infrastructure;
+- **MiniMax** and the **AI model teams** behind the automated reasoning and formalization tools used throughout this work;
+- All contributors of **Million Youth's Goldbach Organization**.
