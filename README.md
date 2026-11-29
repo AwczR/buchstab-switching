@@ -7,7 +7,7 @@
 
 # buchstab-switching
 
-本项目（[`k2/`](k2/README.md)）提供了**全球首个独立、端到端完整的 $1+2$ 问题 Lean 4 形式化证明**：**仅在纯粹的 Dirichlet $L$-函数广义黎曼猜想**（`DirichletLNonvanishingRightOfHalf`）假设下，证明了**所有偶数 $N \ge 4 \times 10^{18}$** 均可表示为
+本项目（[`k2/`](k2/README.md)）提供了**一份独立、端到端完整的 $1+2$ 问题 Lean 4 形式化证明**：**仅在纯粹的 Dirichlet $L$-函数广义黎曼猜想**（`DirichletLNonvanishingRightOfHalf`）假设下，证明了**所有偶数 $N \ge 4 \times 10^{18}$** 均可表示为
 
 $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)$$
 
@@ -164,7 +164,7 @@ bash comparator/run_comparator.sh
 
 ## English Overview
 
-[`k2/`](k2/README.md) provides the **world's first independent, end-to-end complete Lean 4 formalization** of Chen's $1+2$ problem covering **all even integers $N \ge 4 \times 10^{18}$** solely under pure Dirichlet GRH (`DirichletLNonvanishingRightOfHalf`, theorem `BuchstabSwitchingK2.chen_above_4e18_pure_grh`):
+[`k2/`](k2/README.md) provides an **independent, end-to-end complete Lean 4 formalization** of Chen's $1+2$ problem covering **all even integers $N \ge 4 \times 10^{18}$** solely under pure Dirichlet GRH (`DirichletLNonvanishingRightOfHalf`, theorem `BuchstabSwitchingK2.chen_above_4e18_pure_grh`):
 
 $$N = p + m \qquad (p \text{ prime},\; m \ge 1,\; \Omega(m) \le 2).$$
 

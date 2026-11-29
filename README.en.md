@@ -7,7 +7,7 @@
 
 # buchstab-switching
 
-[`k2/`](k2/README.md) provides the **world's first independent, end-to-end complete Lean 4 formalization** of Chen's $1+2$ problem covering **all even integers $N \ge 4 \times 10^{18}$** solely under the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions (`DirichletLNonvanishingRightOfHalf`, theorem `BuchstabSwitchingK2.chen_above_4e18_pure_grh`):
+[`k2/`](k2/README.md) provides an **independent, end-to-end complete Lean 4 formalization** of Chen's $1+2$ problem covering **all even integers $N \ge 4 \times 10^{18}$** solely under the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions (`DirichletLNonvanishingRightOfHalf`, theorem `BuchstabSwitchingK2.chen_above_4e18_pure_grh`):
 
 $$N = p + m \qquad (p \text{ prime},\; m \ge 1,\; \Omega(m) \le 2),$$
 
