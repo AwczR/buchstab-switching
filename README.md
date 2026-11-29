@@ -7,7 +7,7 @@
 
 # buchstab-switching
 
-本项目（[`k2/`](k2/README.md)）提供了**全球首个独立、端到端完整的 $1+2$ 问题 Lean 4 形式化证明**：**仅在纯粹的 Dirichlet $L$-函数广义黎曼猜想**（`DirichletLNonvanishingRightOfHalf`）假设下，证明了**所有偶数 $N \ge 4 \times 10^{18}$** 均可表示为
+本项目（[`k2/`](k2/README.md)）提供了**至本项目完整形式化代码提交为止可检索范围内首个独立、端到端完整的 $1+2$ 问题 Lean 4 形式化证明**：**仅在纯粹的 Dirichlet $L$-函数广义黎曼猜想**（`DirichletLNonvanishingRightOfHalf`）假设下，证明了**所有偶数 $N \ge 4 \times 10^{18}$** 均可表示为
 
 $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)$$
 
