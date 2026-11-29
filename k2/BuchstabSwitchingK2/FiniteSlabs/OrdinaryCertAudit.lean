@@ -161,12 +161,12 @@ theorem checkDpTabForCfg_sound {dpCfgId : ℕ} {gapUp18 : List ℤ} {cntUp18 : L
     | .plain id k gapHi countSci =>
       id = dpCfgId →
         hasPlain = true ∧ 0 ≤ gapUp18.getD k (-1) ∧
-        ceilDiv (gapUp18.getD k (-1)) S18 ≤ gapHi ∧
+        ceilDiv (gapUp18.getD k (-1)) OrdS18 ≤ gapHi ∧
         (cntUp18.getD k SciHi18.zero).leSciHi countSci = true
     | .folded id k md gapHi fCountSci fDegSci =>
       id = dpCfgId →
         hasFold = true ∧ 0 ≤ gapUp18.getD k (-1) ∧
-        ceilDiv (gapUp18.getD k (-1)) S18 ≤ gapHi ∧
+        ceilDiv (gapUp18.getD k (-1)) OrdS18 ≤ gapHi ∧
         (md = 2 → hasPrim = true ∧
           (foldUpBP.getD k SciHi18.zero).leSciHi fCountSci = true ∧
           (foldUpDP.getD k SciHi18.zero).leSciHi fDegSci = true) ∧
@@ -375,14 +375,14 @@ theorem ordFoldBlock_props (stepInv foldPrime : ℕ) :
 
 /-! ## Section 2: Constructive `OrdinaryBudget.PrimeGridHyp` Builder (`build_primeGridHyp`) -/
 
-private lemma ceilDiv_S18_scale_le {v gapHi : ℤ} (h : ceilDiv v S18 ≤ gapHi) :
+private lemma ceilDiv_S18_scale_le {v gapHi : ℤ} (h : ceilDiv v OrdS18 ≤ gapHi) :
     (v : ℝ) / (S28 : ℝ) ≤ (gapHi : ℝ) / (SCALE : ℝ) := by
-  have hcd : (v : ℝ) ≤ (ceilDiv v S18 : ℝ) * (S18 : ℝ) := by
+  have hcd : (v : ℝ) ≤ (ceilDiv v OrdS18 : ℝ) * (OrdS18 : ℝ) := by
     exact_mod_cast self_le_ceilDiv_mul v S18_pos
-  have hle : (ceilDiv v S18 : ℝ) ≤ (gapHi : ℝ) := by exact_mod_cast h
-  have hmul : (S28 : ℝ) = (SCALE : ℝ) * (S18 : ℝ) := by exact_mod_cast S28_eq_SCALE_mul_S18
+  have hle : (ceilDiv v OrdS18 : ℝ) ≤ (gapHi : ℝ) := by exact_mod_cast h
+  have hmul : (S28 : ℝ) = (SCALE : ℝ) * (OrdS18 : ℝ) := by exact_mod_cast S28_eq_SCALE_mul_S18
   rw [hmul, div_le_div_iff₀ (mul_pos SCALE_real_pos S18_real_pos) SCALE_real_pos]
-  have h1 : (v : ℝ) ≤ (gapHi : ℝ) * (S18 : ℝ) := hcd.trans (mul_le_mul_of_nonneg_right hle S18_real_pos.le)
+  have h1 : (v : ℝ) ≤ (gapHi : ℝ) * (OrdS18 : ℝ) := hcd.trans (mul_le_mul_of_nonneg_right hle S18_real_pos.le)
   exact (mul_le_mul_of_nonneg_right h1 SCALE_real_pos.le).trans_eq (by ring)
 
 /-- Existence core for `build_primeGridHyp` (kept in `Prop` so projections of `build_primeGridHyp`
@@ -414,7 +414,7 @@ private theorem build_primeGridHyp_exists
       c (allPrimesOfBins c.stepInv c.zBin).length = true) :
     ∃ h : PrimeGridHyp grids grid dpTab c N,
       h.allPrimes = allPrimesOfBins c.stepInv c.zBin ∧
-      h.volReal = (computeVolLo18 bins18 c.zBin : ℝ) / (S18 : ℝ) ∧
+      h.volReal = (computeVolLo18 bins18 c.zBin : ℝ) / (OrdS18 : ℝ) ∧
       h.foldBlockLen = (if c.ordFoldPrime = 0 then 0 else if c.ordFoldPrime = 19 then 7 else if c.ordFoldPrime = 47 then 14 else 0) ∧
       h.foldCoprimeMod = (if c.ordFoldPrime = 0 then 1 else ∏ p ∈ (((ordFoldBlock c.stepInv c.ordFoldPrime).2).map Prod.fst).toFinset.filter (fun p => ¬ p ∣ N), p) ∧
       h.treeOf = (fun idx => (treeEntries.getD idx ⟨0, 0, .evenNode []⟩).tree) ∧
@@ -433,8 +433,8 @@ private theorem build_primeGridHyp_exists
   have hvNat_eq : (v18.toNat : ℝ) = (v18 : ℝ) := by
     have : (v18.toNat : ℤ) = v18 := Int.toNat_of_nonneg hv18_pos.le
     exact_mod_cast this
-  have hs18Nat_eq : (S18.toNat : ℝ) = (S18 : ℝ) := by
-    have : (S18.toNat : ℤ) = S18 := Int.toNat_of_nonneg S18_pos.le
+  have hs18Nat_eq : (OrdS18.toNat : ℝ) = (OrdS18 : ℝ) := by
+    have : (OrdS18.toNat : ℤ) = OrdS18 := Int.toNat_of_nonneg S18_pos.le
     exact_mod_cast this
   have hv18R_pos : (0 : ℝ) < (v18 : ℝ) := by exact_mod_cast hv18_pos
   have haDenR_pos : (0 : ℝ) < (c.aDen : ℝ) := Nat.cast_pos.mpr haDen_pos
@@ -516,7 +516,7 @@ private theorem build_primeGridHyp_exists
       hNodup := allPrimesOfBins_nodup c.stepInv c.zBin
       hMaxCost := allPrimesOfBins_maxCost c.stepInv c.zBin
       hCover := allPrimesOfBins_cover hsi heven
-      volReal := (v18 : ℝ) / (S18 : ℝ)
+      volReal := (v18 : ℝ) / (OrdS18 : ℝ)
       hVolPos := div_pos hv18R_pos S18_real_pos
       hVolLo := computeVolLo18_le_sieveVolume hsi heven hbins18
       hUnit := ?_
@@ -584,8 +584,8 @@ private theorem build_primeGridHyp_exists
         have hpos : (0 : ℝ) < (cut : ℝ) := by exact_mod_cast (show 0 < cut by lia)
         exact div_pos hpos hsiR_pos
       have hsum := largePrimes_inv_sq_sum_le (N := N) hX_gt1
-      have hcoef_eq : ((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (S18 : ℝ))) =
-          ((c.bNum * S18.toNat : ℕ) : ℝ) / ((2 * c.bDen * v18.toNat : ℕ) : ℝ) := by
+      have hcoef_eq : ((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (OrdS18 : ℝ))) =
+          ((c.bNum * OrdS18.toNat : ℕ) : ℝ) / ((2 * c.bDen * v18.toNat : ℕ) : ℝ) := by
         push_cast; rw [hs18Nat_eq, hvNat_eq]; field_simp [hbDenR_pos.ne', hv18R_pos.ne', S18_real_pos.ne']
       rw [hcoef_eq]
       exact (mul_le_mul_of_nonneg_left hsum (by positivity)).trans hsc
@@ -647,22 +647,22 @@ private theorem build_primeGridHyp_exists
           (∑ q ∈ largePrimesReal N (Real.exp ((jHi : ℝ) / (c.stepInv : ℝ))), (1 : ℝ) / ((q : ℝ) ^ 2)) ≤
           ((sqHead + 8316 : ℤ) : ℝ) / (SCALE : ℝ) := by
         rw [Int.cast_add, add_div]; linarith
-      have hbleR : (c.bNum : ℝ) * ((sqHead + 8316 : ℤ) : ℝ) * (S18 : ℝ) ≤
+      have hbleR : (c.bNum : ℝ) * ((sqHead + 8316 : ℤ) : ℝ) * (OrdS18 : ℝ) ≤
           2 * (c.bDen : ℝ) * (v18 : ℝ) * (c.tailHi : ℝ) := by
-        have hcast : (((c.bNum : ℤ) * (sqHead + 8316) * S18 : ℤ) : ℝ) ≤
+        have hcast : (((c.bNum : ℤ) * (sqHead + 8316) * OrdS18 : ℤ) : ℝ) ≤
             ((2 * (c.bDen : ℤ) * v18 * c.tailHi : ℤ) : ℝ) := Int.cast_le.mpr hble
         push_cast at hcast ⊢; linarith
-      have hcoef_nn : 0 ≤ ((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (S18 : ℝ))) :=
+      have hcoef_nn : 0 ≤ ((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (OrdS18 : ℝ))) :=
         div_nonneg (div_nonneg (Nat.cast_nonneg _) hbDenR_pos.le) (mul_nonneg (by norm_num) (div_nonneg hv18R_pos.le S18_real_pos.le))
       have hden_pos : (0 : ℝ) < 2 * (c.bDen : ℝ) * (v18 : ℝ) * (SCALE : ℝ) :=
         mul_pos (mul_pos (mul_pos (by norm_num) hbDenR_pos) hv18R_pos) SCALE_real_pos
-      calc (((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (S18 : ℝ)))) * _
-          ≤ (((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (S18 : ℝ)))) *
+      calc (((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (OrdS18 : ℝ)))) * _
+          ≤ (((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (OrdS18 : ℝ)))) *
               (((sqHead + 8316 : ℤ) : ℝ) / (SCALE : ℝ)) := mul_le_mul_of_nonneg_left hsum_tot hcoef_nn
         _ ≤ (c.tailHi : ℝ) / (SCALE : ℝ) := by
-          rw [show (((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (S18 : ℝ)))) *
+          rw [show (((c.bNum : ℝ) / (c.bDen : ℝ)) / (2 * ((v18 : ℝ) / (OrdS18 : ℝ)))) *
               (((sqHead + 8316 : ℤ) : ℝ) / (SCALE : ℝ)) =
-              ((c.bNum : ℝ) * ((sqHead + 8316 : ℤ) : ℝ) * (S18 : ℝ)) /
+              ((c.bNum : ℝ) * ((sqHead + 8316 : ℤ) : ℝ) * (OrdS18 : ℝ)) /
               (2 * (c.bDen : ℝ) * (v18 : ℝ) * (SCALE : ℝ)) by
             field_simp [hbDenR_pos.ne', hv18R_pos.ne', S18_real_pos.ne', SCALE_real_pos.ne']]
           rw [div_le_div_iff₀ hden_pos SCALE_real_pos]
@@ -820,7 +820,7 @@ noncomputable def build_primeGridHyp
     hNodup := allPrimesOfBins_nodup c.stepInv c.zBin
     hMaxCost := allPrimesOfBins_maxCost c.stepInv c.zBin
     hCover := allPrimesOfBins_cover (hstep_eq ▸ hgrid.1) heven
-    volReal := (computeVolLo18 bins18 c.zBin : ℝ) / (S18 : ℝ)
+    volReal := (computeVolLo18 bins18 c.zBin : ℝ) / (OrdS18 : ℝ)
     hVolPos := by rcases build_primeGridHyp_exists heven hstep_eq hgrid hmaxBin hmaxBin14 h2z hloCap hbins18 htreeTab htreeBound hdp hscal hpruned with ⟨h, h1, h2, h3, h4, h5, h6⟩; cases h; dsimp only at h1 h2 h3 h4 h5 h6; subst h1 h2 h3 h4 h5 h6; assumption
     hVolLo := computeVolLo18_le_sieveVolume (hstep_eq ▸ hgrid.1) heven hbins18
     hUnit := by rcases build_primeGridHyp_exists heven hstep_eq hgrid hmaxBin hmaxBin14 h2z hloCap hbins18 htreeTab htreeBound hdp hscal hpruned with ⟨h, h1, h2, h3, h4, h5, h6⟩; cases h; dsimp only at h1 h2 h3 h4 h5 h6; subst h1 h2 h3 h4 h5 h6; assumption
@@ -1515,13 +1515,13 @@ private lemma prod_le_one_of_mem_Icc_audit {ι : Type*} (s : Finset ι) (f : ι 
     nlinarith
 
 /-- Volume lower bound preserving ANY subset `R` of deleted odd primes `≤ exp(zBin / stepInv)`
-    dividing `N`: `volLo18 / S18 ≤ V_N(Z) * ∏_{p ∈ R} (1 - 1 / (p - 1))`! -/
+    dividing `N`: `volLo18 / OrdS18 ≤ V_N(Z) * ∏_{p ∈ R} (1 - 1 / (p - 1))`! -/
 theorem computeVolLo18_le_sieveVolume_mul_deleted {stepInv zBin N : ℕ} {bins18 : ℕ → PrimeBin18}
     (hsi : 0 < stepInv) (heven : Even N)
     (hb : ∀ j, 1 ≤ j → j ≤ zBin → PrimeBin18Valid stepInv j (bins18 j))
     {R : Finset ℕ}
     (hR : ∀ p ∈ R, p.Prime ∧ 3 ≤ p ∧ p ∣ N ∧ (p : ℝ) ≤ Real.exp ((zBin : ℝ) / (stepInv : ℝ))) :
-    (computeVolLo18 bins18 zBin : ℝ) / (S18 : ℝ) ≤
+    (computeVolLo18 bins18 zBin : ℝ) / (OrdS18 : ℝ) ≤
       sieveVolume N (Real.exp ((zBin : ℝ) / (stepInv : ℝ))) *
         ∏ p ∈ R, (1 - (1 : ℝ) / ((p : ℝ) - 1)) := by
   set Z := Real.exp ((zBin : ℝ) / (stepInv : ℝ))
@@ -2854,15 +2854,15 @@ private theorem buildHeadMasks_spec (block : List (ℕ × ℕ))
 set_option maxHeartbeats 600000 in
 /-- **Exact Soundness of `evalHeadProfileAt` (`evalHeadProfileAt_sound`)**:
     for any duplicate-free odd-prime head block `block`, `evalHeadProfileAt block (0/1) prim k`
-    returns nonnegative `(massHi18, degHi18)` whose quotients by `S18 = 10^18` upper-bound
+    returns nonnegative `(massHi18, degHi18)` whose quotients by `OrdS18 = 10^18` upper-bound
     `headProfileMass block side prim k` and `headProfileDeg block side prim k`! -/
 theorem evalHeadProfileAt_sound (block : List (ℕ × ℕ))
     (hnod : (block.map Prod.fst).Nodup) (h3 : ∀ q ∈ block, 3 ≤ q.1)
     (side : Bool) (prim : Bool) (k : ℕ) :
     let pr := evalHeadProfileAt block (if side then 1 else 0) prim k
     0 ≤ pr.1 ∧ 0 ≤ pr.2 ∧
-    headProfileMass block side prim k ≤ (pr.1 : ℝ) / (S18 : ℝ) ∧
-    headProfileDeg block side prim k ≤ (pr.2 : ℝ) / (S18 : ℝ) := by
+    headProfileMass block side prim k ≤ (pr.1 : ℝ) / (OrdS18 : ℝ) ∧
+    headProfileDeg block side prim k ≤ (pr.2 : ℝ) / (OrdS18 : ℝ) := by
   set E := (block.map Prod.fst).toFinset
   set entries := buildHeadMasks block
   obtain ⟨hlen_e, hspec_e⟩ := buildHeadMasks_spec block hnod h3
@@ -3087,11 +3087,11 @@ theorem evalHeadProfileAt_sound (block : List (ℕ × ℕ))
         (ceilDiv ((ms + ∑ t ∈ Finset.range rem,
             let m := idx + t
             let e := entries.getD m (1, 0, 1, 0, 0, 1)
-            (Int.natAbs (signed.getD m 0) : ℤ) * (if prim then (e.2.2.2.2.2 : ℤ) else (e.1 : ℤ))) * S18) (denomNat : ℤ),
+            (Int.natAbs (signed.getD m 0) : ℤ) * (if prim then (e.2.2.2.2.2 : ℤ) else (e.1 : ℤ))) * OrdS18) (denomNat : ℤ),
          ceilDiv ((mm + ∑ t ∈ Finset.range rem,
             let m := idx + t
             let e := entries.getD m (1, 0, 1, 0, 0, 1)
-            (Int.natAbs (signed.getD m 0) : ℤ) * (if prim then (e.2.2.2.2.2 : ℤ) else (e.1 : ℤ)) * (e.2.1 : ℤ)) * S18) (denomNat : ℤ)) := by
+            (Int.natAbs (signed.getD m 0) : ℤ) * (if prim then (e.2.2.2.2.2 : ℤ) else (e.1 : ℤ)) * (e.2.1 : ℤ)) * OrdS18) (denomNat : ℤ)) := by
     intro rem
     induction rem with
     | zero =>
@@ -3150,11 +3150,11 @@ theorem evalHeadProfileAt_sound (block : List (ℕ × ℕ))
     mul_nonneg (Int.natCast_nonneg _) (by split_ifs <;> exact Int.natCast_nonneg _)
   have hMM_nn : 0 ≤ MM := Finset.sum_nonneg fun m _ =>
     mul_nonneg (mul_nonneg (Int.natCast_nonneg _) (by split_ifs <;> exact Int.natCast_nonneg _)) (Int.natCast_nonneg _)
-  have hcd_nn1 : 0 ≤ ceilDiv (MS * S18) (denomNat : ℤ) := by
-    have := self_le_ceilDiv_mul (MS * S18) hdenomZ_pos
+  have hcd_nn1 : 0 ≤ ceilDiv (MS * OrdS18) (denomNat : ℤ) := by
+    have := self_le_ceilDiv_mul (MS * OrdS18) hdenomZ_pos
     nlinarith [mul_nonneg hMS_nn S18_pos.le, hdenomZ_pos]
-  have hcd_nn2 : 0 ≤ ceilDiv (MM * S18) (denomNat : ℤ) := by
-    have := self_le_ceilDiv_mul (MM * S18) hdenomZ_pos
+  have hcd_nn2 : 0 ≤ ceilDiv (MM * OrdS18) (denomNat : ℤ) := by
+    have := self_le_ceilDiv_mul (MM * OrdS18) hdenomZ_pos
     nlinarith [mul_nonneg hMM_nn S18_pos.le, hdenomZ_pos]
   -- Exact identity `(MS : ℝ) = denomNat * headProfileMass`, `(MM : ℝ) = denomNat * headProfileDeg`!
   have hMS_eq : (MS : ℝ) = (denomNat : ℝ) * headProfileMass block side prim k := by
@@ -3230,13 +3230,13 @@ theorem evalHeadProfileAt_sound (block : List (ℕ × ℕ))
         congr 1; refine List.map_congr_left fun q _ => by dsimp [Function.comp]; split_ifs <;> simp
       rw [Int.cast_mul, Int.cast_mul, habs, hw_eq, hdeg_eq]; ring
   refine ⟨hcd_nn1, hcd_nn2, ?_, ?_⟩
-  · have hcd : (MS : ℝ) * (S18 : ℝ) ≤ (ceilDiv (MS * S18) (denomNat : ℤ) : ℝ) * (denomNat : ℝ) := by
-      exact_mod_cast self_le_ceilDiv_mul (MS * S18) hdenomZ_pos
+  · have hcd : (MS : ℝ) * (OrdS18 : ℝ) ≤ (ceilDiv (MS * OrdS18) (denomNat : ℤ) : ℝ) * (denomNat : ℝ) := by
+      exact_mod_cast self_le_ceilDiv_mul (MS * OrdS18) hdenomZ_pos
     rw [le_div_iff₀ S18_real_pos]
     rw [hMS_eq] at hcd
     nlinarith [hdenomR_pos]
-  · have hcd : (MM : ℝ) * (S18 : ℝ) ≤ (ceilDiv (MM * S18) (denomNat : ℤ) : ℝ) * (denomNat : ℝ) := by
-      exact_mod_cast self_le_ceilDiv_mul (MM * S18) hdenomZ_pos
+  · have hcd : (MM : ℝ) * (OrdS18 : ℝ) ≤ (ceilDiv (MM * OrdS18) (denomNat : ℤ) : ℝ) * (denomNat : ℝ) := by
+      exact_mod_cast self_le_ceilDiv_mul (MM * OrdS18) hdenomZ_pos
     rw [le_div_iff₀ S18_real_pos]
     rw [hMM_eq] at hcd
     nlinarith [hdenomR_pos]
@@ -3544,7 +3544,7 @@ private theorem build_prog_foldedLower2
     let block := (ordFoldBlock c.stepInv c.ordFoldPrime).2
     let foldK : ℕ := if c.ordFoldPrime = 0 then 1
       else ∏ p ∈ (block.map Prod.fst).toFinset.filter (fun p => ¬ p ∣ N), p
-    let volReal : ℝ := (computeVolLo18 bins18 c.zBin : ℝ) / (S18 : ℝ)
+    let volReal : ℝ := (computeVolLo18 bins18 c.zBin : ℝ) / (OrdS18 : ℝ)
     |rosserDivisorSum (fun d => progressionRemCoprime .quad N foldK d) true c.lowerCap
       ((allPrimesOfBins c.stepInv c.zBin).filter (fun q => decide (¬ q.1 ∣ N)))| /
       (modeVolumeX .quad (N : ℝ) * sieveVolume N (Real.exp ((c.zBin : ℝ) / (c.stepInv : ℝ)))) ≤
@@ -4042,7 +4042,7 @@ private theorem build_prog_foldedUpper
     let block := (ordFoldBlock c.stepInv c.ordFoldPrime).2
     let foldK : ℕ := if c.ordFoldPrime = 0 then 1
       else ∏ p ∈ (block.map Prod.fst).toFinset.filter (fun p => ¬ p ∣ N), p
-    let volReal : ℝ := (computeVolLo18 bins18 c.zBin : ℝ) / (S18 : ℝ)
+    let volReal : ℝ := (computeVolLo18 bins18 c.zBin : ℝ) / (OrdS18 : ℝ)
     let primesN := (allPrimesOfBins c.stepInv c.zBin).filter (fun r => decide (¬ r.1 ∣ N))
     let qCoeff : ℤ :=
       if md = 2 then qBaseNoExtraOf box pPower true + c.extraHi
@@ -4812,11 +4812,11 @@ private theorem build_prog_prunedUpper
       (fun idx => (computeTreeMoments18 (treeEntries.getD idx ⟨0, 0, .evenNode []⟩).tree).2.2.2.2)
       c (allPrimesOfBins c.stepInv c.zBin).length = true)
     (htreeCap : ((pPower * j : ℕ) : ℝ) / (c.stepInv : ℝ) +
-      ((computeTreeMoments18 (treeEntries.getD treeIdx ⟨0, 0, .evenNode []⟩).tree).2.2.2.2 : ℝ) / (S18 : ℝ) ≤
+      ((computeTreeMoments18 (treeEntries.getD treeIdx ⟨0, 0, .evenNode []⟩).tree).2.2.2.2 : ℝ) / (OrdS18 : ℝ) ≤
       (c.aNum : ℝ) / (c.aDen : ℝ)) :
     let T := (treeEntries.getD treeIdx ⟨0, 0, .evenNode []⟩).tree
     let ps := fun i => oddPrimes52.getD i 3
-    let volReal : ℝ := (computeVolLo18 bins18 c.zBin : ℝ) / (S18 : ℝ)
+    let volReal : ℝ := (computeVolLo18 bins18 c.zBin : ℝ) / (OrdS18 : ℝ)
     let exCh : ℕ := if tm.numPrimes > 16 then tm.numPrimes - 16 else 0
     let baseCoeff : ℤ :=
       if md = 2 then qBaseNoExtraOf box pPower true + c.extraHi
@@ -4865,7 +4865,7 @@ private theorem build_prog_prunedUpper
   have hprimM := hT_eq ▸ he.2.2.2.2.2.2.2.2.2.1
   have hlogP := hT_eq ▸ he.2.2.2.2.2.2.2.2.2.2.1
   have hmaxL : ∀ sc ∈ treeNodesEven ∅ T,
-      ∑ i ∈ sc.2, Real.log (ps i : ℝ) ≤ ((computeTreeMoments18 T).2.2.2.2 : ℝ) / (S18 : ℝ) :=
+      ∑ i ∈ sc.2, Real.log (ps i : ℝ) ≤ ((computeTreeMoments18 T).2.2.2.2 : ℝ) / (OrdS18 : ℝ) :=
     hT_eq ▸ he.2.2.2.2.2.2.2.2.2.2.2
   have hpig := allPrimesOfBins_eq_oddPrimes52 hsi (hnp_eq ▸ hm52)
   set E : Finset ℕ := (Finset.range tm.numPrimes).image ps
@@ -4928,9 +4928,9 @@ private theorem build_prog_prunedUpper
       hps_leZ i (Finset.mem_range.mp hi)⟩
   have hvol_del : volReal ≤ sieveVolume N (Real.exp ((c.zBin : ℝ) / (c.stepInv : ℝ))) * δProd :=
     computeVolLo18_le_sieveVolume_mul_deleted hsi heven hbins18 hR_props
-  -- Helper: `∑ p ∈ u, log p ≤ tLog18 / S18` whenever `upperConductorCoeff (treePrimeCoeff T) E_N u ≠ 0`!
+  -- Helper: `∑ p ∈ u, log p ≤ tLog18 / OrdS18` whenever `upperConductorCoeff (treePrimeCoeff T) E_N u ≠ 0`!
   have hu_log_le : ∀ u ⊆ E_N, upperConductorCoeff (treePrimeCoeff T) E_N u ≠ 0 →
-      (∑ p ∈ u, Real.log (p : ℝ)) ≤ ((computeTreeMoments18 T).2.2.2.2 : ℝ) / (S18 : ℝ) := by
+      (∑ p ∈ u, Real.log (p : ℝ)) ≤ ((computeTreeMoments18 T).2.2.2.2 : ℝ) / (OrdS18 : ℝ) := by
     intro u _ hcz
     obtain ⟨c_sup, _, huc, hc_ne⟩ := exists_mem_support_of_upperConductorCoeff_ne_zero hcz
     have hex : ∃ sc ∈ treeNodesEven ∅ T, sc.2.image ps = c_sup := by
@@ -5079,7 +5079,7 @@ private theorem build_prog_prunedUpper
         _ = _ := by ring
     · -- `u = ∅`: `quad_folded_block_char_avg_bound` at `d = 1`!
       intro hcz
-      have h0_le_tLog : (0 : ℝ) ≤ ((computeTreeMoments18 T).2.2.2.2 : ℝ) / (S18 : ℝ) := by
+      have h0_le_tLog : (0 : ℝ) ≤ ((computeTreeMoments18 T).2.2.2.2 : ℝ) / (OrdS18 : ℝ) := by
         have := hu_log_le ∅ (Finset.empty_subset _) hcz; simpa using this
       have hBN : Real.log ((q ^ pPower * 1 : ℕ) : ℝ) ≤ Real.log (N : ℝ) := by
         rw [mul_one]; exact hqp.2.2.2.2.2.2.2.2.1.trans ((by linarith : _ ≤ (c.aNum : ℝ) / (c.aDen : ℝ)).trans haN)
@@ -5293,18 +5293,18 @@ private theorem build_prog_prunedUpper
         simp only [hb, ↓reduceIte, Bool.false_eq_true] at hpr
       have htLog_f : bltInt tLog18 0 = false := by rw [bltInt_eq]; exact decide_eq_false (not_lt.mpr htLog_nn)
       simp only [htLog_f, Bool.false_eq_true, ↓reduceIte] at hpr
-      set modNum : ℕ := pPower * j * S18.toNat + tLog18.toNat * c.stepInv
-      set modDen : ℕ := c.stepInv * S18.toNat
-      have hs18_pos : 0 < S18.toNat := by decide
-      have hs18_eq : (S18.toNat : ℝ) = (S18 : ℝ) := by
-        have : (S18.toNat : ℤ) = S18 := by decide
+      set modNum : ℕ := pPower * j * OrdS18.toNat + tLog18.toNat * c.stepInv
+      set modDen : ℕ := c.stepInv * OrdS18.toNat
+      have hs18_pos : 0 < OrdS18.toNat := by decide
+      have hs18_eq : (OrdS18.toNat : ℝ) = (OrdS18 : ℝ) := by
+        have : (OrdS18.toNat : ℤ) = OrdS18 := by decide
         exact_mod_cast this
       have htLog_eq : (tLog18.toNat : ℝ) = (tLog18 : ℝ) := by
         have : (tLog18.toNat : ℤ) = tLog18 := Int.toNat_of_nonneg htLog_nn
         exact_mod_cast this
       have hmodDen_pos : (0 : ℝ) < (modDen : ℝ) := Nat.cast_pos.mpr (mul_pos hsi hs18_pos)
       have hmod_eq : (modNum : ℝ) / (modDen : ℝ) =
-          ((pPower * j : ℕ) : ℝ) / (c.stepInv : ℝ) + (tLog18 : ℝ) / (S18 : ℝ) := by
+          ((pPower * j : ℕ) : ℝ) / (c.stepInv : ℝ) + (tLog18 : ℝ) / (OrdS18 : ℝ) := by
         dsimp [modNum, modDen]; push_cast; rw [hs18_eq, htLog_eq]
         field_simp [hsiR_pos.ne', S18_real_pos.ne']
       have htot_props : 0 ≤ totNoExtraHi ∧
@@ -5455,7 +5455,7 @@ theorem build_progressionBoundHyp
       CellUsesRow c pPower j rowIdx →
       dpTab.get rowIdx = some (.pruned md treeIdx totNoExtraHi) →
       ((pPower * j : ℕ) : ℝ) / (c.stepInv : ℝ) +
-        ((computeTreeMoments18 (treeEntries.getD treeIdx ⟨0, 0, .evenNode []⟩).tree).2.2.2.2 : ℝ) / (S18 : ℝ) ≤
+        ((computeTreeMoments18 (treeEntries.getD treeIdx ⟨0, 0, .evenNode []⟩).tree).2.2.2.2 : ℝ) / (OrdS18 : ℝ) ≤
         (c.aNum : ℝ) / (c.aDen : ℝ))
     (hlm2_fold : c.lowerMode = 2 → c.ordFoldPrime ≠ 0)
     (hfold_cfg : c.ordFoldPrime ≠ 0 →

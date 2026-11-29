@@ -442,5 +442,92 @@ theorem chen_above_bochner_sqfree_quad_pure_grh'
 #print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_varWeight_pure_grh
 #print axioms BuchstabSwitchingK2.PureGRH.chen_above_bochner_sqfree_quad_pure_grh
 
+section PureGRHFullClosure
+
+open scoped ArithmeticFunction.Omega
+
+/-- Pure-GRH asymptotic tail (`N ≥ 10^25000`) aligned directly with `Challenge.lean`. -/
+theorem chen_above_1e25000_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
+    ∀ N : ℕ, 10 ^ 25000 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+  BuchstabSwitchingK2.TailPureGRH.chen_above_1e25000_pure_grh hGRH
+
+/-- Pure-GRH coarse bridge (`[10^1600, 10^25000]`) aligned directly with `Challenge.lean`. -/
+theorem coarse_1e1600_to_1e25000_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
+    ∀ N : ℕ, 10 ^ 1600 ≤ N → N ≤ 10 ^ 25000 → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+  BuchstabSwitchingK2.FiniteSlabs.coarse_1e1600_to_1e25000_pure_grh hGRH
+
+/-- Pure-GRH fine finite cover (`[4 * 10^18, 10^1600]`) aligned directly with `Challenge.lean`. -/
+theorem chen_4e18_to_1e1600_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
+    ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 1600 → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+  BuchstabSwitchingK2.FiniteSlabs.chen_4e18_to_1e1600_pure_grh hGRH
+
+/-- Pure-GRH full finite cover (`[4 * 10^18, 10^25000]`) aligned directly with `Challenge.lean`. -/
+theorem chen_4e18_to_1e25000_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
+    ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 25000 → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+  BuchstabSwitchingK2.FiniteSlabs.chen_4e18_to_1e25000_pure_grh hGRH
+
+/-- Pure-GRH all-even `1 + 2` for `N ≥ 4 * 10^18` aligned directly with `Challenge.lean`. -/
+theorem chen_above_4e18_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
+    ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → Even N →
+      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+  BuchstabSwitchingK2.chen_above_4e18_pure_grh hGRH
+
+/-- Complete all-even `1 + 2` (`N ≥ 4`) aligned directly with `Challenge.lean`
+(`_root_.DirichletLNonvanishingRightOfHalf` + `SmallEvenPremise` → `_root_.AllEvenPrimePlusAlmostPrime 2`). -/
+theorem all_even_one_plus_two_pure_grh'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
+    (hSmall : BuchstabSwitchingK2.External.SmallEvenPremise) :
+    _root_.AllEvenPrimePlusAlmostPrime 2 :=
+  BuchstabSwitchingK2.all_even_one_plus_two_pure_grh hGRH hSmall
+
+/-- Bundled `ExternalCitedPremises` corollary aligned directly with `Challenge.lean`. -/
+theorem all_even_one_plus_two_of_cited_premises'
+    (hCited : BuchstabSwitchingK2.CitedPremises.ExternalCitedPremises) :
+    _root_.AllEvenPrimePlusAlmostPrime 2 :=
+  BuchstabSwitchingK2.all_even_one_plus_two_of_cited_premises hCited
+
+/-- Sharpened `[200, 4 * 10^18)` tail corollary aligned directly with `Challenge.lean`. -/
+theorem all_even_one_plus_two_of_small_tail'
+    (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
+    (hTail : BuchstabSwitchingK2.CitedPremises.SmallEvenRangePremise 200
+      BuchstabSwitchingK2.External.finiteCutoff) :
+    _root_.AllEvenPrimePlusAlmostPrime 2 :=
+  BuchstabSwitchingK2.all_even_one_plus_two_of_small_tail hGRH hTail
+
+end PureGRHFullClosure
+
+#print axioms chen_above_1e25000_pure_grh'
+#print axioms coarse_1e1600_to_1e25000_pure_grh'
+#print axioms chen_4e18_to_1e1600_pure_grh'
+#print axioms chen_4e18_to_1e25000_pure_grh'
+#print axioms chen_above_4e18_pure_grh'
+#print axioms all_even_one_plus_two_pure_grh'
+#print axioms all_even_one_plus_two_of_cited_premises'
+#print axioms all_even_one_plus_two_of_small_tail'
+#print axioms BuchstabSwitchingK2.TailPureGRH.chen_above_1e25000_pure_grh
+#print axioms BuchstabSwitchingK2.FiniteSlabs.coarse_1e1600_to_1e25000_pure_grh
+#print axioms BuchstabSwitchingK2.FiniteSlabs.sharedTreeMetaTab_valid
+#print axioms BuchstabSwitchingK2.FiniteSlabs.bins18Valid_of_grh
+#print axioms BuchstabSwitchingK2.FiniteSlabs.foldedHeadProf18_valid
+#print axioms BuchstabSwitchingK2.FiniteSlabs.SwAuditChunks.switched_all18_bound_of_grh
+#print axioms BuchstabSwitchingK2.FiniteSlabs.chen_4e18_to_1e1600_pure_grh
+#print axioms BuchstabSwitchingK2.FiniteSlabs.chen_4e18_to_1e25000_pure_grh
+#print axioms BuchstabSwitchingK2.chen_4e18_to_1e25000_of_switched
+#print axioms BuchstabSwitchingK2.chen_above_4e18_of_switched
+#print axioms BuchstabSwitchingK2.all_even_one_plus_two_of_switched
+#print axioms BuchstabSwitchingK2.chen_above_4e18_pure_grh
+#print axioms BuchstabSwitchingK2.all_even_one_plus_two_pure_grh
+#print axioms BuchstabSwitchingK2.all_even_one_plus_two_of_cited_premises
+#print axioms BuchstabSwitchingK2.all_even_one_plus_two_of_small_tail
+
 -- Challenge.lean: statement only. Expected to list `sorryAx`.
 #print axioms _root_.all_even_one_plus_two

@@ -15,7 +15,7 @@ Zero-`sorry`, zero-custom-axiom soundness proofs for Sections 3–4 of `Ordinary
    with `oddPrimes52.take m` whenever `m ≤ 52`.
 2. **Section 2 (`PrimeBin18Valid`, `computeVolLo18`, `binElemCoeffs18`, `binCountCoeffs18`)**:
    high-precision (`10^18`) prime-bin enclosure validity, exact elementary symmetric polynomial
-   and binomial bounds, and certified sieve-volume lower bound `volLo18 / S18 ≤ V_N(Z)`.
+   and binomial bounds, and certified sieve-volume lower bound `volLo18 / OrdS18 ≤ V_N(Z)`.
 3. **Section 3 (Uniform-Cost Bin DP Soundness)**: `runGapDp18_sound`, `runCountDp18_sound`,
    `evalHeadProfileAt_sound`, and `runFoldedDp18_sound` via uniform-cost block induction.
 4. **Section 4 (`checkDpTabForCfg`, `checkCellOrdScalars`, `checkCellPrunedRows`, `build_primeGridHyp`)**:
@@ -299,11 +299,11 @@ structure PrimeBin18Valid (stepInv j : ℕ) (b : PrimeBin18) : Prop where
     `computeVolLo18 bins18 zBin / 10^18 ≤ ∏_{j=1}^{zBin} oddPrimeBinSurvival j`. -/
 theorem computeVolLo18_le_prod_survival {stepInv zBin : ℕ} {bins18 : ℕ → PrimeBin18}
     (hb : ∀ j, 1 ≤ j → j ≤ zBin → PrimeBin18Valid stepInv j (bins18 j)) :
-    (computeVolLo18 bins18 zBin : ℝ) / (S18 : ℝ) ≤
+    (computeVolLo18 bins18 zBin : ℝ) / (OrdS18 : ℝ) ≤
       ∏ j ∈ Finset.Ico 1 (zBin + 1), oddPrimeBinSurvival (binLo stepInv j) (binHi stepInv j) := by
   have hgo : ∀ (rem start : ℕ) (acc : ℤ),
       1 ≤ start → start + rem = zBin + 1 → 0 ≤ acc →
-      ((computeVolLo18.go bins18 rem start acc : ℝ) / (S18 : ℝ)) ≤
+      ((computeVolLo18.go bins18 rem start acc : ℝ) / (OrdS18 : ℝ)) ≤
         ((acc : ℝ) / (S28 : ℝ)) *
           ∏ j ∈ Finset.Ico start (zBin + 1), oddPrimeBinSurvival (binLo stepInv j) (binHi stepInv j) := by
     intro rem
@@ -314,7 +314,7 @@ theorem computeVolLo18_le_prod_survival {stepInv zBin : ℕ} {bins18 : ℕ → P
       simp only [computeVolLo18.go, hIco, Finset.prod_empty, mul_one]
       have hed : ((acc / SCALE : ℤ) : ℝ) * (SCALE : ℝ) ≤ (acc : ℝ) := by
         exact_mod_cast ediv_mul_le_self acc SCALE_pos
-      have hmul : (S28 : ℝ) = (SCALE : ℝ) * (S18 : ℝ) := by exact_mod_cast S28_eq_SCALE_mul_S18
+      have hmul : (S28 : ℝ) = (SCALE : ℝ) * (OrdS18 : ℝ) := by exact_mod_cast S28_eq_SCALE_mul_S18
       rw [hmul, div_le_div_iff₀ S18_real_pos (mul_pos SCALE_real_pos S18_real_pos)]
       have hstep := mul_le_mul_of_nonneg_right hed S18_real_pos.le
       linarith
@@ -346,7 +346,7 @@ theorem computeVolLo18_le_prod_survival {stepInv zBin : ℕ} {bins18 : ℕ → P
         Finset.prod_nonneg fun j hj => by
           have hvj := hb j (by have := (Finset.mem_Ico.mp hj).1; lia) (by have := (Finset.mem_Ico.mp hj).2; lia)
           exact le_trans (div_nonneg (by exact_mod_cast hvj.hSurvPos.le) S28_real_pos.le) hvj.hSurvLe
-      calc ((computeVolLo18.go bins18 r (start + 1) ((acc * (bins18 start).survLo18) / S28) : ℝ) / (S18 : ℝ))
+      calc ((computeVolLo18.go bins18 r (start + 1) ((acc * (bins18 start).survLo18) / S28) : ℝ) / (OrdS18 : ℝ))
           ≤ ((((acc * (bins18 start).survLo18) / S28 : ℤ) : ℝ) / (S28 : ℝ)) *
               ∏ j ∈ Finset.Ico (start + 1) (zBin + 1), oddPrimeBinSurvival (binLo stepInv j) (binHi stepInv j) := hrec
         _ ≤ (((acc : ℝ) / (S28 : ℝ)) * oddPrimeBinSurvival (binLo stepInv start) (binHi stepInv start)) *
@@ -362,7 +362,7 @@ theorem computeVolLo18_le_prod_survival {stepInv zBin : ℕ} {bins18 : ℕ → P
 theorem computeVolLo18_le_sieveVolume {stepInv zBin N : ℕ} {bins18 : ℕ → PrimeBin18}
     (hsi : 0 < stepInv) (heven : Even N)
     (hb : ∀ j, 1 ≤ j → j ≤ zBin → PrimeBin18Valid stepInv j (bins18 j)) :
-    (computeVolLo18 bins18 zBin : ℝ) / (S18 : ℝ) ≤
+    (computeVolLo18 bins18 zBin : ℝ) / (OrdS18 : ℝ) ≤
       sieveVolume N (Real.exp ((zBin : ℝ) / (stepInv : ℝ))) := by
   refine le_trans (computeVolLo18_le_prod_survival hb) ?_
   have hprod_all :

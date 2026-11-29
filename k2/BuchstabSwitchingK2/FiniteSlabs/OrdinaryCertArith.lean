@@ -31,17 +31,17 @@ open scoped BigOperators
 
 /-! ## Section 1: `pow10Int`, Unconditional `SciHi18`, and `expPosLo20` Soundness -/
 
-theorem S18_eq_pow : S18 = (10 : ℤ) ^ 18 := by decide
-theorem S18_pos : (0 : ℤ) < S18 := by decide
-theorem S18_real_pos : (0 : ℝ) < (S18 : ℝ) := by exact_mod_cast S18_pos
-theorem S18_real_eq_pow : (S18 : ℝ) = (10 : ℝ) ^ (18 : ℕ) := by norm_num [S18]
+theorem S18_eq_pow : OrdS18 = (10 : ℤ) ^ 18 := by decide
+theorem S18_pos : (0 : ℤ) < OrdS18 := by decide
+theorem S18_real_pos : (0 : ℝ) < (OrdS18 : ℝ) := by exact_mod_cast S18_pos
+theorem S18_real_eq_pow : (OrdS18 : ℝ) = (10 : ℝ) ^ (18 : ℕ) := by norm_num [OrdS18]
 theorem S18_TO_10_eq : S18_TO_10 = (10 : ℤ) ^ 8 := by decide
 theorem S18_TO_10_pos : (0 : ℤ) < S18_TO_10 := by decide
-theorem S18_eq_SCALE_mul : S18 = SCALE * S18_TO_10 := by decide
+theorem S18_eq_SCALE_mul : OrdS18 = SCALE * S18_TO_10 := by decide
 theorem S28_eq_pow : S28 = (10 : ℤ) ^ 28 := by decide
 theorem S28_pos : (0 : ℤ) < S28 := by decide
 theorem S28_real_pos : (0 : ℝ) < (S28 : ℝ) := by exact_mod_cast S28_pos
-theorem S28_eq_SCALE_mul_S18 : S28 = SCALE * S18 := by decide
+theorem S28_eq_SCALE_mul_S18 : S28 = SCALE * OrdS18 := by decide
 theorem EXP_PREC_eq_pow : EXP_PREC = (10 : ℤ) ^ 22 := by decide
 theorem EXP_PREC_pos : (0 : ℤ) < EXP_PREC := by decide
 theorem POW10_21_eq : SciHi18.POW10_21 = (10 : ℤ) ^ 21 := by decide
@@ -124,15 +124,15 @@ private theorem upLoop_val (fuel : ℕ) (m e : ℤ) (hm : 0 ≤ m) :
   | zero => exact ⟨hm, rfl⟩
   | succ f ih =>
     unfold upLoop
-    by_cases hlt : m < S18
-    · have hltb : bltInt m S18 = true := by rw [bltInt_eq]; exact decide_eq_true hlt
+    by_cases hlt : m < OrdS18
+    · have hltb : bltInt m OrdS18 = true := by rw [bltInt_eq]; exact decide_eq_true hlt
       simp only [hltb, ↓reduceIte]
       have ⟨hm', hv'⟩ := ih (m * 10) (e - 1) (by lia)
       refine ⟨hm', ?_⟩
       rw [hv']
       have h10 : (10 : ℝ) ≠ 0 := by norm_num
       push_cast; rw [zpow_sub_one₀ h10]; field_simp [h10]
-    · have hltb : bltInt m S18 = false := by rw [bltInt_eq]; exact decide_eq_false hlt
+    · have hltb : bltInt m OrdS18 = false := by rw [bltInt_eq]; exact decide_eq_false hlt
       simp only [hltb, Bool.false_eq_true, ↓reduceIte]
       exact ⟨hm, rfl⟩
 
@@ -174,12 +174,12 @@ theorem normPos_mem {x : ℝ} (_hx0 : 0 ≤ x) (m e : ℤ) (hx : x ≤ (m : ℝ)
   · have hm0b : bleInt m 0 = false := by rw [bleInt_eq]; exact decide_eq_false hm0
     have hm_pos : 0 ≤ m := by lia
     simp only [hm0b, Bool.false_eq_true, ↓reduceIte]
-    by_cases hlt : m < S18
-    · have hltb : bltInt m S18 = true := by rw [bltInt_eq]; exact decide_eq_true hlt
+    by_cases hlt : m < OrdS18
+    · have hltb : bltInt m OrdS18 = true := by rw [bltInt_eq]; exact decide_eq_true hlt
       simp only [hltb, ↓reduceIte]
       obtain ⟨hm', hv'⟩ := upLoop_val 64 m e hm_pos
       exact ⟨hm', by rw [hv']; exact hx⟩
-    · have hltb : bltInt m S18 = false := by rw [bltInt_eq]; exact decide_eq_false hlt
+    · have hltb : bltInt m OrdS18 = false := by rw [bltInt_eq]; exact decide_eq_false hlt
       simp only [hltb, Bool.false_eq_true, ↓reduceIte]
       by_cases hge : SCI18_HI ≤ m
       · have hgeb : bleInt SCI18_HI m = true := by rw [bleInt_eq]; exact decide_eq_true hge
@@ -193,7 +193,7 @@ theorem normPos_mem {x : ℝ} (_hx0 : 0 ≤ x) (m e : ℤ) (hx : x ≤ (m : ℝ)
 theorem ofNat_mem (n : ℕ) : MemUpper (n : ℝ) (ofNat n) := by
   unfold ofNat; exact normPos_mem (Nat.cast_nonneg n) n 0 (by simp)
 
-theorem ofS18_mem {x : ℝ} (hx0 : 0 ≤ x) {v : ℤ} (hx : x ≤ (v : ℝ) / (S18 : ℝ)) :
+theorem ofS18_mem {x : ℝ} (hx0 : 0 ≤ x) {v : ℤ} (hx : x ≤ (v : ℝ) / (OrdS18 : ℝ)) :
     MemUpper x (ofS18 v) := by
   unfold ofS18
   refine normPos_mem hx0 v (-18) ?_
@@ -227,16 +227,16 @@ theorem mul_mem {x y : ℝ} {a b : SciHi18} (hx0 : 0 ≤ x) (hy0 : 0 ≤ y)
     by_cases hge : SCI18_HI ≤ a.mant * b.mant
     · have hgeb : bleInt SCI18_HI (a.mant * b.mant) = true := by rw [bleInt_eq]; exact decide_eq_true hge
       simp only [hgeb, ↓reduceIte]
-      refine normPos_mem (mul_nonneg hx0 hy0) (ceilDiv (a.mant * b.mant) S18) (a.exp10 + b.exp10 + 18) ?_
-      have hcd : ((a.mant * b.mant : ℤ) : ℝ) ≤ (ceilDiv (a.mant * b.mant) S18 : ℝ) * (S18 : ℝ) := by
+      refine normPos_mem (mul_nonneg hx0 hy0) (ceilDiv (a.mant * b.mant) OrdS18) (a.exp10 + b.exp10 + 18) ?_
+      have hcd : ((a.mant * b.mant : ℤ) : ℝ) ≤ (ceilDiv (a.mant * b.mant) OrdS18 : ℝ) * (OrdS18 : ℝ) := by
         exact_mod_cast self_le_ceilDiv_mul (a.mant * b.mant) S18_pos
-      have hpow18 : (10 : ℝ) ^ (a.exp10 + b.exp10 + 18) = (S18 : ℝ) * (10 : ℝ) ^ (a.exp10 + b.exp10) := by
+      have hpow18 : (10 : ℝ) ^ (a.exp10 + b.exp10 + 18) = (OrdS18 : ℝ) * (10 : ℝ) ^ (a.exp10 + b.exp10) := by
         rw [zpow_add₀ h10, show (18 : ℤ) = ((18 : ℕ) : ℤ) from rfl, zpow_natCast, ← S18_real_eq_pow]; ring
       rw [hpow18]
       calc x * y ≤ ((a.mant * b.mant : ℤ) : ℝ) * (10 : ℝ) ^ (a.exp10 + b.exp10) := hxy_le
-        _ ≤ ((ceilDiv (a.mant * b.mant) S18 : ℝ) * (S18 : ℝ)) * (10 : ℝ) ^ (a.exp10 + b.exp10) :=
+        _ ≤ ((ceilDiv (a.mant * b.mant) OrdS18 : ℝ) * (OrdS18 : ℝ)) * (10 : ℝ) ^ (a.exp10 + b.exp10) :=
             mul_le_mul_of_nonneg_right hcd (zpow_nonneg (by norm_num) _)
-        _ = (ceilDiv (a.mant * b.mant) S18 : ℝ) * ((S18 : ℝ) * (10 : ℝ) ^ (a.exp10 + b.exp10)) := by ring
+        _ = (ceilDiv (a.mant * b.mant) OrdS18 : ℝ) * ((OrdS18 : ℝ) * (10 : ℝ) ^ (a.exp10 + b.exp10)) := by ring
     · have hgeb : bleInt SCI18_HI (a.mant * b.mant) = false := by rw [bleInt_eq]; exact decide_eq_false hge
       simp only [hgeb, Bool.false_eq_true, ↓reduceIte]
       exact normPos_mem (mul_nonneg hx0 hy0) (a.mant * b.mant) (a.exp10 + b.exp10) hxy_le
@@ -428,7 +428,7 @@ end SciHi18
 
 /-- Unconditional soundness of `leS18SciHi`. -/
 theorem leS18SciHi_sound {v : ℤ} {b : SciHi} (h : leS18SciHi v b = true) (hv0 : 0 ≤ v) :
-    0 ≤ b.mant ∧ (v : ℝ) / (S18 : ℝ) ≤ b.val := by
+    0 ≤ b.mant ∧ (v : ℝ) / (OrdS18 : ℝ) ≤ b.val := by
   unfold leS18SciHi at h
   by_cases hv : v ≤ 0
   · simp only [bleInt_eq, decide_eq_true hv, ↓reduceIte, decide_eq_true_eq] at h
@@ -445,7 +445,7 @@ theorem leS18SciHi_sound {v : ℤ} {b : SciHi} (h : leS18SciHi v b = true) (hv0 
       have h10 : (0 : ℝ) < (10 : ℝ) := by norm_num
       refine ⟨by lia, ?_⟩
       set sh := b.exp10 + 18
-      have hs18_inv : (v : ℝ) / (S18 : ℝ) = (v : ℝ) * (10 : ℝ) ^ (-18 : ℤ) := by
+      have hs18_inv : (v : ℝ) / (OrdS18 : ℝ) = (v : ℝ) * (10 : ℝ) ^ (-18 : ℤ) := by
         rw [show (-18 : ℤ) = -((18 : ℕ) : ℤ) from rfl, zpow_neg, zpow_natCast, ← div_eq_mul_inv,
           ← S18_real_eq_pow]
       rw [hs18_inv]; unfold SciHi.val
@@ -1255,7 +1255,7 @@ private theorem checkLogOddPrimes52Aux_sound :
       ps.length = his.length ∧
       ∀ i, i < ps.length →
         0 < his.getD i 0 ∧
-        (ps.getD i 3 : ℝ) ≤ Real.exp ((his.getD i 0 : ℝ) / (S18 : ℝ))
+        (ps.getD i 3 : ℝ) ≤ Real.exp ((his.getD i 0 : ℝ) / (OrdS18 : ℝ))
   | [], [], _ => ⟨rfl, fun i hi => by simp at hi⟩
   | p :: ps, hi :: his, h => by
     unfold checkLogOddPrimes52Aux at h
@@ -1270,11 +1270,11 @@ private theorem checkLogOddPrimes52Aux_sound :
       | zero =>
         simp only [List.getD_cons_zero]
         refine ⟨hhi_pos, ?_⟩
-        have hs18_pos : 0 < S18.toNat := by decide
-        have hs18_eq : (S18.toNat : ℤ) = S18 := by decide
+        have hs18_pos : 0 < OrdS18.toNat := by decide
+        have hs18_eq : (OrdS18.toNat : ℤ) = OrdS18 := by decide
         have hhi_eq : (hi.toNat : ℤ) = hi := Int.toNat_of_nonneg hhi_pos.le
         have hexp_s := expPosLo20_sound hi.toNat hs18_pos
-        generalize expPosLo20 hi.toNat S18.toNat = me at hexp_s h
+        generalize expPosLo20 hi.toNat OrdS18.toNat = me at hexp_s h
         rcases me with ⟨m, e⟩
         rcases hexp_s with ⟨hm_pos, hexp_le⟩
         have h10 : (0 : ℝ) < (10 : ℝ) := by norm_num
@@ -1298,9 +1298,9 @@ private theorem checkLogOddPrimes52Aux_sound :
                 rw [show e = -(negE : ℤ) by lia, zpow_neg, zpow_natCast]
               rw [hpow_neg, ← div_eq_mul_inv, le_div_iff₀ (pow_pos h10 negE)]
               exact hR
-        have hcast : ((hi.toNat : ℝ) / (S18.toNat : ℝ)) = (hi : ℝ) / (S18 : ℝ) := by
+        have hcast : ((hi.toNat : ℝ) / (OrdS18.toNat : ℝ)) = (hi : ℝ) / (OrdS18 : ℝ) := by
           rw [show (hi.toNat : ℝ) = (hi : ℝ) by exact_mod_cast hhi_eq,
-              show (S18.toNat : ℝ) = (S18 : ℝ) by exact_mod_cast hs18_eq]
+              show (OrdS18.toNat : ℝ) = (OrdS18 : ℝ) by exact_mod_cast hs18_eq]
         rw [← hcast]
         exact hle_m.trans hexp_le
       | succ k =>
@@ -1313,7 +1313,7 @@ private theorem checkLogOddPrimes52Aux_sound :
     proved directly from `checkLogOddPrimes52_ok` (`by decide +kernel`). -/
 theorem log_oddPrimes52_le {i : ℕ} (hi : i < 52) :
     0 < logOddPrimes52Hi18.getD i 0 ∧
-    Real.log (oddPrimes52.getD i 3 : ℝ) ≤ (logOddPrimes52Hi18.getD i 0 : ℝ) / (S18 : ℝ) := by
+    Real.log (oddPrimes52.getD i 3 : ℝ) ≤ (logOddPrimes52Hi18.getD i 0 : ℝ) / (OrdS18 : ℝ) := by
   have ⟨_, hbd⟩ := checkLogOddPrimes52Aux_sound oddPrimes52 logOddPrimes52Hi18 checkLogOddPrimes52_ok
   have hi' : i < oddPrimes52.length := by rw [oddPrimes52_length]; exact hi
   obtain ⟨hpos, hexp⟩ := hbd i hi'
@@ -1325,14 +1325,14 @@ theorem log_oddPrimes52_le {i : ℕ} (hi : i < 52) :
 
 /-- Exact suffix-product soundness of `computeTreeStops18`:
     for every `j < m ≤ 52`, the `j`-th entry of `computeTreeStops18 m` is nonnegative and
-    upper-bounds `S18 * g(j) / ∏_{k ∈ Ico j m} (1 - g(k))` where `g(k) = 1 / (p_k - 1)`. -/
+    upper-bounds `OrdS18 * g(j) / ∏_{k ∈ Ico j m} (1 - g(k))` where `g(k) = 1 / (p_k - 1)`. -/
 theorem computeTreeStops18_sound {m : ℕ} (hm : m ≤ 52) :
     (computeTreeStops18 m).length = m ∧
     ∀ j < m,
       let g : ℕ → ℝ := fun k => 1 / ((oddPrimes52.getD k 3 : ℝ) - 1)
       0 ≤ (computeTreeStops18 m).getD j 0 ∧
       g j / (∏ k ∈ Finset.Ico j m, (1 - g k)) ≤
-        ((computeTreeStops18 m).getD j 0 : ℝ) / (S18 : ℝ) := by
+        ((computeTreeStops18 m).getD j 0 : ℝ) / (OrdS18 : ℝ) := by
   let g : ℕ → ℝ := fun k => 1 / ((oddPrimes52.getD k 3 : ℝ) - 1)
   have hgo : ∀ (r : ℕ) (sufNum sufDen : ℕ) (acc : List ℤ),
       r ≤ m →
@@ -1340,11 +1340,11 @@ theorem computeTreeStops18_sound {m : ℕ} (hm : m ≤ 52) :
       (sufNum : ℝ) / (sufDen : ℝ) = ∏ k ∈ Finset.Ico r m, (1 - g k) →
       acc.length = m - r →
       (∀ t < m - r, 0 ≤ acc.getD t 0 ∧
-        g (r + t) / (∏ k ∈ Finset.Ico (r + t) m, (1 - g k)) ≤ (acc.getD t 0 : ℝ) / (S18 : ℝ)) →
+        g (r + t) / (∏ k ∈ Finset.Ico (r + t) m, (1 - g k)) ≤ (acc.getD t 0 : ℝ) / (OrdS18 : ℝ)) →
       let res := computeTreeStops18.go (oddPrimes52.take r).reverse sufNum sufDen acc
       res.length = m ∧
       ∀ j < m, 0 ≤ res.getD j 0 ∧
-        g j / (∏ k ∈ Finset.Ico j m, (1 - g k)) ≤ (res.getD j 0 : ℝ) / (S18 : ℝ) := by
+        g j / (∏ k ∈ Finset.Ico j m, (1 - g k)) ≤ (res.getD j 0 : ℝ) / (OrdS18 : ℝ) := by
     intro r
     induction r with
     | zero =>
@@ -1382,18 +1382,18 @@ theorem computeTreeStops18_sound {m : ℕ} (hm : m ≤ 52) :
           rw [Nat.cast_sub hp2, Nat.cast_sub hp1]; push_cast
           field_simp [show (p : ℝ) - 1 ≠ 0 by linarith]; ring
         rw [h1mg]; dsimp [nNum, nDen]; push_cast; ring
-      set stopHi : ℤ := ceilDiv (S18 * (nDen : ℤ)) ((((p - 1) * nNum : ℕ) : ℤ))
+      set stopHi : ℤ := ceilDiv (OrdS18 * (nDen : ℤ)) ((((p - 1) * nNum : ℕ) : ℤ))
       have hden_pos : (0 : ℤ) < (((p - 1) * nNum : ℕ) : ℤ) := by
         exact_mod_cast mul_pos (by lia : 0 < p - 1) hnNum_pos
       have hstop_nn : 0 ≤ stopHi := by
-        have h1 := self_le_ceilDiv_mul (S18 * (nDen : ℤ)) hden_pos
-        have hnum_nn : (0 : ℤ) ≤ S18 * (nDen : ℤ) := mul_nonneg S18_pos.le (Int.natCast_nonneg nDen)
+        have h1 := self_le_ceilDiv_mul (OrdS18 * (nDen : ℤ)) hden_pos
+        have hnum_nn : (0 : ℤ) ≤ OrdS18 * (nDen : ℤ) := mul_nonneg S18_pos.le (Int.natCast_nonneg nDen)
         nlinarith
-      have hstop_bd : g r' / (∏ k ∈ Finset.Ico r' m, (1 - g k)) ≤ (stopHi : ℝ) / (S18 : ℝ) := by
+      have hstop_bd : g r' / (∏ k ∈ Finset.Ico r' m, (1 - g k)) ≤ (stopHi : ℝ) / (OrdS18 : ℝ) := by
         rw [← hprod']
         have hdenR : (0 : ℝ) < (((p - 1) * nNum : ℕ) : ℝ) := by exact_mod_cast hden_pos
-        have hcd : (S18 : ℝ) * (nDen : ℝ) ≤ (stopHi : ℝ) * (((p - 1) * nNum : ℕ) : ℝ) := by
-          have := self_le_ceilDiv_mul (S18 * (nDen : ℤ)) hden_pos
+        have hcd : (OrdS18 : ℝ) * (nDen : ℝ) ≤ (stopHi : ℝ) * (((p - 1) * nNum : ℕ) : ℝ) := by
+          have := self_le_ceilDiv_mul (OrdS18 * (nDen : ℤ)) hden_pos
           exact_mod_cast this
         have h1 : g r' / ((nNum : ℝ) / (nDen : ℝ)) = (nDen : ℝ) / (((p - 1) * nNum : ℕ) : ℝ) := by
           have hp1 : 1 ≤ p := by lia
@@ -1427,11 +1427,11 @@ private theorem sumRejStops_sound (accIdxs : List ℕ) (limitIdx phi : ℕ) (hph
     (hstops_len : stops.length = m)
     (hstops_bd : ∀ j < m,
       let g : ℕ → ℝ := fun k => 1 / ((oddPrimes52.getD k 3 : ℝ) - 1)
-      0 ≤ stops.getD j 0 ∧ g j / (∏ k ∈ Finset.Ico j m, (1 - g k)) ≤ (stops.getD j 0 : ℝ) / (S18 : ℝ)) :
+      0 ≤ stops.getD j 0 ∧ g j / (∏ k ∈ Finset.Ico j m, (1 - g k)) ≤ (stops.getD j 0 : ℝ) / (OrdS18 : ℝ)) :
     let g : ℕ → ℝ := fun k => 1 / ((oddPrimes52.getD k 3 : ℝ) - 1)
     0 ≤ sumRejStops accIdxs limitIdx phi 0 stops 0 ∧
     OddStoppingTree.localRejectedGap g m limitIdx accIdxs / (phi : ℝ) ≤
-      (sumRejStops accIdxs limitIdx phi 0 stops 0 : ℝ) / (S18 : ℝ) := by
+      (sumRejStops accIdxs limitIdx phi 0 stops 0 : ℝ) / (OrdS18 : ℝ) := by
   let g : ℕ → ℝ := fun k => 1 / ((oddPrimes52.getD k 3 : ℝ) - 1)
   have hphiR : (0 : ℝ) < (phi : ℝ) := Nat.cast_pos.mpr hphi
   have hphiZ : (0 : ℤ) < (phi : ℤ) := Int.natCast_pos.mpr hphi
@@ -1440,10 +1440,10 @@ private theorem sumRejStops_sound (accIdxs : List ℕ) (limitIdx phi : ℕ) (hph
       (∀ t < ss.length, ss.getD t 0 = stops.getD (j + t) 0) →
       0 ≤ acc →
       0 ≤ sumRejStops accIdxs limitIdx phi j ss acc ∧
-      ((acc : ℝ) / (S18 : ℝ)) +
+      ((acc : ℝ) / (OrdS18 : ℝ)) +
         (∑ i ∈ Finset.Ico j limitIdx,
           if !(accIdxs.contains i) then (g i / (∏ k ∈ Finset.Ico i m, (1 - g k))) / (phi : ℝ) else 0) ≤
-        (sumRejStops accIdxs limitIdx phi j ss acc : ℝ) / (S18 : ℝ) := by
+        (sumRejStops accIdxs limitIdx phi j ss acc : ℝ) / (OrdS18 : ℝ) := by
     intro ss
     induction ss with
     | nil =>
@@ -1483,20 +1483,20 @@ private theorem sumRejStops_sound (accIdxs : List ℕ) (limitIdx phi : ℕ) (hph
             rwa [hidx] at h1)
           hacc'_nn
         refine ⟨hnn', le_trans ?_ hrec'⟩
-        have hstep : ((acc : ℝ) / (S18 : ℝ)) +
+        have hstep : ((acc : ℝ) / (OrdS18 : ℝ)) +
             (if !(accIdxs.contains j) then (g j / (∏ k ∈ Finset.Ico j m, (1 - g k))) / (phi : ℝ) else 0) ≤
-            (acc' : ℝ) / (S18 : ℝ) := by
+            (acc' : ℝ) / (OrdS18 : ℝ) := by
           dsimp [acc']
           cases accIdxs.contains j
           · simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false]
             have hcdR : (s : ℝ) / (phi : ℝ) ≤ (ceilDiv s (phi : ℤ) : ℝ) := by
               rw [div_le_iff₀ hphiR]; exact_mod_cast self_le_ceilDiv_mul s hphiZ
             have hdiv_le : (g j / (∏ k ∈ Finset.Ico j m, (1 - g k))) / (phi : ℝ) ≤
-                (ceilDiv s (phi : ℤ) : ℝ) / (S18 : ℝ) := by
+                (ceilDiv s (phi : ℤ) : ℝ) / (OrdS18 : ℝ) := by
               calc (g j / (∏ k ∈ Finset.Ico j m, (1 - g k))) / (phi : ℝ)
-                  ≤ ((s : ℝ) / (S18 : ℝ)) / (phi : ℝ) := div_le_div_of_nonneg_right hs_bd hphiR.le
-                _ = ((s : ℝ) / (phi : ℝ)) / (S18 : ℝ) := by ring
-                _ ≤ (ceilDiv s (phi : ℤ) : ℝ) / (S18 : ℝ) :=
+                  ≤ ((s : ℝ) / (OrdS18 : ℝ)) / (phi : ℝ) := div_le_div_of_nonneg_right hs_bd hphiR.le
+                _ = ((s : ℝ) / (phi : ℝ)) / (OrdS18 : ℝ) := by ring
+                _ ≤ (ceilDiv s (phi : ℤ) : ℝ) / (OrdS18 : ℝ) :=
                     div_le_div_of_nonneg_right hcdR S18_real_pos.le
             push_cast; rw [add_div]; linarith
           · simp
@@ -1523,7 +1523,7 @@ theorem treeGap18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTree)
     let g : ℕ → ℝ := fun k => 1 / ((oddPrimes52.getD k 3 : ℝ) - 1)
     0 ≤ treeGap18 (computeTreeStops18 m) m 1 T ∧
     OddStoppingTree.normalizedTreeGap g m m T ≤
-      (treeGap18 (computeTreeStops18 m) m 1 T : ℝ) / (S18 : ℝ) := by
+      (treeGap18 (computeTreeStops18 m) m 1 T : ℝ) / (OrdS18 : ℝ) := by
   let g : ℕ → ℝ := fun k => 1 / ((oddPrimes52.getD k 3 : ℝ) - 1)
   set stops := computeTreeStops18 m
   obtain ⟨hstops_len, hstops_bd⟩ := computeTreeStops18_sound hm
@@ -1532,33 +1532,33 @@ theorem treeGap18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTree)
         OddStoppingTree.checkWellFormed limitIdx T = true →
         0 ≤ treeGap18 stops limitIdx phi T ∧
         OddStoppingTree.normalizedTreeGap g m limitIdx T / (phi : ℝ) ≤
-          (treeGap18 stops limitIdx phi T : ℝ) / (S18 : ℝ) := by
+          (treeGap18 stops limitIdx phi T : ℝ) / (OrdS18 : ℝ) := by
     intro T
     refine OddStoppingTree.rec (motive_1 := fun T =>
         ∀ limitIdx phi : ℕ, limitIdx ≤ m → 0 < phi →
           OddStoppingTree.checkWellFormed limitIdx T = true →
           0 ≤ treeGap18 stops limitIdx phi T ∧
           OddStoppingTree.normalizedTreeGap g m limitIdx T / (phi : ℝ) ≤
-            (treeGap18 stops limitIdx phi T : ℝ) / (S18 : ℝ))
+            (treeGap18 stops limitIdx phi T : ℝ) / (OrdS18 : ℝ))
       (motive_2 := fun acc =>
         ∀ limitIdx phi : ℕ, limitIdx ≤ m → 0 < phi →
           OddStoppingTree.checkAccepted limitIdx acc = true →
           0 ≤ treeGapAcc18 stops phi acc ∧
           OddStoppingTree.gapAccepted g m acc / (phi : ℝ) ≤
-            (treeGapAcc18 stops phi acc : ℝ) / (S18 : ℝ))
+            (treeGapAcc18 stops phi acc : ℝ) / (OrdS18 : ℝ))
       (motive_3 := fun pair =>
         ∀ limitIdx phi : ℕ, limitIdx ≤ m → 0 < phi →
           pair.1 < limitIdx → pair.2.length = pair.1 →
           OddStoppingTree.checkSubs 0 pair.2 = true →
           0 ≤ treeGapSubs18 stops (phi * (oddPrimes52.getD pair.1 3 - 1)) 0 pair.2 ∧
           (g pair.1 * OddStoppingTree.gapSubs g m 0 pair.2) / (phi : ℝ) ≤
-            (treeGapSubs18 stops (phi * (oddPrimes52.getD pair.1 3 - 1)) 0 pair.2 : ℝ) / (S18 : ℝ))
+            (treeGapSubs18 stops (phi * (oddPrimes52.getD pair.1 3 - 1)) 0 pair.2 : ℝ) / (OrdS18 : ℝ))
       (motive_4 := fun subs =>
         ∀ k phi : ℕ, k + subs.length ≤ m → 0 < phi →
           OddStoppingTree.checkSubs k subs = true →
           0 ≤ treeGapSubs18 stops phi k subs ∧
           OddStoppingTree.gapSubs g m k subs / (phi : ℝ) ≤
-            (treeGapSubs18 stops phi k subs : ℝ) / (S18 : ℝ))
+            (treeGapSubs18 stops phi k subs : ℝ) / (OrdS18 : ℝ))
       ?_ ?_ ?_ ?_ ?_ ?_ T
     · -- evenNode accepted
       intro acc ih limitIdx phi hlim hphi hchk
@@ -1805,7 +1805,7 @@ theorem CondTrie.lookup_addTerm :
 private def condEntryContrib (nodeCount : ℤ) (e : ℤ × ℤ × ℕ × ℕ) : ℤ × ℤ × ℤ × ℤ :=
   let up := max (-e.1) (e.1 + nodeCount)
   let w := ceilDiv (up * (e.2.2.2 : ℤ)) (e.2.2.1 : ℤ)
-  (up, ceilDiv (up * e.2.1) S18, w, ceilDiv (w * e.2.1) S18)
+  (up, ceilDiv (up * e.2.1) OrdS18, w, ceilDiv (w * e.2.1) OrdS18)
 
 private theorem condEntryContrib_nonneg {nodeCount : ℤ} (hnc : 0 ≤ nodeCount)
     {e : ℤ × ℤ × ℕ × ℕ} (hlg : 0 ≤ e.2.1) (hph : 0 < e.2.2.1) :
@@ -1822,10 +1822,10 @@ private theorem condEntryContrib_nonneg {nodeCount : ℤ} (hnc : 0 ≤ nodeCount
     have h1 := self_le_ceilDiv_mul (max (-e.1) (e.1 + nodeCount) * (e.2.2.2 : ℤ))
       (Int.natCast_pos.mpr hph)
     nlinarith [Int.natCast_nonneg e.2.2.2]
-  have h1 : 0 ≤ ceilDiv (max (-e.1) (e.1 + nodeCount) * e.2.1) S18 := by
+  have h1 : 0 ≤ ceilDiv (max (-e.1) (e.1 + nodeCount) * e.2.1) OrdS18 := by
     have := self_le_ceilDiv_mul (max (-e.1) (e.1 + nodeCount) * e.2.1) S18_pos
     nlinarith [mul_nonneg hup hlg, S18_pos]
-  have h2 : 0 ≤ ceilDiv (ceilDiv (max (-e.1) (e.1 + nodeCount) * (e.2.2.2 : ℤ)) (e.2.2.1 : ℤ) * e.2.1) S18 := by
+  have h2 : 0 ≤ ceilDiv (ceilDiv (max (-e.1) (e.1 + nodeCount) * (e.2.2.2 : ℤ)) (e.2.2.1 : ℤ) * e.2.1) OrdS18 := by
     have := self_le_ceilDiv_mul
       (ceilDiv (max (-e.1) (e.1 + nodeCount) * (e.2.2.2 : ℤ)) (e.2.2.1 : ℤ) * e.2.1) S18_pos
     nlinarith [mul_nonneg hw hlg, S18_pos]
@@ -1999,7 +1999,7 @@ theorem CondTrie.foldMoments_eq_sum (nodeCount : ℤ) :
       if pres then
         let up := max (-val) (val + nodeCount)
         let w := ceilDiv (up * (prim : ℤ)) (phi : ℤ)
-        (acc.1 + up, acc.2.1 + ceilDiv (up * logHi) S18, acc.2.2.1 + w, acc.2.2.2 + ceilDiv (w * logHi) S18)
+        (acc.1 + up, acc.2.1 + ceilDiv (up * logHi) OrdS18, acc.2.2.1 + w, acc.2.2.2 + ceilDiv (w * logHi) OrdS18)
       else acc
     rw [ih0 acc1 (2 ^ b0.depth) hb0v le_rfl, ih1 _ (2 ^ b1.depth) hb1v le_rfl]
     have h1 := hsum_split (fun o => match o with | none => 0 | some e => (condEntryContrib nodeCount e).1) rfl
@@ -2141,9 +2141,9 @@ def TrieMatches (m : ℕ) (vis : List (ℤ × Finset ℕ)) (cnt : ℕ) (maxLog :
     | none => ∀ u ⊆ Finset.range m, idxMask u = q → ∀ sc ∈ vis, ¬ u ⊆ sc.2
     | some (val, lg, ph, pr) =>
       ∃ u ⊆ Finset.range m, idxMask u = q ∧ lg = idxLogHi18 u ∧ ph = idxPhi u ∧ pr = idxPrim u ∧
-        (val : ℝ) ≤ (S18 : ℝ) * (idxPhi u : ℝ) *
+        (val : ℝ) ≤ (OrdS18 : ℝ) * (idxPhi u : ℝ) *
           ((vis.map fun sc => if u ⊆ sc.2 then (sc.1 : ℝ) / (idxPhi sc.2 : ℝ) else 0).sum) ∧
-        (S18 : ℝ) * (idxPhi u : ℝ) *
+        (OrdS18 : ℝ) * (idxPhi u : ℝ) *
           ((vis.map fun sc => if u ⊆ sc.2 then (sc.1 : ℝ) / (idxPhi sc.2 : ℝ) else 0).sum) ≤
           (val : ℝ) + (vis.length : ℝ))
 
@@ -2168,15 +2168,15 @@ private theorem emitDivs_sound {m : ℕ} (hm : m ≤ 52) {vis : List (ℤ × Fin
       (ds.map Prod.fst).Nodup →
       tr0.Valid →
       (ds.foldl (fun acc (r : DivRec) =>
-        let v := (sign * S18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ)
+        let v := (sign * OrdS18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ)
         CondTrie.addTerm 54 r.1 v r.2.2.1 r.2.1 r.2.2.2 acc) tr0).Valid ∧
       ∀ q, (ds.foldl (fun acc (r : DivRec) =>
-        let v := (sign * S18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ)
+        let v := (sign * OrdS18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ)
         CondTrie.addTerm 54 r.1 v r.2.2.1 r.2.1 r.2.2.2 acc) tr0).lookup q =
         match ds.find? (fun r => r.1 == q) with
         | none => tr0.lookup q
         | some r =>
-          let v := (sign * S18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ)
+          let v := (sign * OrdS18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ)
           match tr0.lookup q with
           | none => some (v, r.2.2.1, r.2.1, r.2.2.2)
           | some (oldV, oldLg, oldPh, oldPr) => some (oldV + v, oldLg, oldPh, oldPr) := by
@@ -2193,7 +2193,7 @@ private theorem emitDivs_sound {m : ℕ} (hm : m ≤ 52) {vis : List (ℤ × Fin
         lia
       have hnd' : r.1 ∉ rest.map Prod.fst ∧ (rest.map Prod.fst).Nodup :=
         List.nodup_cons.mp (by rw [List.map_cons] at hnd; exact hnd)
-      set tr1 := CondTrie.addTerm 54 r.1 ((sign * S18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ))
+      set tr1 := CondTrie.addTerm 54 r.1 ((sign * OrdS18 * (r.2.1 : ℤ)) / (idxPhi cur : ℤ))
         r.2.2.1 r.2.1 r.2.2.2 tr0
       have hv1 : tr1.Valid := CondTrie.valid_addTerm 54 r.1 _ _ _ _ tr0 hmask_lt hv0
       obtain ⟨hv_end, hlk_end⟩ := ih tr1 (fun x hx => hall x (List.mem_cons_of_mem _ hx)) hnd'.2 hv1
@@ -2255,21 +2255,21 @@ private theorem emitDivs_sound {m : ℕ} (hm : m ≤ 52) {vis : List (ℤ × Fin
       rcases hall r hr_mem with ⟨u, hu_sub, hr_def⟩
       have hu_m : u ⊆ Finset.range m := fun i hi => Finset.mem_range.mpr (hcur i (hu_sub hi))
       have hmu : idxMask u = q := by rw [← hr_eq_q, hr_def]
-      set v : ℤ := (sign * S18 * (idxPhi u : ℤ)) / (idxPhi cur : ℤ)
-      have hv_bounds : (v : ℝ) ≤ (S18 : ℝ) * (idxPhi u : ℝ) * ((sign : ℝ) / (idxPhi cur : ℝ)) ∧
-          (S18 : ℝ) * (idxPhi u : ℝ) * ((sign : ℝ) / (idxPhi cur : ℝ)) ≤ (v : ℝ) + 1 := by
-        have h1 : (v : ℤ) * (idxPhi cur : ℤ) ≤ sign * S18 * (idxPhi u : ℤ) :=
+      set v : ℤ := (sign * OrdS18 * (idxPhi u : ℤ)) / (idxPhi cur : ℤ)
+      have hv_bounds : (v : ℝ) ≤ (OrdS18 : ℝ) * (idxPhi u : ℝ) * ((sign : ℝ) / (idxPhi cur : ℝ)) ∧
+          (OrdS18 : ℝ) * (idxPhi u : ℝ) * ((sign : ℝ) / (idxPhi cur : ℝ)) ≤ (v : ℝ) + 1 := by
+        have h1 : (v : ℤ) * (idxPhi cur : ℤ) ≤ sign * OrdS18 * (idxPhi u : ℤ) :=
           ediv_mul_le_self _ hphiD_Z
-        have h2 : sign * S18 * (idxPhi u : ℤ) < (v + 1) * (idxPhi cur : ℤ) := by
-          have hmod := Int.emod_lt_of_pos (sign * S18 * (idxPhi u : ℤ)) hphiD_Z
-          have hdm := Int.mul_ediv_add_emod (sign * S18 * (idxPhi u : ℤ)) (idxPhi cur : ℤ)
+        have h2 : sign * OrdS18 * (idxPhi u : ℤ) < (v + 1) * (idxPhi cur : ℤ) := by
+          have hmod := Int.emod_lt_of_pos (sign * OrdS18 * (idxPhi u : ℤ)) hphiD_Z
+          have hdm := Int.mul_ediv_add_emod (sign * OrdS18 * (idxPhi u : ℤ)) (idxPhi cur : ℤ)
           dsimp [v]; nlinarith
-        have h1R : (v : ℝ) * (idxPhi cur : ℝ) ≤ (sign : ℝ) * (S18 : ℝ) * (idxPhi u : ℝ) := by exact_mod_cast h1
-        have h2R : (sign : ℝ) * (S18 : ℝ) * (idxPhi u : ℝ) ≤ ((v : ℝ) + 1) * (idxPhi cur : ℝ) := by
-          have : sign * S18 * (idxPhi u : ℤ) ≤ (v + 1) * (idxPhi cur : ℤ) := le_of_lt h2
+        have h1R : (v : ℝ) * (idxPhi cur : ℝ) ≤ (sign : ℝ) * (OrdS18 : ℝ) * (idxPhi u : ℝ) := by exact_mod_cast h1
+        have h2R : (sign : ℝ) * (OrdS18 : ℝ) * (idxPhi u : ℝ) ≤ ((v : ℝ) + 1) * (idxPhi cur : ℝ) := by
+          have : sign * OrdS18 * (idxPhi u : ℤ) ≤ (v + 1) * (idxPhi cur : ℤ) := le_of_lt h2
           exact_mod_cast this
-        have hrew : (S18 : ℝ) * (idxPhi u : ℝ) * ((sign : ℝ) / (idxPhi cur : ℝ)) =
-            ((sign : ℝ) * (S18 : ℝ) * (idxPhi u : ℝ)) / (idxPhi cur : ℝ) := by ring
+        have hrew : (OrdS18 : ℝ) * (idxPhi u : ℝ) * ((sign : ℝ) / (idxPhi cur : ℝ)) =
+            ((sign : ℝ) * (OrdS18 : ℝ) * (idxPhi u : ℝ)) / (idxPhi cur : ℝ) := by ring
         rw [hrew, le_div_iff₀ hphiD_R, div_le_iff₀ hphiD_R]
         exact ⟨h1R, h2R⟩
       have hterm_eq : (r.2.1 = idxPhi u ∧ r.2.2.1 = idxLogHi18 u ∧ r.2.2.2 = idxPrim u) := by
@@ -2466,14 +2466,14 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
     let res := computeTreeMoments18 T
     0 ≤ res.1 ∧ 0 ≤ res.2.1 ∧ 0 ≤ res.2.2.1 ∧ 0 ≤ res.2.2.2.1 ∧ 0 ≤ res.2.2.2.2 ∧
     fullConductorSum (upperConductorCoeff (treePrimeCoeff T) E)
-      (fun u => ∏ p ∈ u, ((p : ℝ) - 1)) E ≤ (res.1 : ℝ) / (S18 : ℝ) ∧
+      (fun u => ∏ p ∈ u, ((p : ℝ) - 1)) E ≤ (res.1 : ℝ) / (OrdS18 : ℝ) ∧
     fullConductorSum (upperConductorCoeff (treePrimeCoeff T) E)
-      (fun u => (∏ p ∈ u, ((p : ℝ) - 1)) * ∑ p ∈ u, Real.log (p : ℝ)) E ≤ (res.2.1 : ℝ) / (S18 : ℝ) ∧
+      (fun u => (∏ p ∈ u, ((p : ℝ) - 1)) * ∑ p ∈ u, Real.log (p : ℝ)) E ≤ (res.2.1 : ℝ) / (OrdS18 : ℝ) ∧
     fullConductorSum (upperConductorCoeff (treePrimeCoeff T) E)
-      (fun u => ∏ p ∈ u, ((p : ℝ) - 2)) E ≤ (res.2.2.1 : ℝ) / (S18 : ℝ) ∧
+      (fun u => ∏ p ∈ u, ((p : ℝ) - 2)) E ≤ (res.2.2.1 : ℝ) / (OrdS18 : ℝ) ∧
     fullConductorSum (upperConductorCoeff (treePrimeCoeff T) E)
-      (fun u => (∏ p ∈ u, ((p : ℝ) - 2)) * ∑ p ∈ u, Real.log (p : ℝ)) E ≤ (res.2.2.2.1 : ℝ) / (S18 : ℝ) ∧
-    (∀ sc ∈ treeNodesEven ∅ T, ∑ i ∈ sc.2, Real.log (ps i : ℝ) ≤ (res.2.2.2.2 : ℝ) / (S18 : ℝ)) := by
+      (fun u => (∏ p ∈ u, ((p : ℝ) - 2)) * ∑ p ∈ u, Real.log (p : ℝ)) E ≤ (res.2.2.2.1 : ℝ) / (OrdS18 : ℝ) ∧
+    (∀ sc ∈ treeNodesEven ∅ T, ∑ i ∈ sc.2, Real.log (ps i : ℝ) ≤ (res.2.2.2.2 : ℝ) / (OrdS18 : ℝ)) := by
   intro ps E
   have hTM := visitTreeEven_sound hm T hwf
   set st := visitTreeEven [(0, 1, 0, 1)] 1 0 (0, 0, .empty) T
@@ -2580,7 +2580,7 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
     have h3 := (oddPrimes52_getD_prime_ge3 (lt_of_lt_of_le (Finset.mem_range.mp (hu hi)) hm)).2
     rw [Nat.cast_sub (by lia)]; push_cast; rfl
   have hlog_le : ∀ u ⊆ Finset.range m,
-      (∑ p ∈ u.image ps, Real.log (p : ℝ)) ≤ (idxLogHi18 u : ℝ) / (S18 : ℝ) := by
+      (∑ p ∈ u.image ps, Real.log (p : ℝ)) ≤ (idxLogHi18 u : ℝ) / (OrdS18 : ℝ) := by
     intro u hu
     unfold idxLogHi18
     rw [Finset.sum_image (fun a ha b hb h => hps_inj a (hu ha) b (hu hb) h),
@@ -2626,20 +2626,20 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
   -- Sum over `u ∈ (range m).powerset` ≤ sum over `q ∈ range N` via injective `idxMask`!
   have hsum_via_mask : ∀ (F : Finset ℕ → ℝ) (G : ℕ → ℤ),
       (∀ q, 0 ≤ G q) →
-      (∀ u ⊆ Finset.range m, F u ≤ (G (idxMask u) : ℝ) / (S18 : ℝ)) →
-      (∑ u ∈ (Finset.range m).powerset, F u) ≤ ((∑ q ∈ Finset.range N, G q : ℤ) : ℝ) / (S18 : ℝ) := by
+      (∀ u ⊆ Finset.range m, F u ≤ (G (idxMask u) : ℝ) / (OrdS18 : ℝ)) →
+      (∑ u ∈ (Finset.range m).powerset, F u) ≤ ((∑ q ∈ Finset.range N, G q : ℤ) : ℝ) / (OrdS18 : ℝ) := by
     intro F G hGnn hFG
     rw [Int.cast_sum, Finset.sum_div]
     calc (∑ u ∈ (Finset.range m).powerset, F u)
-        ≤ ∑ u ∈ (Finset.range m).powerset, (G (idxMask u) : ℝ) / (S18 : ℝ) :=
+        ≤ ∑ u ∈ (Finset.range m).powerset, (G (idxMask u) : ℝ) / (OrdS18 : ℝ) :=
           Finset.sum_le_sum fun u hu => hFG u (Finset.mem_powerset.mp hu)
-      _ = ∑ q ∈ (Finset.range m).powerset.image idxMask, (G q : ℝ) / (S18 : ℝ) := by
+      _ = ∑ q ∈ (Finset.range m).powerset.image idxMask, (G q : ℝ) / (OrdS18 : ℝ) := by
           symm
           refine Finset.sum_image fun u1 hu1 u2 hu2 heq =>
             idxMask_inj
               (fun i hi => lt_of_lt_of_le (Finset.mem_range.mp (Finset.mem_powerset.mp hu1 hi)) hm)
               (fun i hi => lt_of_lt_of_le (Finset.mem_range.mp (Finset.mem_powerset.mp hu2 hi)) hm) heq
-      _ ≤ ∑ q ∈ Finset.range N, (G q : ℝ) / (S18 : ℝ) := by
+      _ ≤ ∑ q ∈ Finset.range N, (G q : ℝ) / (OrdS18 : ℝ) := by
           refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun q _ _ =>
             div_nonneg (by exact_mod_cast hGnn q) S18_real_pos.le
           intro q hq
@@ -2651,13 +2651,13 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
   have hpoint4 : ∀ u ⊆ Finset.range m,
       let q := idxMask u
       (∏ p ∈ u.image ps, ((p : ℝ) - 1)) * |treeCondCoeff T u| ≤
-        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).1 : ℤ) : ℝ) / (S18 : ℝ) ∧
+        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).1 : ℤ) : ℝ) / (OrdS18 : ℝ) ∧
       ((∏ p ∈ u.image ps, ((p : ℝ) - 1)) * ∑ p ∈ u.image ps, Real.log (p : ℝ)) * |treeCondCoeff T u| ≤
-        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).2.1 : ℤ) : ℝ) / (S18 : ℝ) ∧
+        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).2.1 : ℤ) : ℝ) / (OrdS18 : ℝ) ∧
       (∏ p ∈ u.image ps, ((p : ℝ) - 2)) * |treeCondCoeff T u| ≤
-        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).2.2.1 : ℤ) : ℝ) / (S18 : ℝ) ∧
+        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).2.2.1 : ℤ) : ℝ) / (OrdS18 : ℝ) ∧
       ((∏ p ∈ u.image ps, ((p : ℝ) - 2)) * ∑ p ∈ u.image ps, Real.log (p : ℝ)) * |treeCondCoeff T u| ≤
-        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).2.2.2 : ℤ) : ℝ) / (S18 : ℝ) := by
+        ((match tr.lookup q with | none => 0 | some e => (condEntryContrib (cnt : ℤ) e).2.2.2 : ℤ) : ℝ) / (OrdS18 : ℝ) := by
     intro u hu
     set q := idxMask u
     have hsum_rev : ((treeNodesEven ∅ T).reverse.map fun sc =>
@@ -2690,9 +2690,9 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
       have hphi_R : (0 : ℝ) < (idxPhi u : ℝ) := Nat.cast_pos.mpr hphi_pos
       set up : ℤ := max (-val) (val + (cnt : ℤ))
       set w : ℤ := ceilDiv (up * (idxPrim u : ℤ)) (idxPhi u : ℤ)
-      have hup_bd : (idxPhi u : ℝ) * |treeCondCoeff T u| ≤ (up : ℝ) / (S18 : ℝ) := by
+      have hup_bd : (idxPhi u : ℝ) * |treeCondCoeff T u| ≤ (up : ℝ) / (OrdS18 : ℝ) := by
         rw [le_div_iff₀ S18_real_pos]
-        have habs : |(S18 : ℝ) * (idxPhi u : ℝ) * treeCondCoeff T u| ≤ (up : ℝ) := by
+        have habs : |(OrdS18 : ℝ) * (idxPhi u : ℝ) * treeCondCoeff T u| ≤ (up : ℝ) := by
           rw [abs_le]
           constructor
           · have h1 : (-val : ℤ) ≤ up := le_max_left _ _
@@ -2712,7 +2712,7 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
           rcases Finset.mem_image.mp hp with ⟨i, hi, rfl⟩
           exact Real.log_nonneg (by exact_mod_cast (oddPrimes52_getD_prime_ge3 (hu52 i hi)).1.one_lt.le)
       have hlog_bd := hlog_le u hu
-      have hw_bd : (idxPrim u : ℝ) * |treeCondCoeff T u| ≤ (w : ℝ) / (S18 : ℝ) := by
+      have hw_bd : (idxPrim u : ℝ) * |treeCondCoeff T u| ≤ (w : ℝ) / (OrdS18 : ℝ) := by
         have hcd : (up : ℝ) * (idxPrim u : ℝ) / (idxPhi u : ℝ) ≤ (w : ℝ) := by
           rw [div_le_iff₀ hphi_R]; exact_mod_cast self_le_ceilDiv_mul (up * (idxPrim u : ℤ)) hphi_Z
         have hrew : (idxPrim u : ℝ) * |treeCondCoeff T u| =
@@ -2720,33 +2720,33 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
           field_simp [hphi_R.ne']
         rw [hrew]
         calc ((idxPhi u : ℝ) * |treeCondCoeff T u|) * ((idxPrim u : ℝ) / (idxPhi u : ℝ))
-            ≤ ((up : ℝ) / (S18 : ℝ)) * ((idxPrim u : ℝ) / (idxPhi u : ℝ)) :=
+            ≤ ((up : ℝ) / (OrdS18 : ℝ)) * ((idxPrim u : ℝ) / (idxPhi u : ℝ)) :=
               mul_le_mul_of_nonneg_right hup_bd (div_nonneg (Nat.cast_nonneg _) hphi_R.le)
-          _ = ((up : ℝ) * (idxPrim u : ℝ) / (idxPhi u : ℝ)) / (S18 : ℝ) := by ring
-          _ ≤ (w : ℝ) / (S18 : ℝ) := div_le_div_of_nonneg_right hcd S18_real_pos.le
+          _ = ((up : ℝ) * (idxPrim u : ℝ) / (idxPhi u : ℝ)) / (OrdS18 : ℝ) := by ring
+          _ ≤ (w : ℝ) / (OrdS18 : ℝ) := div_le_div_of_nonneg_right hcd S18_real_pos.le
       have hw_nn : 0 ≤ (w : ℝ) := by
         have := le_trans (mul_nonneg (Nat.cast_nonneg _) (abs_nonneg _)) hw_bd
         exact (div_nonneg_iff.mp this).resolve_right (fun h => by linarith [S18_real_pos, h.2]) |>.1
-      have hcd_lA : ((up : ℝ) * (idxLogHi18 u : ℝ)) / (S18 : ℝ) ≤ (ceilDiv (up * idxLogHi18 u) S18 : ℝ) := by
+      have hcd_lA : ((up : ℝ) * (idxLogHi18 u : ℝ)) / (OrdS18 : ℝ) ≤ (ceilDiv (up * idxLogHi18 u) OrdS18 : ℝ) := by
         rw [div_le_iff₀ S18_real_pos]; exact_mod_cast self_le_ceilDiv_mul (up * idxLogHi18 u) S18_pos
-      have hcd_lP : ((w : ℝ) * (idxLogHi18 u : ℝ)) / (S18 : ℝ) ≤ (ceilDiv (w * idxLogHi18 u) S18 : ℝ) := by
+      have hcd_lP : ((w : ℝ) * (idxLogHi18 u : ℝ)) / (OrdS18 : ℝ) ≤ (ceilDiv (w * idxLogHi18 u) OrdS18 : ℝ) := by
         rw [div_le_iff₀ S18_real_pos]; exact_mod_cast self_le_ceilDiv_mul (w * idxLogHi18 u) S18_pos
       simp only [htrq, condEntryContrib]
       rw [← hphi_eq u hu, ← hprim_eq u hu]
       refine ⟨hup_bd, ?_, hw_bd, ?_⟩
       · calc ((idxPhi u : ℝ) * ∑ p ∈ u.image ps, Real.log (p : ℝ)) * |treeCondCoeff T u|
             = ((idxPhi u : ℝ) * |treeCondCoeff T u|) * (∑ p ∈ u.image ps, Real.log (p : ℝ)) := by ring
-          _ ≤ ((up : ℝ) / (S18 : ℝ)) * ((idxLogHi18 u : ℝ) / (S18 : ℝ)) :=
+          _ ≤ ((up : ℝ) / (OrdS18 : ℝ)) * ((idxLogHi18 u : ℝ) / (OrdS18 : ℝ)) :=
               mul_le_mul hup_bd hlog_bd hlog_nn (div_nonneg hup_nn S18_real_pos.le)
-          _ = (((up : ℝ) * (idxLogHi18 u : ℝ)) / (S18 : ℝ)) / (S18 : ℝ) := by ring
-          _ ≤ (ceilDiv (up * idxLogHi18 u) S18 : ℝ) / (S18 : ℝ) :=
+          _ = (((up : ℝ) * (idxLogHi18 u : ℝ)) / (OrdS18 : ℝ)) / (OrdS18 : ℝ) := by ring
+          _ ≤ (ceilDiv (up * idxLogHi18 u) OrdS18 : ℝ) / (OrdS18 : ℝ) :=
               div_le_div_of_nonneg_right hcd_lA S18_real_pos.le
       · calc ((idxPrim u : ℝ) * ∑ p ∈ u.image ps, Real.log (p : ℝ)) * |treeCondCoeff T u|
             = ((idxPrim u : ℝ) * |treeCondCoeff T u|) * (∑ p ∈ u.image ps, Real.log (p : ℝ)) := by ring
-          _ ≤ ((w : ℝ) / (S18 : ℝ)) * ((idxLogHi18 u : ℝ) / (S18 : ℝ)) :=
+          _ ≤ ((w : ℝ) / (OrdS18 : ℝ)) * ((idxLogHi18 u : ℝ) / (OrdS18 : ℝ)) :=
               mul_le_mul hw_bd hlog_bd hlog_nn (div_nonneg hw_nn S18_real_pos.le)
-          _ = (((w : ℝ) * (idxLogHi18 u : ℝ)) / (S18 : ℝ)) / (S18 : ℝ) := by ring
-          _ ≤ (ceilDiv (w * idxLogHi18 u) S18 : ℝ) / (S18 : ℝ) :=
+          _ = (((w : ℝ) * (idxLogHi18 u : ℝ)) / (OrdS18 : ℝ)) / (OrdS18 : ℝ) := by ring
+          _ ≤ (ceilDiv (w * idxLogHi18 u) OrdS18 : ℝ) / (OrdS18 : ℝ) :=
               div_le_div_of_nonneg_right hcd_lP S18_real_pos.le
   refine ⟨Finset.sum_nonneg fun q _ => (hentry_nn q).1,
     Finset.sum_nonneg fun q _ => (hentry_nn q).2.1,
@@ -2763,10 +2763,10 @@ theorem computeTreeMoments18_sound {m : ℕ} (hm : m ≤ 52) (T : OddStoppingTre
     exact hsum_via_mask _ _ (fun q => (hentry_nn q).2.2.2) (fun u hu => (hpoint4 u hu).2.2.2)
   · intro sc hsc
     obtain ⟨_, hsci, hlog_le_max⟩ := hvis sc (List.mem_reverse.mpr hsc)
-    have h1 : (∑ i ∈ sc.2, Real.log (ps i : ℝ)) ≤ (idxLogHi18 sc.2 : ℝ) / (S18 : ℝ) := by
+    have h1 : (∑ i ∈ sc.2, Real.log (ps i : ℝ)) ≤ (idxLogHi18 sc.2 : ℝ) / (OrdS18 : ℝ) := by
       unfold idxLogHi18; rw [Int.cast_sum, Finset.sum_div]
       exact Finset.sum_le_sum fun i hi => (log_oddPrimes52_le (lt_of_lt_of_le (hsci i hi) hm)).2
-    have h2 : (idxLogHi18 sc.2 : ℝ) / (S18 : ℝ) ≤ (maxLog : ℝ) / (S18 : ℝ) :=
+    have h2 : (idxLogHi18 sc.2 : ℝ) / (OrdS18 : ℝ) ≤ (maxLog : ℝ) / (OrdS18 : ℝ) :=
       div_le_div_of_nonneg_right (by exact_mod_cast hlog_le_max) S18_real_pos.le
     exact h1.trans h2
 
@@ -2796,7 +2796,7 @@ theorem checkTreeMetaEntry_sound {e : TreeCertEntry} {tm : TreeMetaEntry}
       (fullConductorSum (upperConductorCoeff (treePrimeCoeff e.tree) E)
         (fun u => (∏ p ∈ u, ((p : ℝ) - 2)) * ∑ p ∈ u, Real.log (p : ℝ)) E) tm.logPrim ∧
     (∀ sc ∈ treeNodesEven ∅ e.tree,
-      ∑ i ∈ sc.2, Real.log (ps i : ℝ) ≤ ((computeTreeMoments18 e.tree).2.2.2.2 : ℝ) / (S18 : ℝ)) := by
+      ∑ i ∈ sc.2, Real.log (ps i : ℝ) ≤ ((computeTreeMoments18 e.tree).2.2.2.2 : ℝ) / (OrdS18 : ℝ)) := by
   unfold checkTreeMetaEntry checkTreeGapOnly at h
   simp only [Bool.and_eq_true, beq_iff_eq, Nat.ble_eq, bleInt_eq, decide_eq_true_eq, and_assoc] at h
   rcases h with ⟨hnp, hwcap, hm52, hw1, hwf, hmaxw, _, _, _, _, _, hgap, haM, hlA, hpM, hlP⟩
@@ -2805,7 +2805,7 @@ theorem checkTreeMetaEntry_sound {e : TreeCertEntry} {tm : TreeMetaEntry}
   obtain ⟨_, hgap18⟩ := treeGap18_sound hm52' e.tree hwf'
   obtain ⟨h0a, h0la, h0p, h0lp, _, haM_bd, hlA_bd, hpM_bd, hlP_bd, hmaxL⟩ :=
     computeTreeMoments18_sound hm52' e.tree hwf'
-  have hgap_scale : (treeGap18 (computeTreeStops18 tm.numPrimes) tm.numPrimes 1 e.tree : ℝ) / (S18 : ℝ) ≤
+  have hgap_scale : (treeGap18 (computeTreeStops18 tm.numPrimes) tm.numPrimes 1 e.tree : ℝ) / (OrdS18 : ℝ) ≤
       (tm.gapHi : ℝ) / (SCALE : ℝ) := by
     have hcd : (treeGap18 (computeTreeStops18 tm.numPrimes) tm.numPrimes 1 e.tree : ℝ) ≤
         (ceilDiv (treeGap18 (computeTreeStops18 tm.numPrimes) tm.numPrimes 1 e.tree) S18_TO_10 : ℝ) * (S18_TO_10 : ℝ) := by
@@ -2814,7 +2814,7 @@ theorem checkTreeMetaEntry_sound {e : TreeCertEntry} {tm : TreeMetaEntry}
       hnp ▸ hgap
     have hleR : (ceilDiv (treeGap18 (computeTreeStops18 tm.numPrimes) tm.numPrimes 1 e.tree) S18_TO_10 : ℝ) ≤
         (tm.gapHi : ℝ) := by exact_mod_cast hgap'
-    have hmul : (S18 : ℝ) = (SCALE : ℝ) * (S18_TO_10 : ℝ) := by exact_mod_cast S18_eq_SCALE_mul
+    have hmul : (OrdS18 : ℝ) = (SCALE : ℝ) * (S18_TO_10 : ℝ) := by exact_mod_cast S18_eq_SCALE_mul
     have hs10_pos : (0 : ℝ) < (S18_TO_10 : ℝ) := by exact_mod_cast S18_TO_10_pos
     have hstep := mul_le_mul_of_nonneg_right hleR hs10_pos.le
     rw [hmul, div_le_div_iff₀ (mul_pos SCALE_real_pos hs10_pos) SCALE_real_pos]

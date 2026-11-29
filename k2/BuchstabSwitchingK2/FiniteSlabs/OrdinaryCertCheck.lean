@@ -37,15 +37,15 @@ namespace BuchstabSwitchingK2.FiniteSlabs
 /-! ## Section 1: 18-Digit Outward Arithmetic & Certified Exponential Lower Bound -/
 
 /-- Internal high-precision scale `10^18` (eliminating multi-step rounding drift vs `SCALE = 10^10`). -/
-def S18 : Int := 1000000000000000000
+def OrdS18 : Int := 1000000000000000000
 
-/-- Exact 28-digit gap/survival scale `10^28` (`= SCALE * S18`, eliminating drift across 348-bin DP). -/
+/-- Exact 28-digit gap/survival scale `10^28` (`= SCALE * OrdS18`, eliminating drift across 348-bin DP). -/
 def S28 : Int := 10000000000000000000000000000
 
 /-- Mantissa ceiling `10^19` for normalized `SciHi18`. -/
 def SCI18_HI : Int := 10000000000000000000
 
-/-- Rescaling factor `S18 / SCALE = 10^8`. -/
+/-- Rescaling factor `OrdS18 / SCALE = 10^8`. -/
 def S18_TO_10 : Int := 100000000
 
 /-- Taylor internal precision `10^22` for `expPosLo20`. -/
@@ -75,12 +75,12 @@ namespace SciHi18
 
 def zero : SciHi18 := ⟨0, 0⟩
 
-def one : SciHi18 := ⟨S18, -18⟩
+def one : SciHi18 := ⟨OrdS18, -18⟩
 
 def upLoop : Nat → Int → Int → SciHi18
   | 0, m, e => ⟨m, e⟩
   | f + 1, m, e =>
-    if bltInt m S18 then upLoop f (m * 10) (e - 1) else ⟨m, e⟩
+    if bltInt m OrdS18 then upLoop f (m * 10) (e - 1) else ⟨m, e⟩
 
 def downLoop : Nat → Int → Int → SciHi18
   | 0, m, e => ⟨m, e⟩
@@ -90,7 +90,7 @@ def downLoop : Nat → Int → Int → SciHi18
 /-- Normalize `(m, e)` into `[10^18, 10^19)` with conservative outward ceiling. -/
 def normPos (m e : Int) : SciHi18 :=
   if bleInt m 0 then zero
-  else if bltInt m S18 then upLoop 64 m e
+  else if bltInt m OrdS18 then upLoop 64 m e
   else if bleInt SCI18_HI m then downLoop 400 m e
   else ⟨m, e⟩
 
@@ -105,7 +105,7 @@ def mul (a b : SciHi18) : SciHi18 :=
   else
     let prod := a.mant * b.mant
     if bleInt SCI18_HI prod then
-      normPos (ceilDiv prod S18) (a.exp10 + b.exp10 + 18)
+      normPos (ceilDiv prod OrdS18) (a.exp10 + b.exp10 + 18)
     else
       normPos prod (a.exp10 + b.exp10)
 
@@ -358,7 +358,7 @@ def checkLogOddPrimes52Aux : List Nat → List Int → Bool
   | p :: ps, hi :: his =>
     if bleInt hi 0 then false
     else
-      let ⟨m, e⟩ := expPosLo20 hi.toNat S18.toNat
+      let ⟨m, e⟩ := expPosLo20 hi.toNat OrdS18.toNat
       let ok :=
         if bleInt 0 e then bleInt (p : Int) (m * pow10Int e.toNat)
         else
@@ -374,7 +374,7 @@ def checkLogOddPrimes52 : Bool :=
 /-- Kernel-verified proof that all 52 entries of `logOddPrimes52Hi18` satisfy `p_i ≤ expPosLo20(hi_i / 10^18)`. -/
 theorem checkLogOddPrimes52_ok : checkLogOddPrimes52 = true := by decide +kernel
 
-/-- Exact `stop_j = ⌈S18 / ((p_j - 1) * ∏_{k=j}^{m-1} (p_k - 2)/(p_k - 1))⌉` for `j = 0 .. m - 1`. -/
+/-- Exact `stop_j = ⌈OrdS18 / ((p_j - 1) * ∏_{k=j}^{m-1} (p_k - 2)/(p_k - 1))⌉` for `j = 0 .. m - 1`. -/
 def computeTreeStops18 (m : Nat) : List Int :=
   let ps := (oddPrimes52.take m).reverse
   let rec go : List Nat → Nat → Nat → List Int → List Int
@@ -382,7 +382,7 @@ def computeTreeStops18 (m : Nat) : List Int :=
     | p :: rest, sufNum, sufDen, acc =>
       let nNum := sufNum * (p - 2)
       let nDen := sufDen * (p - 1)
-      let stopHi := ceilDiv (S18 * (nDen : Int)) (((p - 1) * nNum : Nat) : Int)
+      let stopHi := ceilDiv (OrdS18 * (nDen : Int)) (((p - 1) * nNum : Nat) : Int)
       go rest nNum nDen (stopHi :: acc)
   go ps 1 1 []
 
@@ -454,7 +454,7 @@ def addTerm : Nat → Nat → Int → Int → Nat → Nat → CondTrie → CondT
           .node pres oldV oldLg oldPh oldPr b0 (addTerm fuel nextM v lg ph pr b1)
 
 /-- Fold all present entries of `CondTrie` into `(absMass18, logAbs18, primMass18, logPrim18)`
-    using exact error slack `nodeCount` (`|true_U(f)| * S18 ≤ max (-val) (val + nodeCount)`). -/
+    using exact error slack `nodeCount` (`|true_U(f)| * OrdS18 ≤ max (-val) (val + nodeCount)`). -/
 def foldMoments (nodeCount : Int) : CondTrie → Int × Int × Int × Int → Int × Int × Int × Int
   | .empty, acc => acc
   | .node pres val logHi phi prim b0 b1, acc =>
@@ -463,9 +463,9 @@ def foldMoments (nodeCount : Int) : CondTrie → Int × Int × Int × Int → In
         let up := max (-val) (val + nodeCount)
         let w := ceilDiv (up * (prim : Int)) (phi : Int)
         (acc.1 + up,
-         acc.2.1 + ceilDiv (up * logHi) S18,
+         acc.2.1 + ceilDiv (up * logHi) OrdS18,
          acc.2.2.1 + w,
-         acc.2.2.2 + ceilDiv (w * logHi) S18)
+         acc.2.2.2 + ceilDiv (w * logHi) OrdS18)
       else acc
     let acc2 := foldMoments nodeCount b0 acc1
     foldMoments nodeCount b1 acc2
@@ -478,7 +478,7 @@ abbrev DivRec := Nat × Nat × Int × Nat
 /-- Emit all divisor contributions of a tree node `d` (with `phi_d` and sign `s ∈ {1, -1}`) into `CondTrie`. -/
 def emitDivs (sign : Int) (phiD : Nat) (divs : List DivRec) (tr : CondTrie) : CondTrie :=
   divs.foldl (fun acc ⟨mask, phiF, logF, primF⟩ =>
-    let v := (sign * S18 * (phiF : Int)) / (phiD : Int)
+    let v := (sign * OrdS18 * (phiF : Int)) / (phiD : Int)
     CondTrie.addTerm 54 mask v logF phiF primF acc) tr
 
 /-- Extend a divisor list by multiplying by prime `p_j` (at bit index `j`, prime `p`, log `logP`). -/
@@ -924,12 +924,12 @@ def evalHeadProfileAt (block : List (Nat × Nat)) (side : Nat) (prim : Bool) (k 
     if th ≤ k then sgn * (denom / (ph : Int)) else 0
   let signed := sosSuperset block.length rawCoeff
   let rec sumW : List Int → List (Nat × Nat × Int × Nat × Nat × Nat) → Int → Int → Int × Int
-    | [], _, ms, mm => (ceilDiv (ms * S18) denom, ceilDiv (mm * S18) denom)
+    | [], _, ms, mm => (ceilDiv (ms * OrdS18) denom, ceilDiv (mm * OrdS18) denom)
     | sg :: sgs, ⟨ph, deg, _, _, _, pc⟩ :: es, ms, mm =>
       let w : Int := if prim then (pc : Int) else (ph : Int)
       let inc : Int := (Int.natAbs sg : Int) * w
       sumW sgs es (ms + inc) (mm + inc * (deg : Int))
-    | _, [], ms, mm => (ceilDiv (ms * S18) denom, ceilDiv (mm * S18) denom)
+    | _, [], ms, mm => (ceilDiv (ms * OrdS18) denom, ceilDiv (mm * OrdS18) denom)
   sumW signed entries 0 0
 
 /-! ## Section 4: `DpRowTab` Checker & Cell Ordinary Scalar Checker -/
@@ -948,14 +948,14 @@ def checkDpTabForCfg (dpCfgId : Nat) (gapUp18 : List Int) (cntUp18 : List SciHi1
         else
           let g28 := gapUp18.getD k (-1)
           bleInt 0 g28 &&
-          bleInt (ceilDiv g28 S18) gapHi &&
+          bleInt (ceilDiv g28 OrdS18) gapHi &&
           SciHi18.leSciHi (cntUp18.getD k SciHi18.zero) countSci
       | .folded id k md gapHi fCountSci fDegSci =>
         if id != dpCfgId then true
         else if !hasFold then false
         else
           let g28 := gapUp18.getD k (-1)
-          let gOk := bleInt 0 g28 && bleInt (ceilDiv g28 S18) gapHi
+          let gOk := bleInt 0 g28 && bleInt (ceilDiv g28 OrdS18) gapHi
           if md == 2 then
             gOk && hasPrim &&
             SciHi18.leSciHi (foldUpBP.getD k SciHi18.zero) fCountSci &&
@@ -1004,7 +1004,7 @@ def checkCellOrdScalars (grid : SharedPrimeGrid) (bins18 : Nat → PrimeBin18) (
   if bleInt v18 0 || c.aDen == 0 || c.bDen == 0 || c.stepInv == 0 then false
   else
     let vNat := v18.toNat
-    let s18Nat := S18.toNat
+    let s18Nat := OrdS18.toNat
     let volOk := bleInt (c.volumeLo * S18_TO_10) v18
     let (norm, maxNum, maxDen) : Nat × Nat × Nat :=
       match c.mode with
@@ -1048,12 +1048,12 @@ def checkCellOrdScalars (grid : SharedPrimeGrid) (bins18 : Nat → PrimeBin18) (
           let tailRemHi : Int := 8316
           checkRatInvExpSubOneLeScale 1 1 14 1 tailRemHi &&
           let totSq := sqHead + tailRemHi
-          bleInt ((c.bNum : Int) * totSq * S18) (2 * (c.bDen : Int) * v18 * c.tailHi)
+          bleInt ((c.bNum : Int) * totSq * OrdS18) (2 * (c.bDen : Int) * v18 * c.tailHi)
     let endOk :=
       checkRatExpNegLeScale
         (3 * maxNum * norm * c.aNum * s18Nat) (maxDen * c.aDen * vNat)
         c.aNum (2 * c.aDen) c.endpointOrdHi
-    let lGapOk := bleInt 0 gapLo18 && bleInt (ceilDiv gapLo18 S18) c.lowerGapHi
+    let lGapOk := bleInt 0 gapLo18 && bleInt (ceilDiv gapLo18 OrdS18) c.lowerGapHi
     let lCntOk :=
       if c.lowerMode == 0 then
         SciHi18.leSciHi cntLo18 c.lowerCountSci
@@ -1067,7 +1067,7 @@ def checkCellOrdScalars (grid : SharedPrimeGrid) (bins18 : Nat → PrimeBin18) (
 /-- Verify EVERY `.pruned md treeIdx totNoExtraHi` row occurring in `c.firstWits` / `c.squareWits`:
     1. `tm.numPrimes == expectedNumPrimes` (exact count of odd primes `≤ exp(c.zBin / c.stepInv)`!)
     2. When `md == 0`, `totNoExtraHi` upper-bounds the progression coefficient at
-       `occupied / stepInv + treeMaxLog18 treeIdx / S18`! -/
+       `occupied / stepInv + treeMaxLog18 treeIdx / OrdS18`! -/
 def checkPrunedRowAt (grids : SharedPrimeGrids) (dpTab : DpRowTab)
     (treeMaxLog18 : Nat → Int) (c : FiniteCellCert) (expectedNumPrimes pPower j rowIdx : Nat) : Bool :=
   match dpTab.get rowIdx with
@@ -1084,8 +1084,8 @@ def checkPrunedRowAt (grids : SharedPrimeGrids) (dpTab : DpRowTab)
         let tLog18 := treeMaxLog18 treeIdx
         if bltInt tLog18 0 then false
         else
-          let modNum : Nat := pPower * j * S18.toNat + tLog18.toNat * c.stepInv
-          let modDen : Nat := c.stepInv * S18.toNat
+          let modNum : Nat := pPower * j * OrdS18.toNat + tLog18.toNat * c.stepInv
+          let modDen : Nat := c.stepInv * OrdS18.toNat
           match c.mode with
           | .quad => checkBetaZeroBound modNum modDen modNum modDen totNoExtraHi
           | .linear =>

@@ -539,8 +539,8 @@ def checkTreeCapRowAt (dpTab : DpRowTab) (treeMaxLog18 : Nat → Int) (c : Finit
     let tLog18 := treeMaxLog18 treeIdx
     if bltInt tLog18 0 then false
     else
-      let lhs := ((pPower * j * S18.toNat + tLog18.toNat * c.stepInv : Nat) : Int) * (c.aDen : Int)
-      let rhs := (c.aNum : Int) * ((c.stepInv * S18.toNat : Nat) : Int)
+      let lhs := ((pPower * j * OrdS18.toNat + tLog18.toNat * c.stepInv : Nat) : Int) * (c.aDen : Int)
+      let rhs := (c.aNum : Int) * ((c.stepInv * OrdS18.toNat : Nat) : Int)
       bleInt lhs rhs
   | _ => true
 

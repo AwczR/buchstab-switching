@@ -1080,7 +1080,7 @@ private lemma card_filter_periodic_blocks {P : ℕ → Prop} [DecidablePred P] {
     exact Nat.add_le_add ih hcard
 
 /-- Explicit CRT modulus-density bound `(41 / 100) * D_max` for odd-squarefree sieve moduli at
-`10 ^ 20 ≤ D_max` (`∏_{p ∈ {3..19}} (1 - 1/p^2) / 2 = 299376 / 731809 ≈ 0.40909 < 41 / 100`). -/
+`10 ^ 20 ≤ D_max` (`∏_{p ∈ {3,5,7,11,13,17,19}} (1 - 1/p^2) / 2 = 6115295232 / 14933966047 ≈ 0.409489 < 41 / 100`). -/
 theorem card_combinedModuli_le_sqfree {N z Y : ℕ}
     (hEven : Even N)
     (L : LowerSieveSpec N z) (U : UpperSubSieveFamily N z Y)

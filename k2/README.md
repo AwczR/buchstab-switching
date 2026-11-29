@@ -1,11 +1,34 @@
-# BuchstabSwitchingK2 (`1 + 2`, Pure GRH + Unconditional Kernel)
+# BuchstabSwitchingK2 · 1 + 2 under Dirichlet GRH · v2
 
-> *Dedicated to the 60th Anniversary of Chen's Theorem (1966–2026): Mathematics for the Millions.*  
-> *致陈氏定理提出60周年：为百万人的数学*
+对每个偶数 $N \ge 4\times10^{18}$，Lean 定理给出 $N=p+m$，其中 $p$ 是素数、$m>0$，且按重数计算的素因子数 $\Omega(m)\le 2$。这个范围的唯一数学前提是 Dirichlet $L$ 函数在 $\Re(s)>1/2$ 的非消失性。对所有偶数 $N\ge4$ 的推论另取显式前提 `External.SmallEvenPremise`，即 $4\le N<4\times10^{18}$ 内每个偶数是两个素数之和。
 
-Lean 4 / Mathlib formalization and zero-float 90-digit interval certification for pure-GRH
-and unconditional kernel `1 + 2` results (`AllEvenPrimePlusAlmostPrime 2`), completely free of
-beyond-$\sqrt{N}$ or sub-$\sqrt{N}$ cancellation conjectures.
+| Lean 声明（命名空间 `BuchstabSwitchingK2`） | 范围 | 前提 |
+| --- | --- | --- |
+| `chen_above_4e18_pure_grh` | 偶数 $N\ge4\times10^{18}$ | `External.DirichletLNonvanishingRightOfHalf` |
+| `all_even_one_plus_two_pure_grh` | 偶数 $N\ge4$ | 同上，加 `External.SmallEvenPremise` |
+
+v1 把 13 个分块的 rounded 证书保留为显式前提。v2 已编译全部 18 个分块的 264 个 rounded 分片，并将结果接入顶层定理。[顶层定理源码](BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [有限范围装配](BuchstabSwitchingK2/FiniteSlabs/FiniteSlabTheorem.lean) · [rounded 分片汇总](BuchstabSwitchingK2/FiniteSlabs/SwAuditChunks/SwF1RoundedAll.lean)
+
+## 复现 v2
+
+在这个版本的仓库中执行以下命令。应保留 `git rev-parse HEAD` 的输出以锁定实际复现的版本。[项目仓库](https://github.com/Visio-Vanitas/buchstab-switching)
+
+```sh
+git rev-parse HEAD
+cd k2
+lake env lean --version
+lake exe cache get
+lake build Challenge BuchstabSwitchingK2
+lake env lean AxiomsCheckK2.lean
+python3 scripts/quick_verify.py
+lake env leanchecker -v BuchstabSwitchingK2.AllEvenOnePlusTwo
+```
+
+本次开发机在已有分片缓存的基础上编译最终入口。四个顶层定理的公理清单均为 `[propext, Classical.choice, Quot.sound]`；快速检查通过 4/4；Lean 内核回放 `BuchstabSwitchingK2.AllEvenOnePlusTwo` 成功。各步日志、统计及外部检查状态见[开发机验收记录](reproduction-reports/v2-2026-11-29.md)。[第三方复现说明](reproduction-reports/README.md)
+
+## English overview
+
+Under Dirichlet GRH, every even integer at least $4\times10^{18}$ is the sum of a prime and a positive integer with at most two prime factors counted with multiplicity. The all-even corollary adds the finite small-even premise. Version 2 discharges the rounded certificate assumptions that remained explicit in version 1.
 
 ## Toolchain & Upstream GRH Pin
 
@@ -91,23 +114,3 @@ beyond-$\sqrt{N}$ or sub-$\sqrt{N}$ cancellation conjectures.
   - **Sharp-cutoff & general contour corollaries**: `chen_above_1e1668_sharp_grh` ($N \ge 10^{1668}$),
     `chen_above_1e325_smooth_pure_grh`, `chen_above_varWeight_of_primitive_contour_grh`, and
     `chen_above_quad_of_primitive_contour_grh`.
-- **Full-Range Reduction Interface (`Main.lean`, `comparator/ChallengeK2Reduction.lean`)**:
-  - `even_eq_prime_add_omegaMult_le_two` & `all_even_one_plus_two_of_premises` reduce full
-    `AllEvenPrimePlusAlmostPrime 2` (`N ≥ 4`) to `ExternalPremisesK2`. Notice that without
-    additional distribution inputs, the low finite gap `[4 * 10^18, ~10^287)` remains open under
-    pure GRH + linear/quadratic switching cones.
-
-## Verification
-
-```sh
-lake exe cache get
-lake build Challenge BuchstabSwitchingK2
-lake env lean AxiomsCheckK2.lean
-python3 scripts/quick_verify.py
-python3 scripts/certify_pure_grh_1p2.py
-bash comparator/run_comparator.sh
-```
-
-All library theorems depend strictly on `[propext, Classical.choice, Quot.sound]` (`[propext]`
-on decidable ray-certificate checks); `sorryAx` appears only on the standalone challenge signature
-`_root_.all_even_one_plus_two`.
