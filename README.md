@@ -1,42 +1,49 @@
-<p align="center">
-  <img src="assets/logo.svg" alt="buchstab-switching logo" width="128" />
-</p>
-
 # buchstab-switching
 
-> *Dedicated to the 60th Anniversary of Chen's Theorem (1966–2026): Mathematics for the Millions.*  
-> *致陈氏定理提出60周年：为百万人的数学*
+**简体中文** · [English](README.en.md)
 
-Explicit conditional Chen-type representations $N = p + m$ for **every** even integer $N \ge 4$
-under the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions, with no "sufficiently
-large" threshold. The repository is organized into three packages plus shared
-analytic sieve infrastructure:
+> 致陈氏定理提出 60 周年（1966–2026）：为百万人的数学。
 
-- [`k2/`](k2/README.md): **Complete Lean formalization of conditional `1 + 2`**. Dirichlet GRH implies the representation for every even integer $N \ge 4\cdot10^{18}$. For all even $N\ge4$, the Lean theorem also takes the published finite Goldbach verification as an explicit premise. [Manuscript](paper/k2/main.pdf).
-- [`k4/`](k4/README.md): **`1 + 4` ($\Omega(\eta) \le 4$ for all even $N \ge 4$)** — Brun block sieve on $[4 \cdot 10^{18}, 10^{500})$ + closed-interval `(H*)` linear sieve on $[10^{500}, \infty)$, stdlib-only Python interval certificates, and Lean 4 reduction (`k4/lean/AllEvenOnePlusFour/`).
-- [`k3/`](k3/README.md): **`1 + 3` ($\Omega(m) \le 3$ for all even $N \ge 4$)** — One-step Buchstab–Richert weighted sieve switching across `127` finite slabs on $[4 \cdot 10^{18}, 10^{600})$ (`2a`/`2b`/`2c`, Bonferroni + Brun block + adaptive Selberg $\Lambda^2$) + closed-interval `(H*)` linear sieve + Selberg $\Lambda^2$ on $[10^{600}, \infty)$, outward-rounded Python certifier (`PREC = 90`), and Lean 4 formalization (`k3/BuchstabSwitching/`) reducing `AllEvenPrimePlusAlmostPrime 3` (`all_even_one_plus_three_of_classical`) to GRH + 6 classical literature premises by discharging `BuchstabSeries`, closed-interval `(H*)` (`Q0_100`), Lean kernel `C₂ ≤ 494`, all `127` Regime 2 slabs via binary `Dyadic` proof-by-reflection (`SlabCertInst*`), and all `120` Regime 3 ray strips (`RayCertInst*`).
-- [`shared/`](shared/README.md): **Shared linear-sieve and block-sieve foundations** — notes `S1`–`S6`, Brun block sieve proof, linear-sieve `(H*)`/`C₁, C₂` Python certifiers, and SHA-256-verified provenance inputs.
+本仓库用 Lean 4 形式化陈氏型表示 $N=p+m$，其中 $p$ 是素数，$m$ 是正整数。记 $\Omega(m)$ 为按重数计算的素因子个数。
 
-## Pinned GRH Statement & Toolchain
+## K2：每个偶数的「1 + 2」表示
 
-All Lean 4 formalizations (`k4/lean/AllEvenOnePlusFour/`, `k3/`, and `k2/`) use:
+在狄利克雷 $L$ 函数的广义黎曼猜想（GRH）下，每个 $N\ge 4\times10^{18}$ 的偶数都可以写成 $N=p+m$，且 $\Omega(m)\le 2$。对 $4\le N<4\times10^{18}$，全偶数推论显式使用已有的有限哥德巴赫验证 `External.SmallEvenPremise`。
 
-- **Toolchain**: `leanprover/lean4:v4.36.0` with Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (`propext`, `Classical.choice`, `Quot.sound` only; zero custom `axiom` declarations, zero `native_decide`).
-- **GRH Statement Source**: `DirichletLNonvanishingRightOfHalf` matches verbatim the Mathlib-only statement in [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) at commit `72fead102f663d5c7a407964a13dc0cf9d977207` (`grh-compact/src/Statements.lean` and `grh/src/Statements.lean`, where `src/Main.lean` proves `LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf`).
+v2 已在 Lean 中验完 18 个分块的全部 264 个舍入证书分片，并将有限区间与渐近区间的证明接入顶层定理。
 
-For K3 and K4, GRH enters both certificates only through the explicit AP prime-counting bound of Grenié–Molteni / Johnston–Starichkova (`arXiv:2208.01229v3`, Lemma 5.1). Both packages use the closed-interval `(H*)` correction replacing Bordignon–Johnston–Starichkova (`arXiv:2207.09452v6`, Theorem 6).
+[K2 中文说明](k2/README.md) · [顶层定理](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [验收记录](k2/reproduction-reports/v2-2026-11-29.md)
 
-## Summary of Certified Results
+## 各项目覆盖的区间
 
-| Package | Target ($\forall$ even $N \ge 4$) | Finite Range | Tail Range | Lean 4 Project |
-| :--- | :--- | :--- | :--- | :--- |
-| [`k4/`](k4/README.md) | $\Omega(\eta) \le 4$ | `[4·10^18, 10^500)`: `58` Brun block slabs (`min net > 1.6796e-3`) | `[10^500, ∞)`: linear sieve `ε = 1/80` (`net > 0.07522`) | [`k4/lean/AllEvenOnePlusFour/`](k4/lean/AllEvenOnePlusFour/README.md) (`Challenge.lean` reduction + `comparator`) |
-| [`k2/`](k2/README.md) | $\Omega(m)\le2$ | 18 fine chunks and the coarse linear bridge | Pure-GRH tail from $10^{25000}$ | [Top-level Lean theorems](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) |
-| [`k3/`](k3/README.md) | $\Omega(m) \le 3$ | `[4·10^18, 10^600)`: `127` slabs (`min net >= 0.001763`, `min sieve_net >= 0.003969`, `min tol = 1.04x`) | `[10^600, ∞)`: closed `(H*)` `Q0_100` + Lean `C₂ ≤ 494` (`cap 495`, `net >= 0.046825`, `C₂ break-even <= 1853.2`, `tol = 608.7x`; `100:old` `0.051880`, `100:new` `0.055785`) | [`k3/`](k3/README.md) (`all_even_one_plus_three_of_classical`, binary `Dyadic` reflection on `127` slabs + `120` ray strips, `by decide` + `comparator`) |
+| 项目 | 有限区间 | 渐近区间 |
+| --- | --- | --- |
+| [K2 · 1 + 2](k2/README.md) | 从 $4\times10^{18}$ 到 $10^{25000}$，通过 18 个精细分块和粗网格线性筛证明衔接 | 从 $10^{25000}$ 起，仅需 GRH |
+| [K3 · 1 + 3](k3/README.md) | 在 $[4\times10^{18},10^{600})$ 的 127 段上做 Buchstab–Richert 加权筛切换 | 从 $10^{600}$ 起，使用闭区间 $(H^*)$ 与 Selberg 平方筛 |
+| [K4 · 1 + 4](k4/README.md) | 在 $[4\times10^{18},10^{500})$ 的 58 段上使用 Brun 分块筛 | 从 $10^{500}$ 起，使用参数 $\varepsilon=1/80$ 的线性筛 |
 
-## Reproduce
+[共享筛法资料](shared/README.md)收录了线性筛、分块筛的推导、证书工具及输入来源。各项目的额外前提、数值余量和复核方法见各自的 README。
 
-### `k4/` (`1 + 4`)
+## 工具链与复现
+
+K2 使用 Lean 4.36.0，Mathlib 固定在 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。本分支的 K3、K4 使用同一工具链。
+
+K2 的 GRH 前提为 `DirichletLNonvanishingRightOfHalf`。[GRH 声明来源](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207)
+
+### K2
+
+从仓库根目录进入 K2 项目后，运行以下命令。
+
+```bash
+cd k2
+lake exe cache get
+lake build Challenge BuchstabSwitchingK2
+lake env lean AxiomsCheckK2.lean
+python3 scripts/quick_verify.py
+```
+
+### K4
+
 ```bash
 cd k4/certificate
 python3 -m unittest discover -s all_even_1p4/tests -t .
@@ -49,7 +56,8 @@ lake env lean AxiomsCheck.lean
 bash comparator/run_comparator.sh
 ```
 
-### `k3/` (`1 + 3`)
+### K3
+
 ```bash
 cd k3
 lake exe cache get
@@ -57,8 +65,8 @@ lake build
 lake env lean BuchstabSwitching/Sieve/AxiomsAudit.lean
 lake env lean AxiomsCheckK3.lean
 python3 scripts/quick_verify.py
-python3 scripts/certify_omega_le_3.py   # regenerates scripts/data/certified_bounds.txt and scripts/data/certified_slabs.json
-python3 scripts/generate_lean_data.py   # regenerates BuchstabSwitching/Certificates/Data.lean from certified_slabs.json
-python3 -m scripts.sieve_cert.slab_witness_export  # regenerates 12 binary Dyadic witness shards SlabCertInstData*.lean
+python3 scripts/certify_omega_le_3.py
+python3 scripts/generate_lean_data.py
+python3 -m scripts.sieve_cert.slab_witness_export
 bash comparator/run_comparator.sh
 ```
