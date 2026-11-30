@@ -4,5 +4,6 @@ import OnePlusOne.Certificates.Data
 import OnePlusOne.Exceptional.DyadicClosure
 import OnePlusOne.ShortInterval.FejerReduction
 import OnePlusOne.Linnik.Reduction
+import OnePlusOne.Linnik.BridgeSharpness
 import OnePlusOne.External.Premises
 import OnePlusOne.Main
