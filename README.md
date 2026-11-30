@@ -15,7 +15,7 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \text{ 为素数或两个素�
 
 **定理 B（孪生素数一半）**　对一切实数 $x \ge 3$，
 
-$$\bigl|\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
+$$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
 
 **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
 
@@ -91,7 +91,7 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两�
 
 **定理**　对一切实数 $x \ge 3$，
 
-$$\bigl|\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+$$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
 
 其中 $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$。
 
@@ -127,7 +127,7 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 
 - **定理 A（哥德巴赫一半）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1<m$ 的 Lean 陈述为准。）
 - **定理 B（孪生素数一半）**　对一切实数 $x \ge 3$，
-  $$\bigl|\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\}\bigr| > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.$$
+  $$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.$$
   （来源：第 3 节。）
 - **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
 
@@ -235,7 +235,7 @@ This repository gives **full-range explicit versions of both forms of Chen's the
 
 **Theorem B (twin-prime half).** For every real $x \ge 3$,
 
-$$\bigl|\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
+$$\bigl|\lbrace \,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
 
 **Corollary.** There are infinitely many primes $p$ with $p+2$ a prime or a product of two primes.
 
@@ -269,7 +269,7 @@ See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/re
 ### Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
 
 **Theorem.** For every real $x \ge 3$,
-$\bigl|\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
+$\bigl|\lbrace 2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
 where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
 **Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
 
@@ -282,7 +282,7 @@ GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (st
 
 **Explicit versions (this project and Our Proof; GRH from grh-lean):**
 - **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
-- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
+- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
 - **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ### Contemporaneous Independent Work

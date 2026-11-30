@@ -13,7 +13,7 @@ This repository gives **full-range explicit versions of both forms of Chen's the
 
 **Theorem B (twin-prime half).** For every real $x \ge 3$,
 
-$$\bigl|\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
+$$\bigl|\lbrace \,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
 
 **Corollary.** There are infinitely many primes $p$ with $p+2$ a prime or a product of two primes.
 
@@ -71,7 +71,7 @@ Verified lockfiles: [`k2/verification/v2/CHECKSUMS.md5`](k2/verification/v2/CHEC
 ## Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
 
 **Theorem.** For every real $x \ge 3$,
-$\bigl|\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
+$\bigl|\lbrace 2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
 where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
 **Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
 
@@ -84,7 +84,7 @@ GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (st
 
 **Explicit versions (this project and Our Proof; GRH from grh-lean):**
 - **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
-- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
+- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
 - **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ## Contemporaneous Independent Work
