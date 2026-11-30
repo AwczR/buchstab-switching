@@ -13,6 +13,12 @@ $$N = p + m \qquad (p \text{ prime},\; m \ge 1,\; \Omega(m) \le 2),$$
 
 where $\Omega(m)$ counts prime factors of $m$ with multiplicity. Paired with the classical finite verification premise on $4 \le N < 4 \times 10^{18}$ (`External.SmallEvenPremise`, with $N < 200$ proved directly inside the Lean kernel), this establishes `AllEvenPrimePlusAlmostPrime 2` for **every even integer $N \ge 4$** (`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`).
 
+Jointly with Our Proof, this repository also proves the **twin-prime half** of Chen's theorem ([`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md)): for **every real $x \ge 3$**,
+
+$$\#\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+
+so there are **infinitely many primes $p$ with $p+2$ a prime or a product of two primes**. Both halves of Chen's theorem, the Goldbach form and the twin-prime form, thus have full-range explicit versions.
+
 [K2 Package](k2/README.md) · [Top-Level Theorem](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [Manuscript PDF](paper/k2/main.pdf) · [v2 Verification Record](k2/reproduction-reports/v2-2026-11-29.md) · [Community Reproduction Guide](k2/reproduction-reports/README.md)
 
 ## Trust & Dependency Footprint

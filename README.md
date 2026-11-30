@@ -13,6 +13,12 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 
 （主定理 `BuchstabSwitchingK2.chen_above_4e18_pure_grh`），其中 $\Omega(m)$ 为 $m$ 按重数计算的素因子个数。将该定理与经典有限区间 $4 \le N < 4 \times 10^{18}$ 的初等数值验证前提（`External.SmallEvenPremise`，其中 $N < 200$ 已在 Lean 内核中直接证毕）结合，即得到覆盖**全部偶数 $N \ge 4$** 的完整定理 `AllEvenPrimePlusAlmostPrime 2`（`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`）。
 
+同时，本项目与 Our Proof 合作给出了陈氏定理的**孪生素数一半**（[`twin-ourproof/`](twin-ourproof/TWIN_README.md)、[`twin-cells/`](twin-cells/README.md)）：对**一切实数 $x \ge 3$**，
+
+$$\#\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+
+从而存在**无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积**。两半合起来，即陈景润"一个素数及一个不超过两个素数的乘积"定理的哥德巴赫与孪生素数两种形式，均已给出全范围显式版本（详见[第 4 节](#4-陈氏定理两半陈景润原始表述与本项目的显式版本)）。
+
 [K2 中文说明](k2/README.md) · [顶层定理源码](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [v2 开发机验收记录](k2/reproduction-reports/v2-2026-11-29.md) · [复现指南与 PR 模板](k2/reproduction-reports/README.md)
 
 ### 核心可信性保证（零额外假设、零第三方 Lean 依赖）
@@ -218,7 +224,15 @@ bash comparator/run_comparator.sh
 
 $$N = p + m \qquad (p \text{ prime},\; m \ge 1,\; \Omega(m) \le 2).$$
 
-Paired with the classical computational verification on $4 \le N < 4 \times 10^{18}$ (`External.SmallEvenPremise`, with $N < 200$ verified directly inside the Lean kernel), this establishes `AllEvenPrimePlusAlmostPrime 2` for **all even integers $N \ge 4$** (`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`). See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/reproduction-reports/v2-2026-11-29.md), [reproduction guide & PR template](k2/reproduction-reports/README.md), [MD5/SHA-256 lockfiles](k2/verification/v2/CHECKSUMS.md5), and the standalone [English README](README.en.md).
+Paired with the classical computational verification on $4 \le N < 4 \times 10^{18}$ (`External.SmallEvenPremise`, with $N < 200$ verified directly inside the Lean kernel), this establishes `AllEvenPrimePlusAlmostPrime 2` for **all even integers $N \ge 4$** (`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`).
+
+Jointly with Our Proof, this repository also proves the **twin-prime half** of Chen's theorem ([`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md)): for **every real $x \ge 3$**,
+
+$$\#\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+
+so there are **infinitely many primes $p$ with $p+2$ a prime or a product of two primes**. Both halves of Chen's theorem, the Goldbach form and the twin-prime form, thus have full-range explicit versions.
+
+See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/reproduction-reports/v2-2026-11-29.md), [reproduction guide & PR template](k2/reproduction-reports/README.md), [MD5/SHA-256 lockfiles](k2/verification/v2/CHECKSUMS.md5), and the standalone [English README](README.en.md).
 
 ### Trust & Dependency Footprint
 
