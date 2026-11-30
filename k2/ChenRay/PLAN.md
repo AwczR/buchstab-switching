@@ -1,0 +1,47 @@
+# ChenRay: formalizing the cell-free analytic ray for log N ≥ 240
+
+Goal: a Lean proof that every even `N` with `log N ≥ 200` is `p + m` with `p` prime, `1 < m`,
+`Ω m ≤ 2`, under the same GRH premise as k2 (`DirichletLNonvanishingRightOfHalf`). It replaces
+the k2 fine and coarse cells above `log N = 200` and the East Track above `57600`. Cells remain
+only on `42.83 ≤ log N ≤ 200`.
+
+The numerical argument is in `/mnt/project-files/ray-analysis/射线严格化设计.md` §8–8h, with
+Python prototypes in `ray-analysis/code/` (`ray_check.py`, `gmom.py`, `fftab.py`, `chain3.py`).
+
+## Ray certificate (what the Lean proof must reproduce)
+
+There are 19 evaluations:
+- **Range segments.** 18 segments `[L1, Λ·L1]` cover `240 ≤ L ≤ 328.2` (superseded: hybrid masses now start the chain at L = 200, see Status). Each uses the H range lemma (small-prime costs `J/Λ`).
+- **G ray.** One evaluation at `L1 = 322` covers all `L ≥ 322`. It uses the G scale-covariance lemma.
+
+Every evaluation has the following form:
+- **Main terms** are fixed fractions of `L`. They are nonincreasing in `L`, because every bin has log ≥ 20.
+- **Error terms** are written as `E(L1) · g(λ)` with `g(λ) ≤ e^{-a(λ-1)} λ^k`. The check `a ≥ k` gives `g ≤ 1` on `λ ≥ 1`.
+- **Conclusion.** `net(L) ≥ net(L1) > 0` throughout the segment.
+
+## Layers (one directory each, files ≤ ~500 lines, one PR per layer)
+
+Generated numeric data lives in separate `Data/` files that only `Certificate/` imports. A change of numbers therefore rebuilds only data and checker files, never the analytic layers.
+
+| Layer | Directory | Content | Reuse |
+|---|---|---|---|
+| L0 | `Labels/` | Label coordinates `J`, window tiling, density `J/(gτ²)` integrates to 1, domination `g·ρ ≤ 1/τ`, last-coordinate identity | new |
+| L1 | `SieveFunctions/` | `F`, `f` (delay-differential system), monotonicity, `T_n` integral recursion; rational grid tables `F_hi`, `f_lo` with monotone Riemann-sum soundness | new |
+| L2 | `Rosser/` | Random-label Rosser weights: upper/lower sieve property, convexity of averaging, masses `≤ V·F(s)`, `≥ V·f(s)`, support `log d ≤ (log D + c)(1+η)`; hybrid weights (primes ≤ P1 with deterministic grid costs fixed at L1, labels above) with mass ≤ the outward-rounded gap-recurrence DP (design doc §8l) | k2 `Core` (primes, Ω, sifted sets) |
+| L3 | `Support/` | Support-moment majorants `G`, `H` (DP), G scale covariance, H range lemma | new |
+| L4 | `Errors/` | AP remainder via GRH progression bound × support moments; decay lemma `a ≥ k ⇒ e^{-a(λ-1)}λ^k ≤ 1` | k2 `External` (GRH, explicit formula) |
+| L5 | `Switched/` | Chen switching with `zy³ > N` two families, Mellin separation, explicit-formula remainder | k2 `Sieve/ChenSwitching`, `FiniteSlabs/SwitchedAnalyticCore` |
+| L6 | `Certificate/` | Rational certificate records, checker, soundness, 19 data files | k2 `RealToRatBridge` |
+| L7 | `Assembly.lean` | `chen_above_240_pure_grh`; wiring into `AllEvenAssembly` | k2 |
+
+## Conventions
+
+- **Labels.** Indices run over primes in decreasing order, and labels are normalized by `log x`.
+- **Axioms.** No `sorry` and no `native_decide`. Only the three standard axioms are allowed, the same audit as `AxiomsCheckK2.lean`.
+- **Build target.** `ChenRay` is a separate `lean_lib`. It is not a default target until L7 lands.
+- **Modularity.** Each file states its public theorems at the top. Downstream files import only those.
+
+## Status
+
+- L0 (`Labels/`): `Endpoints.lean` (coordinates, window tiling) and `Density.lean` (density integrates to 1, domination, last coordinate) compile on Lean v4.36.0; axioms propext, Classical.choice, Quot.sound.
+- Numerics: with hybrid masses the ray starts at L = 200 (net +0.00046, proven mode f2 = 0, J = 0); chain 200→240 in progress (`ray/hyb_chain2.py`).

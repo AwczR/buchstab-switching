@@ -23,5 +23,10 @@ name = "BuchstabSwitching"
 allowNonModules = true
 
 [[lean_lib]]
+name = "ChenRay"
+allowNonModules = true
+# Cell-free analytic ray for log N >= 200 (see ChenRay/PLAN.md). Not a default target until it is complete.
+
+[[lean_lib]]
 name = "Challenge"
 allowNonModules = true
