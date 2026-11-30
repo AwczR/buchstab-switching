@@ -119,7 +119,7 @@ lemma cf_stable (j : ℕ) (gs : List ℝ) (T : Tab) (ε : Bool) (k N : ℕ)
     · rw [heq]
 
 theorem stepsDet_le_GSE (j N : ℕ) (gs : List ℝ) (E : ℕ → ℝ) (P : ℝ) (T : Tab)
-    (hg : ∀ g ∈ gs, 0 ≤ g ∧ g < 1) (hE : ∀ r, esym gs r ≤ E r) (hP : 0 < P)
+    (hg : ∀ g ∈ gs, 0 ≤ g ∧ g < 1) (hE : ∀ r ≤ N, esym gs r ≤ E r) (hP : 0 < P)
     (hPQ : P ≤ prodc gs) (hT : ∀ ε k, 0 ≤ T ε k) (ε : Bool) (k : ℕ)
     (hN : pass j ε N k = false) :
     stepsDet j gs T ε k ≤ GSE j N E P T ε k := by
@@ -167,10 +167,11 @@ theorem stepsDet_le_GSE (j N : ℕ) (gs : List ℝ) (E : ℕ → ℝ) (P : ℝ) 
     · rw [h, one_mul] at hB; rw [abs_le]; constructor <;> linarith [hB.1, hB.2]
     · rw [h] at hB; rw [abs_le]; constructor <;> linarith [hB.1, hB.2]
   -- the sum and the tail against the m-bounds
-  have hem := hE
+  have hcN : c ≤ N := passCount_le j N ε k
+  have hem : ∀ r ≤ c, esym gs r ≤ E r := fun r hr => hE r (by omega)
   have hsumle : ∑ r ∈ range c, esym gs r * T (stAfter ε r) (k - r * j) ≤
       ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j) :=
-    sum_le_sum fun r _ => mul_le_mul_of_nonneg_right (hem r) (hT _ _)
+    sum_le_sum fun r hr => mul_le_mul_of_nonneg_right (hem r (by simp at hr; omega)) (hT _ _)
   have hS0 : 0 ≤ ∑ r ∈ range c, esym gs r * T (stAfter ε r) (k - r * j) :=
     sum_nonneg fun r _ => mul_nonneg (esym_nonneg hg0 r) (hT _ _)
   have key : stepsDet j gs T ε k * prodc gs ≤
@@ -184,15 +185,15 @@ theorem stepsDet_le_GSE (j N : ℕ) (gs : List ℝ) (E : ℕ → ℝ) (P : ℝ) 
   have hnum : 0 ≤ E c + ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j) := by
     have := esym_nonneg hg0 c
     have : 0 ≤ ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j) :=
-      sum_nonneg fun r _ => mul_nonneg ((esym_nonneg hg0 r).trans (hem r)) (hT _ _)
-    linarith [hem c]
+      sum_nonneg fun r hr => mul_nonneg ((esym_nonneg hg0 r).trans (hem r (by simp at hr; omega))) (hT _ _)
+    linarith [hem c le_rfl]
   unfold GSE
   rw [← hc]
   calc stepsDet j gs T ε k
       ≤ (esym gs c + ∑ r ∈ range c, esym gs r * T (stAfter ε r) (k - r * j)) / prodc gs := by
         rw [le_div_iff₀ hQ]; exact key
     _ ≤ (E c + ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j)) / prodc gs :=
-        div_le_div_of_nonneg_right (by linarith [hem c]) hQ.le
+        div_le_div_of_nonneg_right (by linarith [hem c le_rfl]) hQ.le
     _ ≤ _ := div_le_div_of_nonneg_left hnum hP hPQ
 
 theorem stepsDet_le_GS (j N : ℕ) (gs : List ℝ) (m P : ℝ) (T : Tab)
@@ -201,7 +202,7 @@ theorem stepsDet_le_GS (j N : ℕ) (gs : List ℝ) (m P : ℝ) (T : Tab)
     stepsDet j gs T ε k ≤ GS j N m P T ε k := by
   have hg0 : ∀ g ∈ gs, 0 ≤ g := fun g h => (hg g h).1
   have hl : 0 ≤ lsum gs := lsum_nonneg hg0
-  refine stepsDet_le_GSE j N gs _ P T hg (fun r => ?_) hP hPQ hT ε k hN
+  refine stepsDet_le_GSE j N gs _ P T hg (fun r _ => ?_) hP hPQ hT ε k hN
   exact (esym_le hg0 r).trans (div_le_div_of_nonneg_right (pow_le_pow_left₀ hl hm r)
     (by positivity))
 
