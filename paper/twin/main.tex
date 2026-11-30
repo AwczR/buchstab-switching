@@ -121,8 +121,7 @@ theorem chen_theorem_under_grh (grh : ChenSections.GeneralizedRiemannHypothesis)
 The hypothesis \code{GeneralizedRiemannHypothesis} is the one of~\cite{OurProof2026}: Mathlib's \code{RiemannHypothesis} together with the statement that every zero of a primitive Dirichlet $L$-function in the open critical strip has real part $1/2$.
 
 \begin{remark}[Removing the hypothesis]\label{rem:unconditional}
-Li and Shen discharge the same hypothesis with the Lean proof of RH and of GRH for Dirichlet $L$-functions in~\cite{GRHLean2026}, based on Alp\"oge's argument. The same entry point applies verbatim to Theorem~\ref{thm:main} and its corollaries. The combined build is in progress; see Section~\ref{sec:lean}.
-% TODO(build): replace the last sentence once TwinSections.CheckedUpstream is built and audited.
+Li and Shen discharge the same hypothesis with the Lean proof of RH and of GRH for Dirichlet $L$-functions in~\cite{GRHLean2026}, based on Alp\"oge's argument. The same entry point applies verbatim to Theorem~\ref{thm:main} and its corollaries, since they use the same hypothesis. We did not rebuild~\cite{GRHLean2026} for this paper, so every result here is stated under GRH; see Section~\ref{sec:lean}.
 \end{remark}
 
 Comparing with~\eqref{eq:chen}, the constant in Theorem~\ref{thm:main} is $0.0059\,\Sg(2)=0.0059\,e^{-\gamma}C_2\approx 0.0033\,C_2$, about one hundredth of Chen's $0.335\,C_2$. In exchange the threshold is explicit and the proof is machine-checked.
@@ -259,15 +258,14 @@ Module & Content \\
 \end{tabular}}
 \end{table}
 
-\subsection{The unconditional entry point}
+\subsection{An optional unconditional entry point}
 
 Li and Shen's \code{ChenSections.CheckedUpstream} instantiates \code{GeneralizedRiemannHypothesis} from the theorems \code{riemannHypothesis} and \code{LFunction\_eq\_zero\_re\_of\_isPrimitive} of~\cite{GRHLean2026} (commit \code{72fead1}). An independent reproduction checked that these upstream statements are definitionally equal to the fields of the hypothesis. The twin entry point is one line per theorem:
 \begin{lstlisting}
 theorem chen_theorem : {p : $\N$ | p.Prime $\wedge$ HasAtMostTwoPrimeFactors (p + 2)}.Infinite :=
   chen_theorem_under_grh ChenSections.manuscript_grh
 \end{lstlisting}
-% TODO(build): report build time and #print axioms for TwinSections.CheckedUpstream.
-Building it requires compiling~\cite{GRHLean2026}: 796 files in its compact edition, which takes one to two hours on 12 cores according to its authors. That build is in progress.
+Building it requires compiling~\cite{GRHLean2026} (796 files in its compact edition). We have not done so for this paper, so the unconditional form is not claimed here.
 
 % =============================================================================
 \section{Lower thresholds}
