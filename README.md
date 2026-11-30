@@ -65,18 +65,18 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 
 ### 2. 同仓配套包
 
-| 目录 | 目标（$\forall$ 偶数 $N \ge 4$） | 概述 |
+| 目录 | 目标（ $\forall$ 偶数 $N \ge 4$ ） | 概述 |
 | :--- | :--- | :--- |
-| [`k2/`](k2/README.md) | **$1+2$（$\Omega(m) \le 2$）** | 主成果：纯 GRH 下所有偶数 $N \ge 4 \times 10^{18}$ 的完整端到端 Lean 4 形式化证明（`AllEvenOnePlusTwo`、`FiniteSlabs`、`TailPureGRH`、`SmoothExplicitFormula`、`PureGRHShowcaseK2`）。 |
-| [`k3/`](k3/README.md) | **$1+3$（$\Omega(m) \le 3$）** | 一步 Buchstab–Richert 加权切换筛：127 个有限区间（$[4 \cdot 10^{18}, 10^{600})$）+ 渐近射线（$[10^{600}, \infty)$，闭区间 `(H*)` 与 Selberg 平方筛）及 Lean 4 内核反射证明。 |
-| [`k4/`](k4/README.md) | **$1+4$（$\Omega(\eta) \le 4$）** | Brun 分块筛（$[4 \cdot 10^{18}, 10^{500})$，58 段）+ 闭区间 `(H*)` 线性筛（$[10^{500}, \infty)$，参数 $\varepsilon = 1/80$）及 Lean 4 规约证明。 |
+| [`k2/`](k2/README.md) | ** $1+2$（$\Omega(m) \le 2$）** | 主成果：纯 GRH 下所有偶数 $N \ge 4 \times 10^{18}$ 的完整端到端 Lean 4 形式化证明（`AllEvenOnePlusTwo`、`FiniteSlabs`、`TailPureGRH`、`SmoothExplicitFormula`、`PureGRHShowcaseK2`）。 |
+| [`k3/`](k3/README.md) | ** $1+3$（$\Omega(m) \le 3$）** | 一步 Buchstab–Richert 加权切换筛：127 个有限区间（$[4 \cdot 10^{18}, 10^{600})$）+ 渐近射线（$[10^{600}, \infty)$，闭区间 `(H*)` 与 Selberg 平方筛）及 Lean 4 内核反射证明。 |
+| [`k4/`](k4/README.md) | ** $1+4$（$\Omega(\eta) \le 4$）** | Brun 分块筛（$[4 \cdot 10^{18}, 10^{500})$，58 段）+ 闭区间 `(H*)` 线性筛（$[10^{500}, \infty)$，参数 $\varepsilon = 1/80$）及 Lean 4 规约证明。 |
 | [`shared/`](shared/README.md) | 共享基础 | 线性筛与分块筛基础笔记、`(H*)`/`C₁, C₂` 认证脚本及校验输入。 |
 
 ---
 
 ## 同期独立工作致敬
 
-我们在此诚挚、客观地致敬由 **Zihao Shen** 与 **Nero Ziyu Li** 牵头的 **Our Proof** 团队——其项目 **[The-global-1-plus-2-Goldbach-conjecture](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture)**（项目主页：[our-proof.com/goldbach](https://our-proof.com/goldbach)）是与本项目同期独立开展的纯 GRH 全局 $1+2$ 研究工作。
+我们在此诚挚地致敬由 **Zihao Shen** 与 **Nero Ziyu Li** 牵头的 **Our Proof** 团队——其项目 **[The-global-1-plus-2-Goldbach-conjecture](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture)**（项目主页：[our-proof.com/goldbach](https://our-proof.com/goldbach)）是与本项目同期独立开展的纯 GRH 全局 $1+2$ 研究工作。此外，本项目成员已对其所声称的证明链条，外部引理和数值证书进行了独立重放和验证，结论为正确，在此，笔者由衷地向他们表示祝贺。
 
 尤为难得的是，**Our Proof 同为华人研究团队**。在陈氏定理提出 60 周年（1966–2026）这一值得铭记的年份里，两支独立的华人研究团队不约而同地从各自独立的技术路线出发，将广义黎曼猜想下的陈氏 $1+2$ 定理推进至全体偶数。科学的进步离不开彼此独立的探索与交叉印证，我们诚挚鼓励所有读者同时研读、比较并交叉检验两项独立工作的数学思路与验证细节。
 
@@ -84,7 +84,7 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 
 ## 致敬华罗庚先生与陈景润先生 · 邀请社区独立复现
 
-华罗庚先生毕生倡导「**为百万人的数学**」，始终相信数学的尊严在于走向大众、接受所有人的检验；1966 年，陈景润先生宣布陈氏定理（$1+2$），以惊人的坚韧与精妙的筛法构造为这一经典数论难题树起丰碑。六十年后的今天，交互式定理证明器赋予了「为百万人的数学」新的时代内涵：无论身处世界何地，任何一位研究者、工程师、在校学生或数学爱好者，都不必盲信任何人的权威，只需在自己的电脑上运行 Lean 4 内核，就能亲手、逐行检验这个跨越从 $4 \times 10^{18}$ 到无穷远的完整证明。
+华罗庚先生毕生倡导「**为百万人的数学**」，始终相信数学的尊严在于走向大众、接受所有人的检验；1966 年，陈景润先生宣布陈氏定理（ $1+2$ ），以惊人的坚韧与精妙的筛法构造为这一经典数论难题树起丰碑。六十年后的今天，交互式定理证明器赋予了「为百万人的数学」新的时代内涵：无论身处世界何地，任何一位研究者、工程师、在校学生或数学爱好者，都不必盲信任何人的权威，只需在自己的电脑上运行 Lean 4 内核，就能亲手、逐行检验这个跨越从 $4 \times 10^{18}$ 到无穷远的完整证明。
 
 我们诚挚邀请您在本地独立复现本项目的验证流程，并将您的复现记录通过 Pull Request 提交到 [`k2/reproduction-reports/`](k2/reproduction-reports/README.md) 目录中。
 
