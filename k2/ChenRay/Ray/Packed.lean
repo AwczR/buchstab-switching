@@ -1,0 +1,37 @@
+import ChenRay.Rosser.PackedData
+import ChenRay.Ray.Packed.Seg00
+import ChenRay.Ray.Packed.Seg01
+import ChenRay.Ray.Packed.Seg02
+import ChenRay.Ray.Packed.Seg03
+import ChenRay.Ray.Packed.Seg04
+import ChenRay.Ray.Packed.Seg05
+import ChenRay.Ray.Packed.Seg06
+import ChenRay.Ray.Packed.Seg07
+import ChenRay.Ray.Packed.Seg08
+import ChenRay.Ray.Packed.Seg09
+import ChenRay.Ray.Packed.Seg10
+import ChenRay.Ray.Packed.Seg11
+import ChenRay.Ray.Packed.Seg12
+import ChenRay.Ray.Packed.Seg13
+import ChenRay.Ray.Packed.Seg14
+import ChenRay.Ray.Packed.Seg15
+import ChenRay.Ray.Packed.Seg16
+import ChenRay.Ray.Packed.Seg17
+import ChenRay.Ray.Packed.Seg18
+import ChenRay.Ray.Packed.Seg19
+import ChenRay.Ray.Packed.Seg20
+import ChenRay.Ray.Packed.Seg21
+import ChenRay.Ray.Packed.Seg22
+import ChenRay.Ray.Packed.Seg23
+import ChenRay.Ray.Packed.Seg24
+import ChenRay.Ray.Packed.Seg25
+import ChenRay.Ray.Packed.Seg26
+import ChenRay.Ray.Packed.Seg27
+import ChenRay.Ray.Packed.Seg28
+import ChenRay.Ray.Packed.Seg29
+import ChenRay.Ray.Packed.Seg30
+import ChenRay.Ray.Packed.Seg31
+import ChenRay.Ray.Packed.Seg32
+import ChenRay.Ray.Packed.Seg33
+
+/-! The packed DP data of the 34 ray segments on `[200, 357.8]` (see `scripts/gen_packed.py`). Each `SegNN.run_all` and `SegNN.metas_ok` is checked by the kernel, in chunks of about 6 s. -/
