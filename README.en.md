@@ -65,6 +65,15 @@ where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
 GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (statement matched by `isDefEq`). Pieces: a table of $\pi_2(10^k)$ for $x \le 10^{18}$; 482 cells on $47.4375 \le \log x \le 4600$ (twin port of the Our Proof Section 4 verifier); Lean 4 for $\log x \ge 4600$ (`TwinSections.twin_section_three_under_grh`).
 [Lean notes](twin-ourproof/TWIN_README.md) · [Cell certificates](twin-cells/README.md) · [Paper PDF](paper/twin/main.pdf)
 
+## Chen's theorem, both halves: original statement and our explicit versions
+
+**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67\,x\,C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p>2}(1-(p-1)^{-2})\prod_{p>2,\,p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335\,C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
+
+**Explicit versions (this project and Our Proof; GRH from grh-lean):**
+- **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
+- **Theorem B (twin half).** For every real $x\ge3$, $\#\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
+- **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
+
 ## Contemporaneous Independent Work
 
 We warmly and objectively acknowledge **Our Proof** ([GitHub: `Our-Proof/The-global-1-plus-2-Goldbach-conjecture`](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture) | [Website: `our-proof.com/goldbach`](https://our-proof.com/goldbach)), led by **Zihao Shen** and **Nero Ziyu Li**, as contemporaneous independent work on the global $1+2$ problem under GRH. Notably, **Our Proof is also a Chinese research team**: on the 60th anniversary of Chen's theorem (1966–2026), it is inspiring to see two independent Chinese research teams contemporaneously push Chen's $1+2$ theorem under GRH all the way to every even integer via independent approaches. We strongly encourage readers to explore and cross-check both independent works.

@@ -92,6 +92,36 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 
 [Lean 说明](twin-ourproof/TWIN_README.md) · [格子证书与复现](twin-cells/README.md) · [论文 PDF](paper/twin/main.pdf)
 
+### 4. 陈氏定理两半：陈景润原始表述与本项目的显式版本
+
+**陈景润的原始定理**（1966 年宣布于《科学通报》17 (1966) 385–386；完整证明见 Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176）：
+
+> 每一个充分大的偶数都可以表示为一个素数及一个不超过两个素数的乘积之和。
+
+论文中的两个定理（记号按原文整理）：
+
+- **定理 I**　记 $P_x(1,2)$ 为满足 $x-p=p_1$ 或 $x-p=p_2p_3$ 的素数 $p\le x$ 的个数（$p_1,p_2,p_3$ 为素数）。则对充分大的偶数 $x$，
+  $$P_x(1,2) \ge \frac{0.67\,x\,C_x}{(\log x)^2},\qquad C_x=\prod_{p>2}\Bigl(1-\frac{1}{(p-1)^2}\Bigr)\prod_{p>2,\ p\mid x}\frac{p-1}{p-2}.$$
+- **定理 II**　对固定偶数 $h$，记 $P_x(1,2)$ 为满足 $p+h=p_1$ 或 $p+h=p_2p_3$ 的素数 $p\le x$ 的个数。则对充分大的 $x$，
+  $$P_x(1,2) \ge \frac{0.67\,x\,C_h}{(\log x)^2}.$$
+  取 $h=2$ 即孪生素数一半，此时 $0.67\,C_2^{\text{原文}} = 0.335\,C_2$（$C_2 = 2\prod_{p>2}(1-(p-1)^{-2}) \approx 1.3203$）。
+
+原始定理只对"充分大"的 $N$、$x$ 成立，没有给出具体门槛。
+
+**本项目与 Our Proof 的显式版本**（GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出）：
+
+- **定理 A（哥德巴赫一半）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1<m$ 的 Lean 陈述为准。）
+- **定理 B（孪生素数一半）**　对一切实数 $x \ge 3$，
+  $$\#\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\} > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.$$
+  （来源：第 3 节。）
+- **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
+
+| | 陈景润（1973） | 本项目 |
+| :--- | :--- | :--- |
+| 适用范围 | 充分大（未给出门槛） | 哥德巴赫：一切偶数 $N\ge4$；孪生：一切 $x\ge3$ |
+| 孪生一半的常数 | $0.335\,C_2$ | $0.0059\,\mathfrak S(2)\approx 0.0033\,C_2$ |
+| 验证方式 | 纸笔证明 | Lean 4 形式化 + 数值证书 |
+
 ---
 
 ## 同期独立工作致敬
@@ -215,6 +245,15 @@ where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
 
 GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (statement matched by `isDefEq`). Pieces: a table of $\pi_2(10^k)$ for $x \le 10^{18}$; 482 cells on $47.4375 \le \log x \le 4600$ (twin port of the Our Proof Section 4 verifier); Lean 4 for $\log x \ge 4600$ (`TwinSections.twin_section_three_under_grh`).
 [Lean notes](twin-ourproof/TWIN_README.md) · [Cell certificates](twin-cells/README.md) · [Paper PDF](paper/twin/main.pdf)
+
+### Chen's theorem, both halves: original statement and our explicit versions
+
+**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67\,x\,C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p>2}(1-(p-1)^{-2})\prod_{p>2,\,p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335\,C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
+
+**Explicit versions (this project and Our Proof; GRH from grh-lean):**
+- **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
+- **Theorem B (twin half).** For every real $x\ge3$, $\#\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
+- **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ### Contemporaneous Independent Work
 
