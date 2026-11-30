@@ -9,24 +9,24 @@
 
 本项目给出陈氏定理两种形式的**全范围显式版本**。陈景润（1966 年宣布，1973 年发表）证明了：*每一个充分大的偶数都可以表示为一个素数及一个不超过两个素数的乘积之和*，并对 $p+h$ 给出了同类结论，但只对"充分大"成立。本项目把两种形式都推到了全范围：
 
-**定理 A（哥德巴赫一半，$1+2$）**　每个偶数 $N \ge 4$ 都可以写成
+**定理 A（哥德巴赫部分，$1+2$）**　每个偶数 $N \ge 4$ 都可以写成
 
 $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \text{ 为素数或两个素数之积}\bigr).$$
 
-**定理 B（孪生素数一半）**　对一切实数 $x \ge 3$，
+**定理 B（孪生素数部分）**　对一切实数 $x \ge 3$，
 
 $$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
 
 **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
 
-| | 定理 A（哥德巴赫一半） | 定理 B（孪生素数一半） |
+| | 定理 A（哥德巴赫部分） | 定理 B（孪生素数部分） |
 | :--- | :--- | :--- |
 | 目录 | [`k2/`](k2/README.md) | [`twin-ourproof/`](twin-ourproof/TWIN_README.md)、[`twin-cells/`](twin-cells/README.md)（与 Our Proof 联合） |
 | 顶层定理 | `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh` | `TwinSections.twin_full_range_of_premises`、`TwinSections.chen_theorem_under_grh` |
 | 构成 | $N < 4\times10^{18}$ 经典验证 + $N \ge 4\times10^{18}$ 全 Lean | $x \le 10^{18}$ 孪生素数表 + 482 格 + $\log x \ge 4600$ Lean |
 | 论文 | [paper/k2](paper/k2/main.pdf) | [paper/twin](paper/twin/main.pdf) |
 
-GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两边的 GRH 陈述均与其逐字对齐）。定理 A 中 $m>1$ 的 Lean 陈述以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后为准；原始表述与对照见[第 4 节](#4-陈氏定理两半陈景润原始表述与本项目的显式版本)。
+GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两边的 GRH 陈述均与其逐字对齐）。定理 A 中 $m>1$ 的 Lean 陈述以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后为准；原始表述与对照见[第 4 节](#4-陈氏定理两部分陈景润原始表述与本项目的显式版本)。
 
 [K2 中文说明](k2/README.md) · [顶层定理源码](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [v2 开发机验收记录](k2/reproduction-reports/v2-2026-11-29.md) · [复现指南与 PR 模板](k2/reproduction-reports/README.md)
 
@@ -107,7 +107,7 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 
 [Lean 说明](twin-ourproof/TWIN_README.md) · [格子证书与复现](twin-cells/README.md) · [论文 PDF](paper/twin/main.pdf)
 
-### 4. 陈氏定理两半：陈景润原始表述与本项目的显式版本
+### 4. 陈氏定理两部分：陈景润原始表述与本项目的显式版本
 
 **陈景润的原始定理**（1966 年宣布于《科学通报》17 (1966) 385–386；完整证明见 Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176）：
 
@@ -119,14 +119,14 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
   $$P_x(1,2) \ge \frac{0.67\,x\,C_x}{(\log x)^2},\qquad C_x=\prod_{p>2}\Bigl(1-\frac{1}{(p-1)^2}\Bigr)\prod_{p>2,\ p\mid x}\frac{p-1}{p-2}.$$
 - **定理 II**　对固定偶数 $h$，记 $P_x(1,2)$ 为满足 $p+h=p_1$ 或 $p+h=p_2p_3$ 的素数 $p\le x$ 的个数。则对充分大的 $x$，
   $$P_x(1,2) \ge \frac{0.67\,x\,C_h}{(\log x)^2}.$$
-  取 $h=2$ 即孪生素数一半，此时 $0.67\,C_2^{\text{原文}} = 0.335\,C_2$（$C_2 = 2\prod_{p>2}(1-(p-1)^{-2}) \approx 1.3203$）。
+  取 $h=2$ 即孪生素数部分，此时 $0.67\,C_2^{\text{原文}} = 0.335\,C_2$（$C_2 = 2\prod_{p>2}(1-(p-1)^{-2}) \approx 1.3203$）。
 
 原始定理只对"充分大"的 $N$、$x$ 成立，没有给出具体门槛。
 
 **本项目与 Our Proof 的显式版本**（GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出）：
 
-- **定理 A（哥德巴赫一半）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1<m$ 的 Lean 陈述为准。）
-- **定理 B（孪生素数一半）**　对一切实数 $x \ge 3$，
+- **定理 A（哥德巴赫部分）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1<m$ 的 Lean 陈述为准。）
+- **定理 B（孪生素数部分）**　对一切实数 $x \ge 3$，
   $$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.$$
   （来源：第 3 节。）
 - **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
@@ -134,7 +134,7 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 | | 陈景润（1973） | 本项目 |
 | :--- | :--- | :--- |
 | 适用范围 | 充分大（未给出门槛） | 哥德巴赫：一切偶数 $N\ge4$；孪生：一切 $x\ge3$ |
-| 孪生一半的常数 ↑（下界，越大越强） | **$0.335\,C_2$** | $0.0059\,\mathfrak S(2)\approx 0.0033\,C_2$ |
+| 孪生部分的常数 ↑（下界，越大越强） | **$0.335\,C_2$** | $0.0059\,\mathfrak S(2)\approx 0.0033\,C_2$ |
 | 验证方式 | 纸笔证明 | Lean 4 形式化 + 数值证书 |
 
 ---
