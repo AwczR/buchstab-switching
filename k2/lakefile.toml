@@ -25,3 +25,7 @@ allowNonModules = true
 [[lean_lib]]
 name = "Challenge"
 allowNonModules = true
+
+[[lean_lib]]
+name = "BuchstabSwitchingTwin"
+allowNonModules = true
