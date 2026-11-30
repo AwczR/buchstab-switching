@@ -1819,6 +1819,16 @@ structure PureGRHSqfreeVarWeightSieveLemmas (Φ : ℝ → ℝ) (δ Φ_max X₀ �
   ray_valid : r.valid = true
   ray_main : PureGRHSqfreeVarWeightRayMainTermLemma Φ δ Φ_max X₀ κ₁ κ₀ r
 
+/-- `1 < (1 / 50) * 10 ^ k` for `k ≥ 2`: discharges the side condition `1 < δ * X_LS` of
+`chen_above_sqfree_const_smooth_pure_grh` for the Bochner kernel (`δ = 1 / 50`). -/
+theorem one_lt_fiftieth_mul_pow10 {k : ℕ} (hk : 2 ≤ k) :
+    1 < (1 / 50 : ℝ) * ((10 ^ k : ℕ) : ℝ) := by
+  have h : 100 ≤ 10 ^ k :=
+    calc 100 = 10 ^ 2 := by norm_num
+      _ ≤ 10 ^ k := Nat.pow_le_pow_right (by norm_num) hk
+  have h' : (100 : ℝ) ≤ ((10 ^ k : ℕ) : ℝ) := by exact_mod_cast h
+  linarith
+
 /-- **Pure-GRH Odd-Squarefree 1-Step Constant-Weight Smooth Ray**: sharpens the modulus sum from
 `D_A` to `(41 / 100) * D_A` via `External.abs_combined_rem_le_of_smoothEF_sqfree` and
 `External.card_combinedModuli_le_sqfree`. -/
@@ -1826,9 +1836,10 @@ theorem chen_above_sqfree_const_smooth_pure_grh
     {Φ : ℝ → ℝ} {δ Φ_max X₀ κ₁ κ₀ : ℝ} {r : RayCert}
     (hGRH : CitedPremises.UpstreamGRHPremise)
     (hSmoothEF : CitedPremises.SmoothExplicitFormulaLiteraturePremise Φ X₀ κ₁ κ₀)
-    (hLemmas : PureGRHSqfreeConstSieveLemmas Φ δ Φ_max X₀ κ₁ κ₀ r) :
+    (hLemmas : PureGRHSqfreeConstSieveLemmas Φ δ Φ_max X₀ κ₁ κ₀ r)
+    (hδX : 1 < δ * (r.X_LS : ℝ)) :
     ∀ N : ℕ, r.X_LS ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N hN hEven
   have hN2 : 2 ≤ N := two_le_of_rayValid hLemmas.ray_valid hN
   have hN4 : 4 ≤ N := four_le_of_rayValid hLemmas.ray_valid hN
@@ -1889,16 +1900,41 @@ theorem chen_above_sqfree_const_smooth_pure_grh
     linarith
   have hm_pos : 0 < r.main_lb - r.err_ub := lt_of_lt_of_le hnet_pos hnet_le
   have hsc_pos := real_scale_pos_of_largeN hLemmas.kernel hN2
-  rcases exists_rat_weight_switchingWithS4_of_real_le
+  rcases exists_rat_weight_switchingWithS4_of_real_le_supp
       (External.smoothedPrimeWeight Φ N) N z y w_cut (r.main_lb - r.err_ub)
       ((∫ t in (0 : ℝ)..1, Φ t) * (N : ℝ) / Real.log (N : ℝ))
-      hW_nn hm_pos hsc_pos (by push_cast; exact hreal_bal) with ⟨w, scale, hw, hscale_pos, hbal⟩
+      hW_nn hm_pos hsc_pos (by push_cast; exact hreal_bal) with
+    ⟨w, scale, hw, hsupp, hscale_pos, hbal⟩
   have hpos : (0 : ℚ) < weightedSwitchingBalance1p2WithS4 w N z y w_cut :=
     lt_of_lt_of_le (mul_pos hm_pos hscale_pos) hbal
-  rcases exists_prime_add_omegaMult_le_two_of_weighted_switchingWithS4_pos
-      w N z y w_cut hz2 hzy hwy hy3 hw hpos with ⟨p, m, hp, hm, hpN⟩
+  rcases exists_prime_add_omegaMult_le_two_of_weighted_switchingWithS4_pos_weight
+      w N z y w_cut hz2 hzy hwy hy3 hw hpos with ⟨p, m, hp, hm, hpN, hwp⟩
   rcases pos_and_omega_of_pinch hEven hN4 hp hm hpN with ⟨hm_pos, hm_om⟩
-  refine ⟨p, m, hp, hm_pos, hpN.symm, ?_⟩
+  -- `m = 1` is excluded: then `p / N = 1 - 1 / N > 1 - δ`, where the kernel vanishes, so the
+  -- rational weight vanishes at `p` too, contradicting `0 < w p`.
+  have hm1 : 1 < m := by
+    by_contra hm1
+    have hm_eq : m = 1 := by lia
+    subst hm_eq
+    have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by lia : 0 < N)
+    have hXN : (r.X_LS : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    have hδN : 1 < δ * (N : ℝ) :=
+      lt_of_lt_of_le hδX
+        (mul_le_mul_of_nonneg_left hXN hLemmas.kernel.admissible.delta_pos.le)
+    have hpR : (p : ℝ) = (N : ℝ) - 1 := by
+      have hp_eq : p = N - 1 := by lia
+      rw [hp_eq, Nat.cast_sub (by lia : 1 ≤ N)]
+      simp
+    have hratio : 1 - δ < (p : ℝ) / (N : ℝ) := by
+      rw [hpR, lt_div_iff₀ hNpos]
+      nlinarith
+    have hΦ0 : Φ ((p : ℝ) / (N : ℝ)) = 0 := hLemmas.kernel.admissible.supp_hi _ hratio
+    have hW0 : External.smoothedPrimeWeight Φ N p = 0 := by
+      unfold External.smoothedPrimeWeight
+      rw [hΦ0, mul_zero]
+    have hw0 := hsupp p hW0
+    linarith
+  refine ⟨p, m, hp, hm1, hpN.symm, ?_⟩
   simpa [ArithmeticFunction.cardFactors_apply, omegaMult] using hm_om
 
 /-- **Pure-GRH Odd-Squarefree 1-Step Variable-Weight Smooth Ray**: sharpens the modulus sum from
@@ -1963,12 +1999,14 @@ theorem chen_above_bochner_sqfree_const_pure_grh
     (hLemmas : PureGRHSqfreeConstSieveLemmas SmoothExplicitFormula.bochnerKernel
       (1 / 50) (47 / 10) ((10 : ℝ) ^ (40 : ℕ)) (3 / 2) 95 pureGRHBochnerSqfreeConstRayCert) :
     ∀ N : ℕ, 10 ^ 356 ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   have hX : pureGRHBochnerSqfreeConstRayCert.X_LS = 10 ^ 356 := rayCert_X_LS_of_pow10 (k := 356)
+  have hδX : 1 < (1 / 50 : ℝ) * (pureGRHBochnerSqfreeConstRayCert.X_LS : ℝ) := by
+    rw [hX]; exact one_lt_fiftieth_mul_pow10 (by norm_num)
   intro N hN hEven
   rw [← hX] at hN
   exact chen_above_sqfree_const_smooth_pure_grh hGRH
-    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas N hN hEven
+    SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula hLemmas hδX N hN hEven
 
 /-- **Literature-Premise-Free Odd-Squarefree Bochner–Weil Pure-GRH 1-Step Variable-Weight LP Ray (`N ≥ 10^288`)**. -/
 theorem chen_above_bochner_sqfree_varWeight_pure_grh

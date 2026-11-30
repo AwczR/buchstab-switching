@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Defs
 /-!
 # Three-Premise Smooth-Positivity & One-Ray Modulus-Cancellation Bridge (`1 + 2`)
 
-Establishes `AllEvenPrimePlusAlmostPrime 2` from `DirichletLNonvanishingRightOfHalf` via a
+Establishes `AllEvenPrimePlusAlmostPrimeWeak 2` (legacy `0 < m`) from `DirichletLNonvanishingRightOfHalf` via a
 minimal three-premise smooth-positivity architecture that eliminates five classical sharp-cutoff
 and asymptotic-series premises (`JSLemma51Premise`, `BilinearRBLargeSievePremiseK2`,
 `BuchstabSeriesPremise`, `SchoenfeldPrimePremise`, and `EulerProductVGRHPremise`):
@@ -222,13 +222,13 @@ theorem even_eq_prime_add_omegaMult_le_two_of_smooth_positivity
       w N z y w_cut hz2 hzy hwy hy3 hw hpos
 
 open scoped ArithmeticFunction.Omega in
-/-- Challenge-aligned all-even `1 + 2` theorem (`AllEvenPrimePlusAlmostPrime 2`) directly from
+/-- Challenge-aligned all-even `1 + 2` theorem (`AllEvenPrimePlusAlmostPrimeWeak 2`, legacy `0 < m`) directly from
 `DirichletLNonvanishingRightOfHalf` and the 3-premise `SmoothPositivityPremisesK2`. -/
 theorem all_even_one_plus_two_of_smooth_positivity
     {Φ : ℝ → ℝ} {X₀ κ₁ κ₀ : ℝ}
     (hGRH : DirichletLNonvanishingRightOfHalf)
     (hSmooth : SmoothPositivityPremisesK2 Φ X₀ κ₁ κ₀) :
-    BuchstabSwitchingK2.AllEvenPrimePlusAlmostPrime 2 := by
+    BuchstabSwitchingK2.AllEvenPrimePlusAlmostPrimeWeak 2 := by
   intro N hN hEven
   rcases even_eq_prime_add_omegaMult_le_two_of_smooth_positivity hGRH hSmooth N hEven hN with
     ⟨p, m, hp, hm, hpN⟩

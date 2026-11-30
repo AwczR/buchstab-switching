@@ -2804,14 +2804,16 @@ theorem chen_above_1e25000_pure_grh_of_components
             BuchstabSwitchingK2.External.smoothedPrimeWeight SmoothExplicitFormula.bochnerKernel N p) ≤ B_ub ∧
         (1 / 2 : ℝ) * B_ub ≤ (185 / 1000 : ℝ) * (N : ℝ) * BuchstabSwitching.External.VN N z) :
     ∀ N : ℕ, 10 ^ 25000 ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N hN hEven
   have hX : pureGRHTailRayCert.X_LS = 10 ^ 25000 := rayCert_X_LS_of_pow10_tp (k := 25000)
+  have hδX : 1 < (1 / 50 : ℝ) * (pureGRHTailRayCert.X_LS : ℝ) := by
+    rw [hX]; exact PureGRH.one_lt_fiftieth_mul_pow10 (by norm_num)
   rw [← hX] at hN
   exact PureGRH.chen_above_sqfree_const_smooth_pure_grh hGRH
     SmoothExplicitFormula.bochnerKernel_smoothExplicitFormula
     (bochner_sqfree_const_sieveLemmas_of_components hPrimePred1 hMertens151 hVN_log hB_side)
-    N hN hEven
+    hδX N hN hEven
 
 /-- **Live-Wired Pure-GRH Sieve Bundle (`X_tail = 10 ^ 25000`, `MertensAndEulerFromCesaro` discharged)**:
 discharges all Mertens, prime-reciprocal panel, and `V_N(z)` hypotheses directly from `hGRH` via
@@ -2850,7 +2852,7 @@ theorem chen_above_1e25000_pure_grh_of_B_side
             BuchstabSwitchingK2.External.smoothedPrimeWeight SmoothExplicitFormula.bochnerKernel N p) ≤ B_ub ∧
         (1 / 2 : ℝ) * B_ub ≤ (185 / 1000 : ℝ) * (N : ℝ) * BuchstabSwitching.External.VN N z) :
     ∀ N : ℕ, 10 ^ 25000 ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   chen_above_1e25000_pure_grh_of_components hGRH
     (abs_sum_prime_inv_pred1_Ico_sub_le (CitedPremises.upstreamGRH_imp_riemannZetaZerosOnLine hGRH))
     (allLevelsMertensCond_from_151_of_grh hGRH)

@@ -27,7 +27,7 @@ to export:
 1. `ordinary_all18_hyp`: builds BOTH `PrimeGridHyp` and `ProgressionBoundHyp` for every cell `c`
    in `allChunksTo3685` (`Chunk01..Chunk18` on `[4283/100, 3685]`).
 2. `finite_slab_4e18_to_1e1600_of_switched`: snaps directly onto any switched-side triple-sum
-   bound over `allChunksTo3685` to prove `∀ N ∈ [4 * 10^18, 10^1600], Even N → ∃ p m, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2`.
+   bound over `allChunksTo3685` to prove `∀ N ∈ [4 * 10^18, 10^1600], Even N → ∃ p m, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2`.
 -/
 
 namespace BuchstabSwitchingK2.FiniteSlabs
@@ -611,7 +611,7 @@ theorem finite_slab_4e18_to_1e1600_of_switched
             (((totMainHi + totRemHi + totEndHi : ℤ) : ℝ) / (SCALE : ℝ)) *
               (modeVolumeX c.mode (N : ℝ) * sieveVolume N Z)) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 1600 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   refine finite_slab_4e18_to_1e1600_of_cell_sound ?_
   intro ch hch c hc hchk _ N heven haN hNb
   obtain ⟨d⟩ := checkCellCert_extract hchk
@@ -626,6 +626,12 @@ theorem finite_slab_4e18_to_1e1600_of_switched
     · rw [ArithmeticFunction.cardFactors_mul hq.ne_zero hr.ne_zero,
           ArithmeticFunction.cardFactors_apply_prime hq,
           ArithmeticFunction.cardFactors_apply_prime hr]
-  exact ⟨p, m, hp, by lia, hpm.symm, hOmega⟩
+  have h1m : 1 < m := by
+    rcases hsemiprime with hmP | ⟨q, r, hq, hr, rfl⟩
+    · exact hmP.one_lt
+    · have hq2 := hq.two_le
+      have hr2 := hr.two_le
+      nlinarith
+  exact ⟨p, m, hp, h1m, hpm.symm, hOmega⟩
 
 end BuchstabSwitchingK2.FiniteSlabs

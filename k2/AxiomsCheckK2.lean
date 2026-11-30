@@ -20,6 +20,12 @@ theorem allEvenPrimePlusAlmostPrime_agrees (K : ℕ) :
     BuchstabSwitchingK2.AllEvenPrimePlusAlmostPrime K ↔ _root_.AllEvenPrimePlusAlmostPrime K :=
   Iff.rfl
 
+/-- The library's legacy weak phrasing agrees definitionally with `Challenge.lean`'s. -/
+theorem allEvenPrimePlusAlmostPrimeWeak_agrees (K : ℕ) :
+    BuchstabSwitchingK2.AllEvenPrimePlusAlmostPrimeWeak K ↔
+      _root_.AllEvenPrimePlusAlmostPrimeWeak K :=
+  Iff.rfl
+
 /-- The library's GRH premise agrees definitionally with `Challenge.lean`'s
 `DirichletLNonvanishingRightOfHalf`. -/
 theorem dirichletLNonvanishingRightOfHalf_agrees :
@@ -56,7 +62,7 @@ theorem riemannZetaZerosOnLine_agrees :
 theorem all_even_one_plus_two_of_premises'
     (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
     (hExt : BuchstabSwitchingK2.External.ExternalPremisesK2) :
-    _root_.AllEvenPrimePlusAlmostPrime 2 :=
+    _root_.AllEvenPrimePlusAlmostPrimeWeak 2 :=
   BuchstabSwitchingK2.all_even_one_plus_two_of_premises hGRH hExt
 
 /-- Three-premise Smooth-Positivity all-even `1 + 2` reduction stated directly over
@@ -65,7 +71,7 @@ theorem all_even_one_plus_two_of_smooth_positivity'
     {Φ : ℝ → ℝ} {X₀ κ₁ κ₀ : ℝ}
     (hGRH : _root_.DirichletLNonvanishingRightOfHalf)
     (hSmooth : BuchstabSwitchingK2.External.SmoothPositivityPremisesK2 Φ X₀ κ₁ κ₀) :
-    _root_.AllEvenPrimePlusAlmostPrime 2 :=
+    _root_.AllEvenPrimePlusAlmostPrimeWeak 2 :=
   BuchstabSwitchingK2.External.all_even_one_plus_two_of_smooth_positivity hGRH hSmooth
 
 /-- Sharp-cutoff pure-GRH ray (`N ≥ 10^1668`) aligned with `Challenge.lean`. -/
@@ -450,35 +456,35 @@ open scoped ArithmeticFunction.Omega
 theorem chen_above_1e25000_pure_grh'
     (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
     ∀ N : ℕ, 10 ^ 25000 ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   BuchstabSwitchingK2.TailPureGRH.chen_above_1e25000_pure_grh hGRH
 
 /-- Pure-GRH coarse bridge (`[10^1600, 10^25000]`) aligned directly with `Challenge.lean`. -/
 theorem coarse_1e1600_to_1e25000_pure_grh'
     (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
     ∀ N : ℕ, 10 ^ 1600 ≤ N → N ≤ 10 ^ 25000 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   BuchstabSwitchingK2.FiniteSlabs.coarse_1e1600_to_1e25000_pure_grh hGRH
 
 /-- Pure-GRH fine finite cover (`[4 * 10^18, 10^1600]`) aligned directly with `Challenge.lean`. -/
 theorem chen_4e18_to_1e1600_pure_grh'
     (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 1600 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   BuchstabSwitchingK2.FiniteSlabs.chen_4e18_to_1e1600_pure_grh hGRH
 
 /-- Pure-GRH full finite cover (`[4 * 10^18, 10^25000]`) aligned directly with `Challenge.lean`. -/
 theorem chen_4e18_to_1e25000_pure_grh'
     (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 25000 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   BuchstabSwitchingK2.FiniteSlabs.chen_4e18_to_1e25000_pure_grh hGRH
 
 /-- Pure-GRH all-even `1 + 2` for `N ≥ 4 * 10^18` aligned directly with `Challenge.lean`. -/
 theorem chen_above_4e18_pure_grh'
     (hGRH : _root_.DirichletLNonvanishingRightOfHalf) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   BuchstabSwitchingK2.chen_above_4e18_pure_grh hGRH
 
 /-- Complete all-even `1 + 2` (`N ≥ 4`) aligned directly with `Challenge.lean`

@@ -413,6 +413,22 @@ theorem exists_rat_weight_switchingWithS4_of_real_le
   refine ⟨w, scale, hw, hscale_pos, ?_⟩
   rwa [weightedSwitchingBalance1p2WithS4_eq_sum_coeff]
 
+/-- Variant of `exists_rat_weight_switchingWithS4_of_real_le` that also keeps the support of the
+real weight: `w n = 0` wherever `W n = 0`. -/
+theorem exists_rat_weight_switchingWithS4_of_real_le_supp
+    (W : ℕ → ℝ) (N z y w_cut : ℕ) (m : ℚ) (scale_real : ℝ)
+    (hW : ∀ n : ℕ, 0 ≤ W n) (hm : 0 < m) (hscale : 0 < scale_real)
+    (hle : (m : ℝ) * scale_real ≤ weightedSwitchingBalance1p2WithS4Real W N z y w_cut) :
+    ∃ (w : ℕ → ℚ) (scale : ℚ),
+      (∀ n : ℕ, 0 ≤ w n) ∧ (∀ n : ℕ, W n = 0 → w n = 0) ∧ 0 < scale ∧
+      m * scale ≤ weightedSwitchingBalance1p2WithS4 w N z y w_cut := by
+  rw [weightedSwitchingBalance1p2WithS4Real_eq_sum_coeff] at hle
+  rcases exists_nonneg_rat_weight_of_real_linear_le
+      (Finset.range (max N y)) (switchingWithS4Coeff N z y w_cut) W m scale_real hW hm hscale hle with
+    ⟨w, scale, hw, hsupp, hscale_pos, hsum⟩
+  refine ⟨w, scale, hw, hsupp, hscale_pos, ?_⟩
+  rwa [weightedSwitchingBalance1p2WithS4_eq_sum_coeff]
+
 end RealToRatBridge
 
 namespace Barriers

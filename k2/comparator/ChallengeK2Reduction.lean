@@ -154,6 +154,9 @@ end External
 open scoped ArithmeticFunction.Omega
 
 def AllEvenPrimePlusAlmostPrime (K : ℕ) : Prop :=
+  ∀ N : ℕ, 4 ≤ N → Even N → ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ K
+
+def AllEvenPrimePlusAlmostPrimeWeak (K : ℕ) : Prop :=
   ∀ N : ℕ, 4 ≤ N → Even N → ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ K
 
 theorem even_eq_prime_add_omegaMult_le_two_above_ray
@@ -180,7 +183,7 @@ theorem even_eq_prime_add_omegaMult_le_two
 theorem all_even_one_plus_two_of_premises
     (hGRH : External.DirichletLNonvanishingRightOfHalf)
     (hExt : External.ExternalPremisesK2) :
-    AllEvenPrimePlusAlmostPrime 2 := by
+    AllEvenPrimePlusAlmostPrimeWeak 2 := by
   sorry
 
 end BuchstabSwitchingK2

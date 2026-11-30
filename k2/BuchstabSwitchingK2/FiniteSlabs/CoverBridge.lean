@@ -769,11 +769,11 @@ theorem finite_cover_sound_of_cell_sound
       ∀ N : ℕ, Even N →
         (c.aNum : ℝ) / (c.aDen : ℝ) ≤ Real.log (N : ℝ) →
         Real.log (N : ℝ) ≤ (c.bNum : ℝ) / (c.bDen : ℝ) →
-        ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2) :
+        ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2) :
     ∀ N : ℕ, Even N →
       (leftNum : ℝ) / (leftDen : ℝ) ≤ Real.log (N : ℝ) →
       Real.log (N : ℝ) ≤ (rightNum : ℝ) / (rightDen : ℝ) →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N hEven hL hR
   rcases exists_valid_cell_of_checkChunkCover hleftDen hrightDen hCover hL hR with
     ⟨ch, hchMem, c, hcMem, hcCert, hcNet, hcA, hcB⟩
@@ -793,11 +793,11 @@ theorem finite_cover_sound_of_global_cell_sound
       ∀ N : ℕ, Even N →
         (c.aNum : ℝ) / (c.aDen : ℝ) ≤ Real.log (N : ℝ) →
         Real.log (N : ℝ) ≤ (c.bNum : ℝ) / (c.bDen : ℝ) →
-        ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2) :
+        ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2) :
     ∀ N : ℕ, Even N →
       (leftNum : ℝ) / (leftDen : ℝ) ≤ Real.log (N : ℝ) →
       Real.log (N : ℝ) ≤ (rightNum : ℝ) / (rightDen : ℝ) →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   finite_cover_sound_of_cell_sound grids heads leftNum leftDen rightNum rightDen
     hleftDen hrightDen chunks hCover
     (fun ch _ c _ => hCellSound ch.dpTab ch.envTab ch.qrTab c)
@@ -813,9 +813,9 @@ theorem finite_slab_4e18_to_1e1600_of_cell_sound
       ∀ N : ℕ, Even N →
         (c.aNum : ℝ) / (c.aDen : ℝ) ≤ Real.log (N : ℝ) →
         Real.log (N : ℝ) ≤ (c.bNum : ℝ) / (c.bDen : ℝ) →
-        ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2) :
+        ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 1600 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N hlo hhi hEven
   have hL : ((4283 : ℕ) : ℝ) / ((100 : ℕ) : ℝ) ≤ Real.log (N : ℝ) := by
     simpa only [Nat.cast_ofNat] using log_ge_42p83_of_ge_4e18 hlo
@@ -833,9 +833,9 @@ theorem finite_slab_4e18_to_1e1600_of_global_cell_sound
       ∀ N : ℕ, Even N →
         (c.aNum : ℝ) / (c.aDen : ℝ) ≤ Real.log (N : ℝ) →
         Real.log (N : ℝ) ≤ (c.bNum : ℝ) / (c.bDen : ℝ) →
-        ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2) :
+        ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 1600 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   finite_slab_4e18_to_1e1600_of_cell_sound
     (fun ch _ c _ => hCellSound ch.dpTab ch.envTab ch.qrTab c)
 
@@ -848,16 +848,16 @@ theorem finite_slab_4e18_to_1e1600_of_two_covers
       ∀ N : ℕ, Even N →
         (c.aNum : ℝ) / (c.aDen : ℝ) ≤ Real.log (N : ℝ) →
         Real.log (N : ℝ) ≤ (c.bNum : ℝ) / (c.bDen : ℝ) →
-        ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2)
+        ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2)
     (hSoundExt : ∀ ch ∈ extChunks, ∀ c ∈ ch.certs,
       checkCellCert sharedGridsExt sharedHeads ch.dpTab ch.envTab ch.qrTab c = true →
       0 < c.netMarginLo →
       ∀ N : ℕ, Even N →
         (c.aNum : ℝ) / (c.aDen : ℝ) ≤ Real.log (N : ℝ) →
         Real.log (N : ℝ) ≤ (c.bNum : ℝ) / (c.bDen : ℝ) →
-        ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2) :
+        ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 1600 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N hlo hhi hEven
   have hL : ((4283 : ℕ) : ℝ) / ((100 : ℕ) : ℝ) ≤ Real.log (N : ℝ) := by
     simpa only [Nat.cast_ofNat] using log_ge_42p83_of_ge_4e18 hlo
@@ -877,9 +877,9 @@ theorem finite_slab_4e18_to_1e400_of_cell_sound
       ∀ N : ℕ, Even N →
         (c.aNum : ℝ) / (c.aDen : ℝ) ≤ Real.log (N : ℝ) →
         Real.log (N : ℝ) ≤ (c.bNum : ℝ) / (c.bDen : ℝ) →
-        ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2) :
+        ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 400 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N hlo hhi hEven
   have hL : ((4283 : ℕ) : ℝ) / ((100 : ℕ) : ℝ) ≤ Real.log (N : ℝ) := by
     simpa only [Nat.cast_ofNat] using log_ge_42p83_of_ge_4e18 hlo

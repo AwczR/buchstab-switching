@@ -21,8 +21,15 @@ namespace BuchstabSwitchingK2
 
 open scoped ArithmeticFunction.Omega
 
-/-- Target statement matching the repository `Challenge` convention (`0 < m` and Mathlib `Ω`). -/
+/-- Target statement matching the repository `Challenge` convention (`1 < m` and Mathlib `Ω`):
+`m` is a prime or a product of two primes when `K = 2`. -/
 def AllEvenPrimePlusAlmostPrime (K : ℕ) : Prop :=
+  ∀ N : ℕ, 4 ≤ N → Even N → ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ K
+
+/-- Weaker legacy phrasing with `0 < m`, which admits the trivial `m = 1`. It is the conclusion of
+the premise-parameterized reductions below, whose abstract switching premises do not exclude
+`m = 1`. -/
+def AllEvenPrimePlusAlmostPrimeWeak (K : ℕ) : Prop :=
   ∀ N : ℕ, 4 ≤ N → Even N → ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ K
 
 /-- Standalone asymptotic ray theorem: assuming `DirichletLNonvanishingRightOfHalf` and
@@ -89,11 +96,12 @@ theorem even_eq_prime_add_omegaMult_le_two
   · -- Regime 3: Asymptotic monotone ray `N ≥ asymptoticCert.X_LS`
     exact even_eq_prime_add_omegaMult_le_two_above_ray hGRH hExt.ray_enclosure N hEven hRay
 
-/-- Challenge-aligned phrasing (`AllEvenPrimePlusAlmostPrime 2` with `0 < m` and Mathlib `Ω`). -/
+/-- Legacy weak phrasing (`AllEvenPrimePlusAlmostPrimeWeak 2`, with `0 < m`) of the
+premise-parameterized reduction. -/
 theorem all_even_one_plus_two_of_premises
     (hGRH : External.DirichletLNonvanishingRightOfHalf)
     (hExt : External.ExternalPremisesK2) :
-    AllEvenPrimePlusAlmostPrime 2 := by
+    AllEvenPrimePlusAlmostPrimeWeak 2 := by
   intro N hN hEven
   rcases even_eq_prime_add_omegaMult_le_two hGRH hExt N hEven hN with ⟨p, m, hp, hm, hpN⟩
   have hm_pos : 0 < m := by

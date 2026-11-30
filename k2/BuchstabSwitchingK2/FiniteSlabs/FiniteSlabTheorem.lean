@@ -21,7 +21,7 @@ namespace BuchstabSwitchingK2.FiniteSlabs
 theorem chen_4e18_to_1e1600_pure_grh
     (hGRH : CitedPremises.UpstreamGRHPremise) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 1600 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   finite_slab_4e18_to_1e1600_of_switched hGRH
     (bins18Valid_of_grh hGRH)
     foldedHeadProf18_valid
@@ -32,7 +32,7 @@ theorem chen_4e18_to_1e1600_pure_grh
 theorem chen_4e18_to_1e25000_pure_grh
     (hGRH : CitedPremises.UpstreamGRHPremise) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 25000 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   BuchstabSwitchingK2.chen_4e18_to_1e25000_of_switched hGRH
     (SwAuditChunks.switched_all18_bound_of_grh hGRH)
 

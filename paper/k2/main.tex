@@ -144,7 +144,7 @@
 \vspace{0.6em}
 
 \begin{abstract}
-We formalize in Lean~4 (\code{v4.36.0}) with Mathlib a conditional form of Chen's theorem. Assuming the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions, every even integer $N \ge 4\times10^{18}$ can be written as $N = p + m$ with $p$ prime and $\Omega(m) \le 2$ (Theorem~\ref{thm:pure-grh}). The numerical verification of the Goldbach conjecture below $4\times10^{18}$ by Oliveira e Silva, Herzog and Pardi enters as the explicit hypothesis \code{SmallEvenPremise}; with it, the same statement holds for every even $N \ge 4$ (Corollary~\ref{cor:all-even}). The GRH hypothesis and the target statements are checked against \code{Challenge.lean} by \code{Iff.rfl}.
+We formalize in Lean~4 (\code{v4.36.0}) with Mathlib a conditional form of Chen's theorem. Assuming the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions, every even integer $N \ge 4\times10^{18}$ can be written as $N = p + m$ with $p$ prime, $m > 1$ and $\Omega(m) \le 2$ (Theorem~\ref{thm:pure-grh}). The numerical verification of the Goldbach conjecture below $4\times10^{18}$ by Oliveira e Silva, Herzog and Pardi enters as the explicit hypothesis \code{SmallEvenPremise}; with it, the same statement holds for every even $N \ge 4$ (Corollary~\ref{cor:all-even}). The GRH hypothesis and the target statements are checked against \code{Challenge.lean} by \code{Iff.rfl}.
 
 The range $N \ge 4\times10^{18}$ is treated in three parts. On $[4\times10^{18}, 10^{1600}]$ we use a switching sieve on $1{,}885$ cells. On $[10^{1600}, 10^{25000}]$ a plain linear sieve suffices, on $551$ coarser cells. Above $10^{25000}$ an asymptotic argument combines a smoothed explicit formula, the Bordignon--Johnston--Starichkova linear sieve and a Selberg $\Lambda^2$ bound with a bilinear dispersion estimate for semiprimes. The explicit prime-number estimates are proved from GRH inside Lean, among them $|\psi(x)-x| \le \frac{199}{5000}\sqrt{x}\log^2 x$ for $x \ge e^{19}$. The prime tables, which cover all $9{,}950{,}345$ odd primes up to $178{,}482{,}300$, are certified by the kernel. Every numerical certificate is checked by the Lean kernel, without floating-point arithmetic, without \code{native\_decide} and without Lean dependencies beyond Mathlib. The main results depend only on the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 
@@ -158,7 +158,7 @@ The range $N \ge 4\times10^{18}$ is treated in three parts. On $[4\times10^{18},
 \label{sec:intro}
 % =============================================================================
 
-In 1966, Chen Jingrun announced \cite{Chen1966}---and in 1973 published the complete proof of \cite{Chen1973}---the celebrated $1+2$ theorem: every sufficiently large even integer $N$ can be written as $N = p + m$, where $p$ is prime and $m$ is a positive integer with $\Omega(m) \le 2$ (a prime or a semiprime, counting prime factors with multiplicity). Six decades later, Chen's switching principle remains the closest known unconditional theorem to the binary Goldbach conjecture.
+In 1966, Chen Jingrun announced \cite{Chen1966}---and in 1973 published the complete proof of \cite{Chen1973}---the celebrated $1+2$ theorem: every sufficiently large even integer $N$ can be written as $N = p + m$, where $p$ is prime and $m > 1$ has $\Omega(m) \le 2$ (a prime or a semiprime, counting prime factors with multiplicity). Six decades later, Chen's switching principle remains the closest known unconditional theorem to the binary Goldbach conjecture.
 
 Making Chen's theorem fully \emph{explicit}---replacing ``sufficiently large'' by a concrete threshold---has required sustained developments across linear sieve theory \cite{Buchstab1937,Selberg1947,JurkatRichert1965,HalberstamRichert1974,Iwaniec1980Rosser,Iwaniec1980Linear,FriedlanderIwaniec2010} and explicit prime distribution estimates \cite{Bombieri1965,Schoenfeld1976,IwaniecKowalski2004,MontgomeryVaughan2007}. Unconditionally, Yamada \cite{Yamada2015} established the first explicit threshold $N > \exp(\exp(36))$, which Bordignon, Johnston, and Starichkova \cite{BordignonJohnstonStarichkova2025} sharpened to $\exp(\exp(32.7))$ via an explicit linear sieve with exact delay-differential error control. In the complementary all-even direction, Johnston and Starichkova \cite{JohnstonStarichkova2022} proved $N = p + P_{395}$ unconditionally and $N = p + P_{31}$ under the Generalized Riemann Hypothesis (GRH) for all even $N \ge 4$, anchored at the bottom by the empirical Goldbach verification of Oliveira e Silva, Herzog, and Pardi \cite{OliveiraESilva2014} for all even $4 \le N \le 4 \times 10^{18}$.
 
@@ -174,8 +174,10 @@ def DirichletLNonvanishingRightOfHalf : Prop :=
 
 def AllEvenPrimePlusAlmostPrime (K : $\mathbb{N}$) : Prop :=
   $\forall$ N : $\mathbb{N}$, 4 $\le$ N $\to$ Even N $\to$
-    $\exists$ p m : $\mathbb{N}$, p.Prime $\wedge$ 0 < m $\wedge$ N = p + m $\wedge$ $\Omega$ m $\le$ K
+    $\exists$ p m : $\mathbb{N}$, p.Prime $\wedge$ 1 < m $\wedge$ N = p + m $\wedge$ $\Omega$ m $\le$ K
 \end{lstlisting}
+
+\paragraph{\textbf{Why $1 < m$.}} Earlier versions of this project stated the predicate with $0 < m$. Since $\Omega(1) = 0$, that form also accepts $m = 1$, so it holds trivially for every even $N$ with $N - 1$ prime and is weaker than Chen's statement. The predicate now requires $1 < m$. No certificate changed: in each range the proof already produces $m \ge 2$. Below $4\times10^{18}$ the witness is a prime $q$. On the fine cells the witness is a prime or a product of two primes. On the coarse cells the counted set already requires $N - p \ge 2$. In the tail the smoothing kernel vanishes on $(1-\delta, 1]$, so $p = N - 1$ carries zero weight. The legacy premise-parameterized reductions, whose abstract switching premises do not exclude $m = 1$, keep the weaker form under the separate name \code{AllEvenPrimePlusAlmostPrimeWeak}.
 
 We separate the purely analytic GRH theorem from the finite empirical Goldbach verification below $4 \times 10^{18}$ into two explicit layers.
 
@@ -183,7 +185,7 @@ We separate the purely analytic GRH theorem from the finite empirical Goldbach v
 \label{thm:pure-grh}
 Assuming solely \code{DirichletLNonvanishingRightOfHalf}, every even integer $N \ge 4 \times 10^{18}$ admits a representation
 \[
-  N = p + m, \qquad p \text{ prime}, \qquad m > 0, \qquad \Omega(m) \le 2.
+  N = p + m, \qquad p \text{ prime}, \qquad m > 1, \qquad \Omega(m) \le 2.
 \]
 No auxiliary prime-counting tables, Schoenfeld bounds, zero-density literature axioms, or empirical verification hypotheses are assumed.
 \end{theorem}
@@ -204,7 +206,7 @@ In Lean~4, the signatures take the exact form:
 theorem chen_above_4e18_pure_grh
     (hGRH : External.DirichletLNonvanishingRightOfHalf) :
     $\forall$ N : $\mathbb{N}$, 4 * 10 ^ 18 $\le$ N $\to$ Even N $\to$
-      $\exists$ p m : $\mathbb{N}$, p.Prime $\wedge$ 0 < m $\wedge$ N = p + m $\wedge$ $\Omega$ m $\le$ 2
+      $\exists$ p m : $\mathbb{N}$, p.Prime $\wedge$ 1 < m $\wedge$ N = p + m $\wedge$ $\Omega$ m $\le$ 2
 
 theorem all_even_one_plus_two_pure_grh
     (hGRH : External.DirichletLNonvanishingRightOfHalf)
@@ -522,7 +524,7 @@ Combining \eqref{eq:east-AU} and \eqref{eq:east-B} yields a certified gap of $(0
 theorem chen_above_1e25000_pure_grh
     (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremise) :
     $\forall$ N : $\mathbb{N}$, 10 ^ 25000 $\le$ N $\to$ Even N $\to$
-      $\exists$ p m : $\mathbb{N}$, p.Prime $\wedge$ 0 < m $\wedge$ N = p + m $\wedge$ $\Omega$ m $\le$ 2 :=
+      $\exists$ p m : $\mathbb{N}$, p.Prime $\wedge$ 1 < m $\wedge$ N = p + m $\wedge$ $\Omega$ m $\le$ 2 :=
   chen_above_1e25000_pure_grh_of_B_side hGRH
     (smoothedBSet_selberg_upper_tail_1e25000 hGRH)
 \end{lstlisting}

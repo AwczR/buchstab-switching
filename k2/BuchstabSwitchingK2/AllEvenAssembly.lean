@@ -51,7 +51,7 @@ theorem chen_4e18_to_1e25000_of_switched
     (hGRH : CitedPremises.UpstreamGRHPremise)
     (hSw : SwitchedAll18BoundHyp) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → N ≤ 10 ^ 25000 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N hlo hhi hEven
   by_cases h1600 : N ≤ 10 ^ 1600
   · exact FiniteSlabs.finite_slab_4e18_to_1e1600_of_switched hGRH
@@ -67,7 +67,7 @@ theorem chen_above_4e18_of_switched
     (hGRH : External.DirichletLNonvanishingRightOfHalf)
     (hSw : SwitchedAll18BoundHyp) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   intro N h4e18 hEven
   by_cases h25000 : N ≤ 10 ^ 25000
   · exact chen_4e18_to_1e25000_of_switched hGRH hSw N h4e18 h25000 hEven
@@ -84,7 +84,7 @@ theorem all_even_one_plus_two_of_switched
   intro N h4 hEven
   by_cases hlt : N < External.finiteCutoff
   · rcases hSmall N hEven h4 hlt with ⟨p, q, hp, hq, hpq⟩
-    refine ⟨p, q, hp, hq.pos, hpq.symm, ?_⟩
+    refine ⟨p, q, hp, hq.one_lt, hpq.symm, ?_⟩
     rw [ArithmeticFunction.cardFactors_apply_prime hq]
     decide
   · exact chen_above_4e18_of_switched hGRH hSw N (Nat.le_of_not_lt hlt) hEven

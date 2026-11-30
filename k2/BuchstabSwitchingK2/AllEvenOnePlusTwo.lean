@@ -22,7 +22,7 @@ Zero external premises beyond `External.DirichletLNonvanishingRightOfHalf`. -/
 theorem chen_above_4e18_pure_grh
     (hGRH : External.DirichletLNonvanishingRightOfHalf) :
     ∀ N : ℕ, 4 * 10 ^ 18 ≤ N → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   chen_above_4e18_of_switched hGRH
     (FiniteSlabs.SwAuditChunks.switched_all18_bound_of_grh hGRH)
 

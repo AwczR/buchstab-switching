@@ -132,14 +132,14 @@ theorem even_eq_prime_add_omegaMult_le_two_of_classical
   BuchstabSwitchingK2.even_eq_prime_add_omegaMult_le_two
     hGRH (externalPremisesK2_of_classical hCls) N hEven hN
 
-/-- Challenge-aligned phrasing (`AllEvenPrimePlusAlmostPrime 2`) directly from
+/-- Challenge-aligned phrasing (`AllEvenPrimePlusAlmostPrimeWeak 2`, legacy `0 < m`) directly from
 `DirichletLNonvanishingRightOfHalf` and `ClassicalBasicLemmasK2`. -/
 theorem all_even_one_plus_two_of_classical
     {consts : BuchstabSwitching.External.CertifiedConstants}
     {X_split : ℕ} {slabs : List BuchstabSwitchingK2.SlabCert}
     (hGRH : DirichletLNonvanishingRightOfHalf)
     (hCls : ClassicalBasicLemmasK2 consts X_split slabs) :
-    BuchstabSwitchingK2.AllEvenPrimePlusAlmostPrime 2 :=
+    BuchstabSwitchingK2.AllEvenPrimePlusAlmostPrimeWeak 2 :=
   BuchstabSwitchingK2.all_even_one_plus_two_of_premises
     hGRH (externalPremisesK2_of_classical hCls)
 

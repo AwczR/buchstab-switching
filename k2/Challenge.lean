@@ -44,16 +44,25 @@ def PrimitiveDirichletLZerosOnLine : Prop :=
     ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
 
 /-- `AllEvenPrimePlusAlmostPrime K`: every even `N ≥ 4` can be written as `N = p + m` with `p`
-prime, `m ≥ 1`, and `m` having at most `K` prime factors counted with multiplicity. -/
+prime, `m ≥ 2`, and `m` having at most `K` prime factors counted with multiplicity. For `K = 2`
+this says `m` is a prime or a product of two primes (Chen's form). The condition `1 < m` excludes
+the trivial `m = 1` (`Ω 1 = 0`). -/
 def AllEvenPrimePlusAlmostPrime (K : ℕ) : Prop :=
+  ∀ N : ℕ, 4 ≤ N → Even N → ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ K
+
+/-- `AllEvenPrimePlusAlmostPrimeWeak K`: the earlier, weaker phrasing with `0 < m` instead of
+`1 < m`. It admits `m = 1` (`Ω 1 = 0`), so it holds trivially whenever `N - 1` is prime. It is kept
+only as the conclusion of the legacy premise-parameterized reductions. -/
+def AllEvenPrimePlusAlmostPrimeWeak (K : ℕ) : Prop :=
   ∀ N : ℕ, 4 ≤ N → Even N → ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ K
 
 /-- **Challenge statement (`1 + 2`).** Under GRH for Dirichlet `L`-functions, every even `N ≥ 4`
-is a prime plus a positive integer with at most two prime factors counted with multiplicity.
+is a prime plus a prime or a product of two primes (`1 < m`, `Ω m ≤ 2`).
 
-This is a *statement*, not a proof: the `sorry` is the challenge-file convention. The
-conditional reduction proved in this project is
-`BuchstabSwitchingK2.all_even_one_plus_two_of_premises` (verified in `AxiomsCheckK2.lean`). -/
+This is a *statement*, not a proof: the `sorry` is the challenge-file convention. The theorem
+proved in this project is `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`, which assumes
+this GRH statement and the finite binary verification `SmallEvenPremise` below `4 * 10^18`
+(restated over this file as `all_even_one_plus_two_pure_grh'` in `AxiomsCheckK2.lean`). -/
 theorem all_even_one_plus_two (hGRH : DirichletLNonvanishingRightOfHalf) :
     AllEvenPrimePlusAlmostPrime 2 := by
   sorry

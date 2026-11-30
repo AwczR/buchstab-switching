@@ -171,31 +171,31 @@ theorem coarse_progression_bound_of_grh
 /-! ## 3. Linear-Weight Chen `1 + 2` Score & Ledger Unpacking from `checkCoarseCellDP` -/
 
 noncomputable def linearGoodChenScore (N : ℕ) (volNorm : ℝ) : ℝ :=
-  (∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2),
+  (∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2),
       (1 - (p : ℝ) / (N : ℝ))) / (((N : ℝ) / 2) * volNorm)
 
 theorem exists_chen_rep_of_linearGoodChenScore_pos {N : ℕ} {volNorm : ℝ}
     (hN : 0 < N) (hvol : 0 < volNorm) (hpos : 0 < linearGoodChenScore N volNorm) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   unfold linearGoodChenScore at hpos
   have hden : 0 < ((N : ℝ) / 2) * volNorm := by
     have hNR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
     positivity
   have hsum_pos :
-      0 < ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2),
+      0 < ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2),
           (1 - (p : ℝ) / (N : ℝ)) := by
     by_contra hle
     push Not at hle
     have hdiv_nonpos := div_nonpos_of_nonpos_of_nonneg hle hden.le
     linarith
   have hnonempty :
-      ((Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2)).Nonempty := by
+      ((Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2)).Nonempty := by
     by_contra hemp
     rw [Finset.not_nonempty_iff_eq_empty.mp hemp, Finset.sum_empty] at hsum_pos
     exact lt_irrefl 0 hsum_pos
   rcases hnonempty with ⟨p, hp⟩
   simp only [Finset.mem_filter, Finset.mem_range] at hp
-  refine ⟨p, N - p, hp.2.1, Nat.sub_pos_of_lt hp.1, (Nat.add_sub_of_le hp.1.le).symm, hp.2.2⟩
+  refine ⟨p, N - p, hp.2.1, hp.2.2.1, (Nat.add_sub_of_le hp.1.le).symm, hp.2.2.2⟩
 
 /-- Alias for `coarseOrdLoDP` (`CoarseOrdinarySoundness`). -/
 abbrev coarseOrdinaryLoDP := coarseOrdLoDP
@@ -319,16 +319,16 @@ theorem coarseLinearAnalyticPremise_of_grh
   have hstrict_le_good :
       weightedChenCountStrict .linear N ≤
         Real.log (N : ℝ) *
-          ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2),
+          ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2),
             (1 - (p : ℝ) / (N : ℝ)) := by
     unfold weightedChenCountStrict
     rw [Finset.mul_sum]
     have hsub :
         (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ omegaMult (N - p) ≤ 2) ⊆
-        (Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2) := by
+        (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2) := by
       intro p hp
       simp only [Finset.mem_filter, Finset.mem_range] at hp ⊢
-      refine ⟨hp.1, hp.2.1, ?_⟩
+      refine ⟨hp.1, hp.2.1, hp.2.2.1, ?_⟩
       simpa [ArithmeticFunction.cardFactors_apply, omegaMult] using hp.2.2.2
     refine (Finset.sum_le_sum fun p hp => ?_).trans
       (Finset.sum_le_sum_of_subset_of_nonneg hsub fun p hp _ => ?_)
@@ -352,13 +352,13 @@ theorem coarseLinearAnalyticPremise_of_grh
   rw [hmode] at hdiff_le
   have hden_pos : 0 < ((N : ℝ) / 2) * sieveVolume N Z := by positivity
   have h1 : (ordLo : ℝ) / (SCALE : ℝ) - (swHi : ℝ) / (SCALE : ℝ) ≤
-      (Real.log (N : ℝ) * ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2),
+      (Real.log (N : ℝ) * ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2),
         (1 - (p : ℝ) / (N : ℝ))) / (((N : ℝ) / 2) * sieveVolume N Z) :=
     (le_div_iff₀ hden_pos).mpr (hdiff_le.trans hstrict_le_good)
   have hrew :
-      (Real.log (N : ℝ) * ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2),
+      (Real.log (N : ℝ) * ∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2),
         (1 - (p : ℝ) / (N : ℝ))) / (((N : ℝ) / 2) * sieveVolume N Z) =
-      (∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ Ω (N - p) ≤ 2),
+      (∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ 2 ≤ N - p ∧ Ω (N - p) ≤ 2),
         (1 - (p : ℝ) / (N : ℝ))) / (((N : ℝ) / 2) * (sieveVolume N Z / Real.log (N : ℝ))) := by
     field_simp [hNR.ne', hV_pos.ne', hlogN_pos.ne']
   exact h1.trans_eq hrew
@@ -443,7 +443,7 @@ theorem coarse_cell_sound {gs : CoarseSharedGrids} {trajs : List CoarseDpGridTra
     (hok : checkCoarseCellDP gs trajs envTab c = true)
     {N : ℕ} (hEven : Even N)
     (hlo : (c.a : ℝ) ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ (c.b : ℝ)) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   obtain ⟨ha3684, _, _, _, hzy3, _, _, hnet_gt, g, gDp, traj, ordLo, swHi, hg, hgDp, htr, hcap, hord, hsw, hnet_eq⟩ :=
     checkCoarseCellDP_unpack hok
   have hN_pos : 0 < N := by
@@ -482,7 +482,7 @@ private theorem coarse_loop_sound {gs : CoarseSharedGrids} {trajs : List CoarseD
     (hloop : checkCoarseListDP.loop gs trajs envTab right prev rest = true)
     {N : ℕ} (hEven : Even N)
     (hlo : (prev.a : ℝ) ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ (right : ℝ)) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   induction rest generalizing prev with
   | nil =>
     simp only [checkCoarseListDP.loop, Bool.and_eq_true, beq_iff_eq] at hloop
@@ -512,7 +512,7 @@ theorem coarse_cover_sound {gs : CoarseSharedGrids} {trajs : List CoarseDpGridTr
     (hchunk : checkCoarseChunkDP gs trajs ch = true)
     {N : ℕ} (hEven : Even N)
     (hlo : (ch.left : ℝ) ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ (ch.right : ℝ)) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   unfold checkCoarseChunkDP at hchunk
   simp only [Bool.and_eq_true, beq_iff_eq] at hchunk
   rcases hchunk with ⟨⟨hEnvSz, hEnvs⟩, hvalid⟩
@@ -536,7 +536,7 @@ private theorem coarse_chunk_loop_sound {gs : CoarseSharedGrids} {trajs : List C
     (hloop : checkCoarseChunkCoverDP.loop gs trajs right prev rest = true)
     {N : ℕ} (hEven : Even N)
     (hlo : (prev.left : ℝ) ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ (right : ℝ)) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   induction rest generalizing prev with
   | nil =>
     simp only [checkCoarseChunkCoverDP.loop, Bool.and_eq_true, beq_iff_eq] at hloop
@@ -566,7 +566,7 @@ theorem coarse_chunk_cover_sound {gs : CoarseSharedGrids} {trajs : List CoarseDp
     (hcover : checkCoarseChunkCoverDP gs trajs left right chunks = true)
     {N : ℕ} (hEven : Even N)
     (hlo : (left : ℝ) ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ (right : ℝ)) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 := by
   cases chunks with
   | nil => simp [checkCoarseChunkCoverDP] at hcover
   | cons ch₀ rest =>
@@ -583,7 +583,7 @@ theorem coarse_3684_to_57600_chen_representation
     (hLin : ∀ envTab envs, CoarseLinearAnalyticPremise coarseSharedGrids coarseDpTrajs envTab envs)
     {N : ℕ} (hEven : Even N)
     (hlo : (3684 : ℝ) ≤ Real.log (N : ℝ)) (hhi : N ≤ 10 ^ 25000) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   coarse_chunk_cover_sound hGRH hLin coarse_shared_grids_valid coarseDpTrajs_valid
     coarse3684To57600Chunks_extra coarse_3684_to_57600_cover_valid hEven hlo
     (log_le_57600_of_le_1e25000 hhi)
@@ -592,7 +592,7 @@ theorem coarse_1e1600_to_1e25000_of_analytic
     (hGRH : CitedPremises.UpstreamGRHPremise)
     (hLin : ∀ envTab envs, CoarseLinearAnalyticPremise coarseSharedGrids coarseDpTrajs envTab envs)
     {N : ℕ} (hlo : 10 ^ 1600 ≤ N) (hhi : N ≤ 10 ^ 25000) (hEven : Even N) :
-    ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+    ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   coarse_3684_to_57600_chen_representation hGRH hLin hEven (log_ge_3684_of_ge_1e1600 hlo) hhi
 
 /-- **Master Pure-GRH Coarse Bridge Theorem (`[10^1600, 10^25000]`)**:
@@ -602,7 +602,7 @@ theorem coarse_1e1600_to_1e25000_of_analytic
 theorem coarse_1e1600_to_1e25000_pure_grh
     (hGRH : CitedPremises.UpstreamGRHPremise) :
     ∀ N : ℕ, 10 ^ 1600 ≤ N → N ≤ 10 ^ 25000 → Even N →
-      ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
+      ∃ p m : ℕ, p.Prime ∧ 1 < m ∧ N = p + m ∧ Ω m ≤ 2 :=
   fun _ hlo hhi hEven =>
     coarse_1e1600_to_1e25000_of_analytic hGRH
       (fun envTab envs => coarseLinearAnalyticPremise_of_grh coarseSharedGrids coarseDpTrajs envTab envs)
