@@ -59,12 +59,20 @@ def stepP (W n s : ℕ) (d : StepData) (Y : ℕ × ℕ) : ℕ × ℕ :=
 /-- Every slot below `2^b`. -/
 def fitsB (W n b x : ℕ) : Bool := (x &&& (2 ^ W - 2 ^ b) * ones W n) == 0
 
-/-- Run the steps, checking the slot bound after each. -/
+/-- The side conditions of a step: `N ≥ 1`; the last coefficient vanishes or no slot passes
+`N` checks; the numerator and the scaled quotient fit in a slot. -/
+def okStep (W n s b : ℕ) (d : StepData) : Bool :=
+  decide (1 ≤ d.N) &&
+  (decide (d.E.getD d.N 0 = 0) || (decide (n ≤ thr d.j true d.N) && decide (n ≤ thr d.j false d.N))) &&
+  decide (d.E.sum * 2 ^ b + d.E.sum * 2 ^ s + 2 ^ s ≤ 2 ^ W) &&
+  decide (d.IP * ((d.E.sum * 2 ^ b + d.E.sum * 2 ^ s) / 2 ^ s + 1) + 2 ^ s ≤ 2 ^ W)
+
+/-- Run the steps, checking the side conditions and the slot bound after each. -/
 def run (W n s b : ℕ) : List StepData → ℕ × ℕ → Option (ℕ × ℕ)
   | [], Y => some Y
   | d :: ds, Y =>
     let Y' := stepP W n s d Y
-    if fitsB W n b Y'.1 && fitsB W n b Y'.2 then run W n s b ds Y' else none
+    if okStep W n s b d && fitsB W n b Y'.1 && fitsB W n b Y'.2 then run W n s b ds Y' else none
 
 /-- Slot `k`. -/
 def slot (W x k : ℕ) : ℕ := x / 2 ^ (W * k) % 2 ^ W
