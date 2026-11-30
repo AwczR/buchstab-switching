@@ -78,6 +78,8 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 
 我们在此诚挚地致敬由 **Zihao Shen** 与 **Nero Ziyu Li** 牵头的 **Our Proof** 团队——其项目 **[The-global-1-plus-2-Goldbach-conjecture](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture)**（项目主页：[our-proof.com/goldbach](https://our-proof.com/goldbach)）是与本项目同期独立开展的纯 GRH 全局 $1+2$ 研究工作。此外，本项目成员已对其所声称的证明链条，外部引理和数值证书进行**了严格的独立重放和验证**，结论为**正确**，在此，笔者由衷地向他们表示祝贺！
 
+> **同行复现记录**：我们对 Our Proof 第 4 节数值证书的复现结果（作者代码重算 104/104 个 run 全部一致；我们在 189 ≤ log N ≤ 4600 上的独立重新实现给出 910 个连续格子全部为正，最小 +0.00997），以及各部分的独立程度和局限，见 [`peer-reproductions/our-proof-global-1plus2/`](peer-reproductions/our-proof-global-1plus2/README.md)。第 2、3 节 Lean 的重建结果完成后补入。
+
 尤为难得的是，**Our Proof 同为华人研究团队**。在陈氏定理提出 60 周年（1966–2026）这一值得铭记的年份里，两支独立的华人研究团队不约而同地从各自独立的技术路线出发，将广义黎曼猜想下的陈氏 $1+2$ 定理推进至全体偶数。科学的进步离不开彼此独立的探索与交叉印证，我们诚挚鼓励所有读者同时研读、比较并交叉检验两项独立工作的数学思路与验证细节。我们也将积极探讨合作的可能性，携手解决更多有趣的数学难题！
 
 ---
@@ -188,7 +190,7 @@ Paired with the classical computational verification on $4 \le N < 4 \times 10^{
 
 ### Contemporaneous Independent Work
 
-We warmly and objectively acknowledge **Our Proof** ([GitHub: `Our-Proof/The-global-1-plus-2-Goldbach-conjecture`](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture) | [Website: `our-proof.com/goldbach`](https://our-proof.com/goldbach)), led by **Zihao Shen** and **Nero Ziyu Li**, as contemporaneous independent work on the global $1+2$ problem under GRH. Notably, **Our Proof is also a Chinese research team**: on the 60th anniversary of Chen's theorem (1966–2026), it is inspiring to see two independent Chinese research teams contemporaneously push Chen's $1+2$ theorem under GRH all the way to every even integer via independent approaches. We strongly encourage readers to explore and cross-check both independent works.
+We warmly and objectively acknowledge **Our Proof** ([GitHub: `Our-Proof/The-global-1-plus-2-Goldbach-conjecture`](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture) | [Website: `our-proof.com/goldbach`](https://our-proof.com/goldbach)), led by **Zihao Shen** and **Nero Ziyu Li**, as contemporaneous independent work on the global $1+2$ problem under GRH. Notably, **Our Proof is also a Chinese research team**: on the 60th anniversary of Chen's theorem (1966–2026), it is inspiring to see two independent Chinese research teams contemporaneously push Chen's $1+2$ theorem under GRH all the way to every even integer via independent approaches. We strongly encourage readers to explore and cross-check both independent works. We congratulate the Our Proof team on this achievement. As peers, we reproduced their Section 4 certificate: all 104 runs replay with their code, and our independent re-implementation on $189\le\log N\le 4600$ gives 910 consecutive positive cells (smallest net +0.00997). Details, including what each check does and does not establish, are in [`peer-reproductions/our-proof-global-1plus2/`](peer-reproductions/our-proof-global-1plus2/README.md).
 
 ### Tribute to Professors Hua Loo-Keng & Chen Jingrun — Reproduce & Open a PR
 
