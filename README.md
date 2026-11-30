@@ -1,7 +1,7 @@
 > **致陈氏定理提出60周年：为百万人的数学**
 > *Dedicated to the 60th Anniversary of Chen's Theorem (1966–2026): Mathematics for the Millions.*
 
-[中文说明](#buchstab-switching) · [English Overview](#english-overview) · [English README](README.en.md) · [论文 PDF](paper/k2/main.pdf) · [同期独立工作](#同期独立工作致敬) · [本地复现与提交报告](k2/reproduction-reports/README.md) · [校验和锁](k2/verification/v2/CHECKSUMS.md5)
+[中文说明](#buchstab-switching) · [English Overview](#english-overview) · [English README](README.en.md) · [论文 PDF](paper/k2/main.pdf) · [孪生素数陈氏定理](paper/twin/main.pdf) · [同期独立工作](#同期独立工作致敬) · [本地复现与提交报告](k2/reproduction-reports/README.md) · [校验和锁](k2/verification/v2/CHECKSUMS.md5)
 
 ---
 
@@ -71,6 +71,26 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 | [`k3/`](k3/README.md) | $1+3$（ $\Omega(m) \le 3$ ） | 一步 Buchstab–Richert 加权切换筛：127 个有限区间（ $[4 \cdot 10^{18}, 10^{600})$ ）+ 渐近射线（ $[10^{600}, \infty)$ ，闭区间 `(H*)` 与 Selberg 平方筛）及 Lean 4 内核反射证明。 |
 | [`k4/`](k4/README.md) | $1+4$（ $\Omega(\eta) \le 4$ ） | Brun 分块筛（ $[4 \cdot 10^{18}, 10^{500})$ ，58 段）+ 闭区间 `(H*)` 线性筛（$[10^{500}, \infty)$ ，参数 $\varepsilon = 1/80$）及 Lean 4 规约证明。 |
 | [`shared/`](shared/README.md) | 共享基础 | 线性筛与分块筛基础笔记、`(H*)`/`C₁, C₂` 认证脚本及校验输入。 |
+
+### 3. 孪生素数陈氏定理（`twin-ourproof/`、`twin-cells/`，与 Our Proof 联合）
+
+**定理**　对一切实数 $x \ge 3$，
+
+$$\#\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+
+其中 $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$。
+
+**推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积（lean-eval 的 `chen_theorem`）。
+
+GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈述经 `isDefEq` 核验一致）。
+
+| 区间（ $L=\log x$ ） | 方法 | 片数 |
+| :--- | :--- | ---: |
+| $3 \le x \le 10^{18}$ | 已发表孪生素数计数 $\pi_2(10^k)$ | 1 张表 |
+| $[47.4375,\ 4600]$ | Our Proof 第 4 节格子验证器的孪生移植 | 482 格 |
+| $L \ge 4600$ | Lean 4：`TwinSections.twin_section_three_under_grh` | 1 |
+
+[Lean 说明](twin-ourproof/TWIN_README.md) · [格子证书与复现](twin-cells/README.md) · [论文 PDF](paper/twin/main.pdf)
 
 ---
 
@@ -185,6 +205,16 @@ Paired with the classical computational verification on $4 \le N < 4 \times 10^{
 - **`[10^1600, 10^25000]`** ($\ln N \in [3684, 57600]$): Coarse linear-sieve bridge across `551` cells (`2,436` finite cells total) (`FiniteSlabs/CoarseLinearBridge.lean`).
 - **`[10^25000, ∞)`**: Pure-GRH asymptotic tail via Bochner–Weil & Cesàro explicit formulas, two-stage bilinear sieving, and smoothed $B$-set dispersion (`TailPureGRH/EastTrackClosure.lean`, `chen_above_1e25000_pure_grh`).
 - **Companion packages**: [`k3/`](k3/README.md) ($1+3$, $\Omega(m) \le 3$), [`k4/`](k4/README.md) ($1+4$, $\Omega(\eta) \le 4$), and [`shared/`](shared/README.md) (shared sieve notes & certifiers).
+
+### Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
+
+**Theorem.** For every real $x \ge 3$,
+$\#\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
+where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
+**Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
+
+GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (statement matched by `isDefEq`). Pieces: a table of $\pi_2(10^k)$ for $x \le 10^{18}$; 482 cells on $47.4375 \le \log x \le 4600$ (twin port of the Our Proof Section 4 verifier); Lean 4 for $\log x \ge 4600$ (`TwinSections.twin_section_three_under_grh`).
+[Lean notes](twin-ourproof/TWIN_README.md) · [Cell certificates](twin-cells/README.md) · [Paper PDF](paper/twin/main.pdf)
 
 ### Contemporaneous Independent Work
 

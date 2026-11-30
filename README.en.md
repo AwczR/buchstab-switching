@@ -55,6 +55,16 @@ Verified lockfiles: [`k2/verification/v2/CHECKSUMS.md5`](k2/verification/v2/CHEC
 | [`k4/`](k4/README.md) | **$1+4$ ($\Omega(\eta) \le 4$)** | `[4·10^18, 10^500)`: `58` Brun block slabs | `[10^500, ∞)`: closed `(H*)` linear sieve ($\varepsilon = 1/80$) |
 | [`shared/`](shared/README.md) | Shared foundations | Linear-sieve & block-sieve notes (`S1`–`S6`), `(H*)`/`C₁, C₂` certifiers, and provenance inputs | — |
 
+## Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
+
+**Theorem.** For every real $x \ge 3$,
+$\#\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
+where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
+**Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
+
+GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (statement matched by `isDefEq`). Pieces: a table of $\pi_2(10^k)$ for $x \le 10^{18}$; 482 cells on $47.4375 \le \log x \le 4600$ (twin port of the Our Proof Section 4 verifier); Lean 4 for $\log x \ge 4600$ (`TwinSections.twin_section_three_under_grh`).
+[Lean notes](twin-ourproof/TWIN_README.md) · [Cell certificates](twin-cells/README.md) · [Paper PDF](paper/twin/main.pdf)
+
 ## Contemporaneous Independent Work
 
 We warmly and objectively acknowledge **Our Proof** ([GitHub: `Our-Proof/The-global-1-plus-2-Goldbach-conjecture`](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture) | [Website: `our-proof.com/goldbach`](https://our-proof.com/goldbach)), led by **Zihao Shen** and **Nero Ziyu Li**, as contemporaneous independent work on the global $1+2$ problem under GRH. Notably, **Our Proof is also a Chinese research team**: on the 60th anniversary of Chen's theorem (1966–2026), it is inspiring to see two independent Chinese research teams contemporaneously push Chen's $1+2$ theorem under GRH all the way to every even integer via independent approaches. We strongly encourage readers to explore and cross-check both independent works.
