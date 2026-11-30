@@ -9,7 +9,7 @@ import BuchstabSwitchingTwin.Remainder.Squares
 Barrel module re-exporting:
 1. `Remainder.Basic`: `twinCoprimePrimes`, `twinShiftedSet`, `twinDivMass`,
    `squareDivisibleTwin`; exact identities `|A_x| = π(x) - 1` and
-   `#{p : d ∣ p + 2} = π(x; d, d - 2)` (odd `d ≥ 3`); comparison with the Goldbach set.
+   `#{p : d ∣ p + 2} = π(x; d, d - 2)` (odd `d ≥ 3`); comparison with the even-N shifted set.
 2. `Remainder.RemBound`: `twin_rem_one`, `twin_rem_bound_of_bounds`, `twin_rem_bound`,
    `twin_rem_bound_of_coprime`, `twin_rem_aq_eq`.
 3. `Remainder.MainTerm`: `twinShiftedSet_card_gt_div_log`,

@@ -6,7 +6,7 @@ import BuchstabSwitching.Sieve.ShiftedPrimeRemainder
 Twin analogue of `BuchstabSwitching.Core.ShiftedPrimes` / the counting section of
 `BuchstabSwitching.Sieve.ShiftedPrimeRemainder.CountingAndRem`.
 
-* `twinCoprimePrimes x` : odd primes `p ≤ x` (the primes coprime to the shift `2`; the Goldbach
+* `twinCoprimePrimes x` : odd primes `p ≤ x` (the primes coprime to the shift `2`; the even-N
   analogue is `shiftedCoprimePrimes N`, primes `p < N` with `¬ p ∣ N`).
   Note: `twinCoprimePrimes x` is literally `(Finset.range (x + 1)).filter (p.Prime ∧ ¬ p ∣ 2)`,
   i.e. the switching engine's `twinBasePrimes (x + 1)` (which uses `p < x`).
@@ -140,7 +140,7 @@ theorem coprime_sub_two_of_odd {d : ℕ} (hd : 2 ≤ d) (hodd : Odd d) :
   · rfl
   · omega
 
-/-- `Nat.Coprime d 2 → Odd d` (the twin replacement of the Goldbach hypothesis
+/-- `Nat.Coprime d 2 → Odd d` (the twin replacement of the even-N hypothesis
 `Nat.Coprime d N`). -/
 theorem odd_of_coprime_two {d : ℕ} (h : Nat.Coprime d 2) : Odd d := by
   rcases Nat.even_or_odd d with he | ho
@@ -182,7 +182,7 @@ theorem sieveDivMass_twinShiftedSet_eq_piAP {x d : ℕ} (hd : 3 ≤ d) (hodd : O
       (External.primeCountingAP (x : ℝ) d (d - 2) : ℝ) := by
   rw [sieveDivMass_twinShiftedSet, twinDivMass_eq_primeCountingAP hd hodd]
 
-/-- Comparison with the Goldbach set at `N = x`: `|A_x^{Goldbach}| ≤ |A_x^{twin}|` for `2 ≤ x`
+/-- Comparison with the even-N shifted set at `N = x`: `|A_x^{even-N}| ≤ |A_x^{twin}|` for `2 ≤ x`
 (since `ω(x) ≥ 1`). -/
 theorem shiftedCoprimePrimes_card_le_twin {x : ℕ} (hx : 2 ≤ x) :
     ((shiftedCoprimePrimes x).card : ℝ) ≤ ((twinCoprimePrimes x).card : ℝ) := by

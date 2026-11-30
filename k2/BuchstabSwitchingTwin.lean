@@ -8,5 +8,5 @@ import BuchstabSwitchingTwin.Main
 # Twin-Prime Chen Switching Engine
 
 Port of the zero-sorry combinatorial Chen switching engine of `BuchstabSwitchingK2` from the
-Goldbach shift `N - p` to the twin shift `p + 2`.
+even-N shift `N - p` to the twin shift `p + 2`.
 -/

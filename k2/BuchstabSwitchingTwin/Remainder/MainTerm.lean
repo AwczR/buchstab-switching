@@ -5,7 +5,7 @@ import BuchstabSwitchingTwin.Remainder.Basic
 
 Twin analogues of `shiftedSet_card_gt_div_log` and `offsetLogIntegral_div_shiftedSet_card_le`
 (`BuchstabSwitching.Sieve.ShiftedPrimeRemainder.MainTermAndLiRatio`). Both follow from the
-Goldbach statements at `N = x` via the comparison `shiftedCoprimePrimes_card_le_twin`
+even-N statements at `N = x` via the comparison `shiftedCoprimePrimes_card_le_twin`
 (`π(x) - ω(x) ≤ π(x) - 1`), so they hold under exactly the same premises with exactly the
 same explicit envelopes.
 -/

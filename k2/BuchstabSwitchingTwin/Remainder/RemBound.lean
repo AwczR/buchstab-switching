@@ -11,8 +11,8 @@ For `r_x(d) := sieveRem (twinShiftedSet x) 1 (1/φ) d`, with odd `3 ≤ d ≤ �
 The first term is bounded by Johnston–Starichkova Lemma 5.1 (`External.JSLemma51Premise`,
 applied to the residue class `a = d - 2`, coprime to `d` since `d` is odd), the second by
 Schoenfeld (`External.SchoenfeldPrimePremise`), and the third by `(1 + |li2|)/2`.
-Robin's bound is *not* needed (the Goldbach `ω(N)` correction is replaced by the single
-excluded prime `2`); the drop-in statement `twin_rem_bound` nevertheless keeps the Goldbach
+Robin's bound is *not* needed (the even-N `ω(N)` correction is replaced by the single
+excluded prime `2`); the drop-in statement `twin_rem_bound` nevertheless keeps the even-N
 envelope `(c_π + 1/(16π)) √x log x + ω_ub(x)` for interchangeability with `shifted_rem_bound`.
 -/
 
@@ -155,7 +155,7 @@ theorem twin_rem_bound {li2 X_lo : ℝ} {x d : ℕ}
         (1 / (16 * Real.pi)) * Real.sqrt (x : ℝ) * Real.log (x : ℝ) := by ring
   linarith
 
-/-- `twin_rem_bound` with the coprimality hypothesis in the Goldbach shape `Nat.Coprime d 2`. -/
+/-- `twin_rem_bound` with the coprimality hypothesis in the even-N shape `Nat.Coprime d 2`. -/
 theorem twin_rem_bound_of_coprime {li2 X_lo : ℝ} {x d : ℕ}
     (hGRH : External.DirichletLNonvanishingRightOfHalf)
     (hCls : ClassicalPrimePremises li2)
