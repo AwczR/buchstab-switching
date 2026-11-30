@@ -1,11 +1,11 @@
-# ChenRay: formalizing the cell-free analytic ray for log N ≥ 240
+# ChenRay: formalizing the cell-free analytic ray for log N ≥ 200
 
 Goal: a Lean proof that every even `N` with `log N ≥ 200` is `p + m` with `p` prime, `1 < m`,
 `Ω m ≤ 2`, under the same GRH premise as k2 (`DirichletLNonvanishingRightOfHalf`). It replaces
 the k2 fine and coarse cells above `log N = 200` and the East Track above `57600`. Cells remain
 only on `42.83 ≤ log N ≤ 200`.
 
-The numerical argument is in `/mnt/project-files/ray-analysis/射线严格化设计.md` §8–8h, with
+The numerical argument is in `/mnt/project-files/ray-analysis/射线严格化设计.md` §8–8m, with
 Python prototypes in `ray-analysis/code/` (`ray_check.py`, `gmom.py`, `fftab.py`, `chain3.py`).
 
 ## Ray certificate (what the Lean proof must reproduce)
