@@ -17,6 +17,25 @@
 | 独立重新实现 | 189 ≤ log N ≤ 4600 | 我们自己写的验证器（`indep-verifier/`），只依据论文的解析说明 | **910 个连续格子全部为正**，最小 net +0.00997，在 [200, 201]；最大 +0.0515；约 9.6 CPU 小时 |
 | 第 2、3 节 Lean 形式化 | [42.83, 43] 与 log N ≥ 4600 | Lean v4.35.0 + Mathlib `56a0058` | 重建进行中，完成后补记 |
 
+## 常数比较的标记约定
+
+比较我们和作者的同一个量时，统一用下面的标记：
+
+- **↑**：这个量是下界，数值越大越紧（越强）。例如 net、普通筛预算。
+- **↓**：这个量是上界或上界里的常数，数值越小越紧。例如开关主项、特征余项、零点计数常数。
+- **加粗**：两者中更紧的那个值。
+- 两个值都是已证明的界，标记比较的是紧度，不是对错。更紧只说明估计没那么保守，不说明另一方有误。
+
+在作者的格子 [310, 315] 上：
+
+| 量 | 方向 | 我们 | 作者日志（run 095） |
+|---|---|---|---|
+| 普通筛预算 | ↑ | **0.232106** | 0.231056 |
+| 开关主项 | ↓ | **0.220131** | 0.229792 |
+| 特征余项 | ↓ | 0.002493 | **0.000968** |
+| net | ↑ | **0.009482** | 0.000296 |
+| 零点计数常数 | ↓ | **8.52** | 12 |
+
 ## 文件
 
 - `replay-logs/`：作者代码的运行日志。
@@ -29,7 +48,7 @@
 ## 独立性和局限
 
 - **重算（replay）** 用的是作者的代码。它说明证书可以复现、日志没有误记，但查不出代码与论文公式之间的不一致。
-- **独立重新实现** 只依据论文的 `section-4/analytic-bounds.tex`，没有打开作者的 verifier 和内部审查脚本。作者日志只在我们算完后用于对照。格子划分和筛法参数（z、y、θ、分段、网格）是我们自己选的。外部输入与论文相同：Dirichlet L 函数的 GRH、Grenié–Molteni 的等差数列估计（论文式 (1)）、Lee–Nosal 在 RH 下的显式界。其余部分都重新推导，例如零点计数常数，我们得到 8.52，论文用的是 12。
+- **独立重新实现** 只依据论文的 `section-4/analytic-bounds.tex`，没有打开作者的 verifier 和内部审查脚本。作者日志只在我们算完后用于对照。格子划分和筛法参数（z、y、θ、分段、网格）是我们自己选的。外部输入与论文相同：Dirichlet L 函数的 GRH、Grenié–Molteni 的等差数列估计（论文式 (1)）、Lee–Nosal 在 RH 下的显式界。其余部分都重新推导，例如零点计数常数（↓），我们得到 **8.52**，论文用的是 12。
 - 独立实现**不覆盖** 43 ≤ log N ≤ 189，其中包括二次权的范围和作者最紧的格子。这一段只有作者代码的重算。
 - 我们的验证器是向外舍入的浮点计算，不是 Lean 证书。
 - 我们自己的 1+2 形式化走的是另一条路线，**不是**对他们证明的验证。
@@ -45,3 +64,5 @@
 - **Lean (Sections 2–3):** a rebuild is in progress and will be recorded here.
 
 The replay uses the authors' code, so it cannot detect a mismatch between code and manuscript. The re-implementation shares the manuscript's external inputs (GRH, the Grenié–Molteni progression bound, the Lee–Nosal explicit bounds) and does not cover 43 ≤ log N < 189. Our own formalization follows a different route and is not a verification of theirs.
+
+**Marking convention for compared constants.** ↑ marks a lower bound (larger is tighter), ↓ an upper bound or a constant in one (smaller is tighter), and the tighter value is in bold. Both values are proven bounds, so the mark compares sharpness, not correctness. See the table in the Chinese section above.
