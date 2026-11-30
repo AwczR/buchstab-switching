@@ -23,10 +23,10 @@ This repository gives **full-range explicit versions of both forms of Chen's the
 | :--- | :--- | :--- |
 | Directory | [`k2/`](k2/README.md) | [`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md) (joint with Our Proof) |
 | Top-level theorem | `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh` | `TwinSections.twin_full_range_of_premises`, `TwinSections.chen_theorem_under_grh` |
-| Pieces | classical check for $N < 4\times10^{18}$ + full Lean for $N \ge 4\times10^{18}$ | twin-prime table for $x \le 10^{18}$ + 482 cells + Lean for $\log x \ge 4600$ |
+| Pieces | classical check for $N \lt  4\times10^{18}$ + full Lean for $N \ge 4\times10^{18}$ | twin-prime table for $x \le 10^{18}$ + 482 cells + Lean for $\log x \ge 4600$ |
 | Paper | [paper/k2](paper/k2/main.pdf) | [paper/twin](paper/twin/main.pdf) |
 
-GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean); both GRH statements are aligned with it verbatim. The Lean statement of Theorem A with $m>1$ is as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23).
+GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean); both GRH statements are aligned with it verbatim. The Lean statement of Theorem A with $m\gt 1$ is as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23).
 
 [K2 Package](k2/README.md) · [Top-Level Theorem](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [Manuscript PDF](paper/k2/main.pdf) · [v2 Verification Record](k2/reproduction-reports/v2-2026-11-29.md) · [Community Reproduction Guide](k2/reproduction-reports/README.md)
 
@@ -73,8 +73,8 @@ Verified lockfiles: [`k2/verification/v2/CHECKSUMS.md5`](k2/verification/v2/CHEC
 ## Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
 
 **Theorem.** For every real $x \ge 3$,
-$\bigl|\lbrace 2<p\le x: ~p \text{ prime}, ~p+2 \text{ squarefree}, ~\Omega(p+2)\le 2\rbrace\bigr| > 0.0059 \mathfrak S(2) x/(\log x)^2 \approx 0.004374 x/(\log x)^2$,
-where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
+$\bigl|\lbrace 2\lt p\le x: ~p \text{ prime}, ~p+2 \text{ squarefree}, ~\Omega(p+2)\le 2\rbrace\bigr| \gt  0.0059 \mathfrak S(2) x/(\log x)^2 \approx 0.004374 x/(\log x)^2$,
+where $\mathfrak S(2)=2e^{-\gamma}\prod_{p\gt 2}(1-(p-1)^{-2})=0.74130\ldots$
 **Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
 
 GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (statement matched by `isDefEq`). Pieces: a table of $\pi_2(10^k)$ for $x \le 10^{18}$; 482 cells on $47.4375 \le \log x \le 4600$ (twin port of the Our Proof Section 4 verifier); Lean 4 for $\log x \ge 4600$ (`TwinSections.twin_section_three_under_grh`).
@@ -82,11 +82,11 @@ GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (st
 
 ## Chen's theorem, both halves: original statement and our explicit versions
 
-**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67 x C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p>2}(1-(p-1)^{-2})\prod_{p>2, p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335 C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
+**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67 x C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p\gt 2}(1-(p-1)^{-2})\prod_{p\gt 2, p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335 C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
 
 **Explicit versions (this project and Our Proof; GRH from grh-lean):**
-- **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
-- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2<p\le x: ~p\text{ prime}, ~p+2\text{ squarefree}, ~\Omega(p+2)\le2\rbrace\bigr| > 0.0059 \mathfrak S(2) x/(\log x)^2\approx0.004374 x/(\log x)^2$.
+- **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1\lt m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
+- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2\lt p\le x: ~p\text{ prime}, ~p+2\text{ squarefree}, ~\Omega(p+2)\le2\rbrace\bigr| \gt  0.0059 \mathfrak S(2) x/(\log x)^2\approx0.004374 x/(\log x)^2$.
 - **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ## Contemporaneous Independent Work

@@ -27,10 +27,10 @@ N = p + m \qquad \bigl(p \text{ 为素数},\; m \text{ 为素数或两个素数�
 | :--- | :--- | :--- |
 | 目录 | [`k2/`](k2/README.md) | [`twin-ourproof/`](twin-ourproof/TWIN_README.md)、[`twin-cells/`](twin-cells/README.md)（与 Our Proof 联合） |
 | 顶层定理 | `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh` | `TwinSections.twin_full_range_of_premises`、`TwinSections.chen_theorem_under_grh` |
-| 构成 | $N < 4\times10^{18}$ 经典验证 + $N \ge 4\times10^{18}$ 全 Lean | $x \le 10^{18}$ 孪生素数表 + 482 格 + $\log x \ge 4600$ Lean |
+| 构成 | $N \lt  4\times10^{18}$ 经典验证 + $N \ge 4\times10^{18}$ 全 Lean | $x \le 10^{18}$ 孪生素数表 + 482 格 + $\log x \ge 4600$ Lean |
 | 论文 | [paper/k2](paper/k2/main.pdf) | [paper/twin](paper/twin/main.pdf) |
 
-GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两边的 GRH 陈述均与其逐字对齐）。定理 A 中 $m>1$ 的 Lean 陈述以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后为准；原始表述与对照见[第 4 节](#4-陈氏定理两部分陈景润原始表述与本项目的显式版本)。
+GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两边的 GRH 陈述均与其逐字对齐）。定理 A 中 $m\gt 1$ 的 Lean 陈述以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后为准；原始表述与对照见[第 4 节](#4-陈氏定理两部分陈景润原始表述与本项目的显式版本)。
 
 [K2 中文说明](k2/README.md) · [顶层定理源码](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [v2 开发机验收记录](k2/reproduction-reports/v2-2026-11-29.md) · [复现指南与 PR 模板](k2/reproduction-reports/README.md)
 
@@ -77,9 +77,9 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两�
 
 | 区间 | $\ln N$ 范围 | 证明模块与核心方法 | 前提 |
 | :--- | :--- | :--- | :--- |
-| $[4,  4 \times 10^{18})$ | $< 42.83$ | `External.SmallEvenPremise`（其中 $N < 200$ 已由 Lean 内核直接证毕） | 经典有限验证 |
+| $[4,  4 \times 10^{18})$ | $\lt  42.83$ | `External.SmallEvenPremise`（其中 $N \lt  200$ 已由 Lean 内核直接证毕） | 经典有限验证 |
 | $[4 \times 10^{18},  10^{1600}]$ | $[42.83,  3685]$ | `FiniteSlabs/` 精细有限区间切换桥（18 个精细分块、原生纯 GRH RvM/Schoenfeld 界 + 位掩码素数筛 + 常规与切换内核证书，含 264 个 rounded 分片） | 仅纯 GRH |
-| $[10^{1600},  10^{25000}]$ | $[3684,  57600]$ | `FiniteSlabs/CoarseLinearBridge.lean` 粗粒度线性筛桥（`551` 个单元，与精细段共同覆盖 `2,436` 个有限单元； $\mathrm{e}^{3684} < 10^{1600} < \mathrm{e}^{3685}$ 且 $10^{25000} < \mathrm{e}^{57600}$） | 仅纯 GRH |
+| $[10^{1600},  10^{25000}]$ | $[3684,  57600]$ | `FiniteSlabs/CoarseLinearBridge.lean` 粗粒度线性筛桥（`551` 个单元，与精细段共同覆盖 `2,436` 个有限单元； $\mathrm{e}^{3684} \lt  10^{1600} \lt  \mathrm{e}^{3685}$ 且 $10^{25000} \lt  \mathrm{e}^{57600}$） | 仅纯 GRH |
 | $[10^{25000},  \infty)$ | $\ge 57564.6$ | `TailPureGRH/EastTrackClosure.lean`（`chen_above_1e25000_pure_grh`，Bochner–Weil 与 Cesàro 显式公式 + 两阶段双线性筛 + 平滑 $B$-集色散，零外部文献公理） | 仅纯 GRH |
 
 ### 2. 同仓配套包
@@ -99,7 +99,7 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两�
 \bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},
 ```
 
-其中 $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$。
+其中 $\mathfrak S(2)=2e^{-\gamma}\prod_{p\gt 2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$。
 
 **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积（lean-eval 的 `chen_theorem`）。
 
@@ -129,13 +129,13 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
   ```math
   P_x(1,2) \ge \frac{0.67\,x\,C_h}{(\log x)^2}.
   ```
-  取 $h=2$ 即孪生素数部分，此时 $0.67 C_2^{\text{原文}} = 0.335 C_2$（$C_2 = 2\prod_{p>2}(1-(p-1)^{-2}) \approx 1.3203$）。
+  取 $h=2$ 即孪生素数部分，此时 $0.67 C_2^{\text{原文}} = 0.335 C_2$（$C_2 = 2\prod_{p\gt 2}(1-(p-1)^{-2}) \approx 1.3203$）。
 
 原始定理只对"充分大"的 $N$、$x$ 成立，没有给出具体门槛。
 
 **本项目与 Our Proof 的显式版本**（GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出）：
 
-- **定理 A（哥德巴赫部分）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1<m$ 的 Lean 陈述为准。）
+- **定理 A（哥德巴赫部分）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1\lt m$ 的 Lean 陈述为准。）
 - **定理 B（孪生素数部分）**　对一切实数 $x \ge 3$，
   ```math
   \bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.
@@ -257,10 +257,10 @@ This repository gives **full-range explicit versions of both forms of Chen's the
 | :--- | :--- | :--- |
 | Directory | [`k2/`](k2/README.md) | [`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md) (joint with Our Proof) |
 | Top-level theorem | `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh` | `TwinSections.twin_full_range_of_premises`, `TwinSections.chen_theorem_under_grh` |
-| Pieces | classical check for $N < 4\times10^{18}$ + full Lean for $N \ge 4\times10^{18}$ | twin-prime table for $x \le 10^{18}$ + 482 cells + Lean for $\log x \ge 4600$ |
+| Pieces | classical check for $N \lt  4\times10^{18}$ + full Lean for $N \ge 4\times10^{18}$ | twin-prime table for $x \le 10^{18}$ + 482 cells + Lean for $\log x \ge 4600$ |
 | Paper | [paper/k2](paper/k2/main.pdf) | [paper/twin](paper/twin/main.pdf) |
 
-GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean); both GRH statements are aligned with it verbatim. The Lean statement of Theorem A with $m>1$ is as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23).
+GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean); both GRH statements are aligned with it verbatim. The Lean statement of Theorem A with $m\gt 1$ is as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23).
 
 See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/reproduction-reports/v2-2026-11-29.md), [reproduction guide & PR template](k2/reproduction-reports/README.md), [MD5/SHA-256 lockfiles](k2/verification/v2/CHECKSUMS.md5), and the standalone [English README](README.en.md).
 
@@ -283,8 +283,8 @@ See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/re
 ### Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
 
 **Theorem.** For every real $x \ge 3$,
-$\bigl|\lbrace 2<p\le x: ~p \text{ prime}, ~p+2 \text{ squarefree}, ~\Omega(p+2)\le 2\rbrace\bigr| > 0.0059 \mathfrak S(2) x/(\log x)^2 \approx 0.004374 x/(\log x)^2$,
-where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
+$\bigl|\lbrace 2\lt p\le x: ~p \text{ prime}, ~p+2 \text{ squarefree}, ~\Omega(p+2)\le 2\rbrace\bigr| \gt  0.0059 \mathfrak S(2) x/(\log x)^2 \approx 0.004374 x/(\log x)^2$,
+where $\mathfrak S(2)=2e^{-\gamma}\prod_{p\gt 2}(1-(p-1)^{-2})=0.74130\ldots$
 **Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
 
 GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (statement matched by `isDefEq`). Pieces: a table of $\pi_2(10^k)$ for $x \le 10^{18}$; 482 cells on $47.4375 \le \log x \le 4600$ (twin port of the Our Proof Section 4 verifier); Lean 4 for $\log x \ge 4600$ (`TwinSections.twin_section_three_under_grh`).
@@ -292,11 +292,11 @@ GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (st
 
 ### Chen's theorem, both halves: original statement and our explicit versions
 
-**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67 x C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p>2}(1-(p-1)^{-2})\prod_{p>2, p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335 C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
+**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67 x C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p\gt 2}(1-(p-1)^{-2})\prod_{p\gt 2, p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335 C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
 
 **Explicit versions (this project and Our Proof; GRH from grh-lean):**
-- **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
-- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2<p\le x: ~p\text{ prime}, ~p+2\text{ squarefree}, ~\Omega(p+2)\le2\rbrace\bigr| > 0.0059 \mathfrak S(2) x/(\log x)^2\approx0.004374 x/(\log x)^2$.
+- **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1\lt m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
+- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2\lt p\le x: ~p\text{ prime}, ~p+2\text{ squarefree}, ~\Omega(p+2)\le2\rbrace\bigr| \gt  0.0059 \mathfrak S(2) x/(\log x)^2\approx0.004374 x/(\log x)^2$.
 - **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ### Contemporaneous Independent Work
