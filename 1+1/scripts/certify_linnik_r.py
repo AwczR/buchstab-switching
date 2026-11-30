@@ -30,7 +30,7 @@ Core v3 upgrades over v2 (K = 18 -> K = 12, saving 6 powers of 2 over v2 and 10 
    informational Lichtman K = 5 (C_1 = 6.7814).
 """
 
-from decimal import Decimal, localcontext, getcontext, ROUND_CEILING, ROUND_FLOOR, FloatOperation
+from decimal import Decimal, localcontext, getcontext, ROUND_CEILING, ROUND_FLOOR, FloatOperation, Inexact
 from fractions import Fraction
 
 # Arm strict zero-float trap globally
@@ -38,6 +38,28 @@ PREC = 40
 _CTX = getcontext()
 _CTX.prec = PREC
 _CTX.traps[FloatOperation] = True
+
+
+def _outward(op, a: Decimal) -> Decimal:
+    """Directed transcendental. Decimal.ln/exp/sqrt round to nearest whatever the context rounding
+    is, so an inexact result is moved one unit outward in the direction of the active context
+    (ROUND_CEILING -> up, ROUND_FLOOR -> down). Exact results are returned unchanged."""
+    rnd = getcontext().rounding
+    with localcontext() as ctx:
+        ctx.clear_flags()
+        v = op(a)
+        if not ctx.flags[Inexact]:
+            return v
+        if rnd == ROUND_CEILING:
+            return ctx.next_plus(v)
+        if rnd == ROUND_FLOOR:
+            return ctx.next_minus(v)
+        raise AssertionError("ln/exp/sqrt evaluated outside a directed-rounding context")
+
+
+def _oln(a: Decimal) -> Decimal: return _outward(Decimal.ln, a)
+def _oexp(a: Decimal) -> Decimal: return _outward(Decimal.exp, a)
+def _osqrt(a: Decimal) -> Decimal: return _outward(Decimal.sqrt, a)
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +129,7 @@ def ceil_sqrt(a: Decimal) -> Decimal:
     with localcontext() as c:
         c.prec = PREC
         c.rounding = ROUND_CEILING
-        return a.sqrt()
+        return _osqrt(a)
 
 
 def floor_sqrt(a: Decimal) -> Decimal:
@@ -115,7 +137,7 @@ def floor_sqrt(a: Decimal) -> Decimal:
     with localcontext() as c:
         c.prec = PREC
         c.rounding = ROUND_FLOOR
-        return a.sqrt()
+        return _osqrt(a)
 
 
 def ceil_ln(a: Decimal) -> Decimal:
@@ -123,7 +145,7 @@ def ceil_ln(a: Decimal) -> Decimal:
     with localcontext() as c:
         c.prec = PREC
         c.rounding = ROUND_CEILING
-        return a.ln()
+        return _oln(a)
 
 
 def floor_ln(a: Decimal) -> Decimal:
@@ -131,21 +153,21 @@ def floor_ln(a: Decimal) -> Decimal:
     with localcontext() as c:
         c.prec = PREC
         c.rounding = ROUND_FLOOR
-        return a.ln()
+        return _oln(a)
 
 
 def ceil_exp(a: Decimal) -> Decimal:
     with localcontext() as c:
         c.prec = PREC
         c.rounding = ROUND_CEILING
-        return a.exp()
+        return _oexp(a)
 
 
 def floor_exp(a: Decimal) -> Decimal:
     with localcontext() as c:
         c.prec = PREC
         c.rounding = ROUND_FLOOR
-        return a.exp()
+        return _oexp(a)
 
 
 def frac_ceil(f: Fraction) -> Decimal:
@@ -829,14 +851,14 @@ def bmor_N_up(const: AnalyticConstants, q_val: Decimal, T: Decimal) -> Decimal:
         five_sev = Decimal(5) / Decimal(7)
         Te = T if T >= five_sev else five_sev
         q_eff = q_val if q_val >= Decimal(3) else Decimal(3)
-        ell = (q_eff * (Te + Decimal(2)) / const.two_pi_lo).ln()
-        n_bmor = (Te / const.pi_lo) * (q_eff * Te / two_pi_e_lo).ln() + Decimal('0.22737') * ell + Decimal(2) * (Decimal(1) + ell).ln() - Decimal('0.25')
+        ell = _oln((q_eff * (Te + Decimal(2)) / const.two_pi_lo))
+        n_bmor = (Te / const.pi_lo) * _oln((q_eff * Te / two_pi_e_lo)) + Decimal('0.22737') * ell + Decimal(2) * _oln((Decimal(1) + ell)) - Decimal('0.25')
         if n_bmor < Decimal(0):
             n_bmor = Decimal(0)
         if T < Decimal(14):
             return n_bmor
         # Amberger (arXiv:2510.27444v5, Cor 2): 2*N_zeta(T) <= (T/pi)*ln(T/(2*pi*e)) + 0.194*ln(T) + 9.614
-        n_zeta = (T / const.pi_lo) * (T / two_pi_e_lo).ln() + Decimal('0.194') * T.ln() + Decimal('9.614')
+        n_zeta = (T / const.pi_lo) * _oln((T / two_pi_e_lo)) + Decimal('0.194') * _oln(T) + Decimal('9.614')
         return n_bmor if n_bmor >= n_zeta else n_zeta
 
 
@@ -890,14 +912,14 @@ def exact_Czero_mellin_div_lnq_tail(const: AnalyticConstants, lnq_lo: Decimal) -
             c.rounding = ROUND_CEILING
             five_sev = Decimal(5) / Decimal(7)
             Te = T if T >= five_sev else five_sev
-            ln_t2 = ((Te + Decimal(2)) / const.two_pi_lo).ln()
-            ln_te = (Te / two_pi_e_lo).ln()
+            ln_t2 = _oln(((Te + Decimal(2)) / const.two_pi_lo))
+            ln_te = _oln((Te / two_pi_e_lo))
             m_rat = Decimal(1) if ln_te <= 0 else Decimal(1) + ln_te / lnq_lo
             e_rat = Decimal(1) if ln_t2 <= 0 else Decimal(1) + ln_t2 / lnq_lo
             ell_lo = lnq_lo + ln_t2
-            res = (Te / const.pi_lo) * m_rat + Decimal('0.22737') * e_rat + Decimal(2) * (Decimal(1) + ell_lo).ln() / lnq_lo
+            res = (Te / const.pi_lo) * m_rat + Decimal('0.22737') * e_rat + Decimal(2) * _oln((Decimal(1) + ell_lo)) / lnq_lo
             if T >= Decimal(14):
-                z = (T / const.pi_lo) * ((T / two_pi_e_lo).ln() / lnq_lo) + (Decimal('0.194') * T.ln() + Decimal('9.614')) / lnq_lo
+                z = (T / const.pi_lo) * (_oln((T / two_pi_e_lo)) / lnq_lo) + (Decimal('0.194') * _oln(T) + Decimal('9.614')) / lnq_lo
                 if z > res:
                     res = z
             return res
@@ -948,16 +970,16 @@ def _enclose_gp_go_pair(const: AnalyticConstants, T: Decimal, U_cap: Decimal) ->
     with localcontext() as c:
         c.prec = 35
         c.rounding = ROUND_FLOOR
-        den_lo = (Decimal(1) + u * u).sqrt().sqrt()
+        den_lo = _osqrt(_osqrt((Decimal(1) + u * u)))
     with localcontext() as c:
         c.prec = 35
         c.rounding = ROUND_CEILING
-        den_hi = (Decimal(1) + u * u).sqrt().sqrt()
-        gp_hi = (-T * at_lo).exp() / den_lo
+        den_hi = _osqrt(_osqrt((Decimal(1) + u * u)))
+        gp_hi = _oexp((-T * at_lo)) / den_lo
     with localcontext() as c:
         c.prec = 35
         c.rounding = ROUND_FLOOR
-        gp_lo = (-T * at_hi).exp() / den_hi
+        gp_lo = _oexp((-T * at_hi)) / den_hi
 
     pt_lo = floor_mul(const.pi_lo, T)
     pt_hi = ceil_mul(const.pi_hi, T)
@@ -1027,14 +1049,14 @@ def _bmor_N_div_lnY_fn(const: AnalyticConstants, lnY_lo: Decimal, T: Decimal) ->
         two_pi_e_lo = const.two_pi_lo * const.e_lo
         five_sev = Decimal(5) / Decimal(7)
         Te = T if T >= five_sev else five_sev
-        ln_t2 = ((Te + Decimal(2)) / const.two_pi_lo).ln()
-        ln_te = (Te / two_pi_e_lo).ln()
+        ln_t2 = _oln(((Te + Decimal(2)) / const.two_pi_lo))
+        ln_te = _oln((Te / two_pi_e_lo))
         m_rat = Decimal('0.5') if ln_te <= 0 else Decimal('0.5') + ln_te / lnY_lo
         e_rat = Decimal('0.5') if ln_t2 <= 0 else Decimal('0.5') + ln_t2 / lnY_lo
         ell_lo = Decimal('0.5') * lnY_lo + ln_t2
-        res = (Te / const.pi_lo) * m_rat + Decimal('0.22737') * e_rat + Decimal(2) * (Decimal(1) + ell_lo).ln() / lnY_lo
+        res = (Te / const.pi_lo) * m_rat + Decimal('0.22737') * e_rat + Decimal(2) * _oln((Decimal(1) + ell_lo)) / lnY_lo
         if T >= Decimal(14):
-            z = (T / const.pi_lo) * ((T / two_pi_e_lo).ln() / lnY_lo) + (Decimal('0.194') * T.ln() + Decimal('9.614')) / lnY_lo
+            z = (T / const.pi_lo) * (_oln((T / two_pi_e_lo)) / lnY_lo) + (Decimal('0.194') * _oln(T) + Decimal('9.614')) / lnY_lo
             if z > res:
                 res = z
         return res
@@ -1654,8 +1676,8 @@ def certify_prop52_explicit_net(const: AnalyticConstants) -> tuple:
             if V_hi <= zero:
                 lcosh_hi = zero
             else:
-                sv = V_hi.sqrt()
-                lcosh_hi = ((sv.exp() + (-sv).exp()) / two).ln()
+                sv = _osqrt(V_hi)
+                lcosh_hi = _oln(((_oexp(sv) + _oexp((-sv))) / two))
             c.rounding = ROUND_FLOOR
             return lin_lo - lcosh_hi
 
@@ -1712,14 +1734,14 @@ def certify_prop52_explicit_net(const: AnalyticConstants) -> tuple:
             u = xm * xm + ym * ym
             if u > Decimal('0.995'):
                 c.rounding = ROUND_CEILING
-                rad = u.sqrt()
+                rad = _osqrt(u)
                 xm_p = xm / rad
                 ym_p = ym / rad
                 cand = (s_mid, zero) if xm_p > Decimal('0.90') else ((rho + Decimal('0.35')) / (one - xm_p) * (xm_p - one), (rho + Decimal('0.35')) / (one - xm_p) * ym_p)
             else:
                 u_eff = max(u, Decimal('0.1'))
                 c.rounding = ROUND_FLOOR
-                den = (u_eff * max(one - xm, Decimal('0.01')) * max(one - u_eff, Decimal('0.005'))).sqrt()
+                den = _osqrt((u_eff * max(one - xm, Decimal('0.01')) * max(one - u_eff, Decimal('0.005'))))
                 c.rounding = ROUND_CEILING
                 fac = (const.sqrt2_hi * s_mid) / den
                 cand = (fac * (xm - u_eff), fac * ym)
@@ -2011,9 +2033,9 @@ def build_fejer3_transfer_sweep_int(const: AnalyticConstants, B: int,
                 ctx.prec = 30
                 ctx.rounding = ROUND_CEILING
                 half = Decimal('0.5')
-                w13_int = [int((half * (t * w13_f * ch).exp() * SCALE_D).to_integral_value(rounding=ROUND_CEILING)) for ch in cos_up]
-                w23_int = [int((half * (t * w23_f * ch).exp() * SCALE_D).to_integral_value(rounding=ROUND_CEILING)) for ch in cos_up]
-                w1_int = [int((half * (t * ch).exp() * SCALE_D).to_integral_value(rounding=ROUND_CEILING)) for ch in cos_up]
+                w13_int = [int((half * _oexp((t * w13_f * ch)) * SCALE_D).to_integral_value(rounding=ROUND_CEILING)) for ch in cos_up]
+                w23_int = [int((half * _oexp((t * w23_f * ch)) * SCALE_D).to_integral_value(rounding=ROUND_CEILING)) for ch in cos_up]
+                w1_int = [int((half * _oexp((t * ch)) * SCALE_D).to_integral_value(rounding=ROUND_CEILING)) for ch in cos_up]
 
             # 1. Dyadic run-length excluded Fejer-3 DP for L in [L_min, L_pure - 1]
             #    Single sweep: step 1 (1/3), step 2 (2/3), steps 3..L_pure-3 (1);
