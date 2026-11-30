@@ -76,7 +76,7 @@ $$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)
 
 ## 同期独立工作致敬
 
-我们在此诚挚地致敬由 **Zihao Shen** 与 **Nero Ziyu Li** 牵头的 **Our Proof** 团队——其项目 **[The-global-1-plus-2-Goldbach-conjecture](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture)**（项目主页：[our-proof.com/goldbach](https://our-proof.com/goldbach)）是与本项目同期独立开展的纯 GRH 全局 $1+2$ 研究工作。此外，本项目成员已对其所声称的证明链条，外部引理和数值证书进行了严格的独立重放和验证，结论为正确，在此，笔者由衷地向他们表示祝贺！
+我们在此诚挚地致敬由 **Zihao Shen** 与 **Nero Ziyu Li** 牵头的 **Our Proof** 团队——其项目 **[The-global-1-plus-2-Goldbach-conjecture](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture)**（项目主页：[our-proof.com/goldbach](https://our-proof.com/goldbach)）是与本项目同期独立开展的纯 GRH 全局 $1+2$ 研究工作。此外，本项目成员已对其所声称的证明链条，外部引理和数值证书进行**了严格的独立重放和验证**，结论为**正确**，在此，笔者由衷地向他们表示祝贺！
 
 尤为难得的是，**Our Proof 同为华人研究团队**。在陈氏定理提出 60 周年（1966–2026）这一值得铭记的年份里，两支独立的华人研究团队不约而同地从各自独立的技术路线出发，将广义黎曼猜想下的陈氏 $1+2$ 定理推进至全体偶数。科学的进步离不开彼此独立的探索与交叉印证，我们诚挚鼓励所有读者同时研读、比较并交叉检验两项独立工作的数学思路与验证细节。我们也将积极探讨合作并行的可能性，共同推进
 
