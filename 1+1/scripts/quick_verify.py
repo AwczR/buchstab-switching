@@ -134,7 +134,7 @@ def verify_lean_data_exact() -> list[str]:
     for token in [
         "All-Range Explicit Certification: K = 12 (Fejer-3 a=1/5, c=101/800, Strict Group-1)",
         "Worst finite slab across ALL L in [71, 139]: L=71, margin >= 0.0255 PASS",
-        "Collatz-Wielandt max growth/step <= 0.985001",
+        "Collatz-Wielandt max growth/step <= 0.985000",
         "L >= 140 uniform (d*=8): xmax<=0.800, H0<=0.06455, vA_tail<=0.2405, lhs >= 1.0000 > rhs <= 0.8755 (margin >= 0.1245) PASS",
         "Pure Effective GRH K=6",
         "ALL ASSERTIONS PASSED WITH EXIT CODE 0.",

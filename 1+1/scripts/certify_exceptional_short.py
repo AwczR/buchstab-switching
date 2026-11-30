@@ -56,7 +56,7 @@ ANALYTIC ARCHITECTURE (v3):
      * Exact swapped-integral prime-power L^2 bounds split into k = 2 and k >= 3 + exact trivial-zero L^2 bound.
 """
 
-from decimal import Decimal, localcontext, getcontext, ROUND_CEILING, ROUND_FLOOR, FloatOperation
+from decimal import Decimal, localcontext, getcontext, ROUND_CEILING, ROUND_FLOOR, FloatOperation, Inexact
 from fractions import Fraction
 
 # ---------------------------------------------------------------------------
@@ -66,6 +66,28 @@ PREC = 40
 _ctx = getcontext()
 _ctx.prec = PREC
 _ctx.traps[FloatOperation] = True
+
+
+def _outward(op, a: Decimal) -> Decimal:
+    """Directed transcendental. Decimal.ln/exp/sqrt round to nearest whatever the context rounding
+    is, so an inexact result is moved one unit outward in the direction of the active context
+    (ROUND_CEILING -> up, ROUND_FLOOR -> down). Exact results are returned unchanged."""
+    rnd = getcontext().rounding
+    with localcontext() as ctx:
+        ctx.clear_flags()
+        v = op(a)
+        if not ctx.flags[Inexact]:
+            return v
+        if rnd == ROUND_CEILING:
+            return ctx.next_plus(v)
+        if rnd == ROUND_FLOOR:
+            return ctx.next_minus(v)
+        raise AssertionError("ln/exp/sqrt evaluated outside a directed-rounding context")
+
+
+def _oln(a: Decimal) -> Decimal: return _outward(Decimal.ln, a)
+def _oexp(a: Decimal) -> Decimal: return _outward(Decimal.exp, a)
+def _osqrt(a: Decimal) -> Decimal: return _outward(Decimal.sqrt, a)
 
 
 def d_ceil(fn) -> Decimal:
@@ -90,12 +112,12 @@ def cadd(a: Decimal, b: Decimal) -> Decimal: return d_ceil(lambda: a + b)
 def fadd(a: Decimal, b: Decimal) -> Decimal: return d_floor(lambda: a + b)
 def csub(a: Decimal, b: Decimal) -> Decimal: return d_ceil(lambda: a - b)
 def fsub(a: Decimal, b: Decimal) -> Decimal: return d_floor(lambda: a - b)
-def csqrt(a: Decimal) -> Decimal: assert a >= 0; return d_ceil(lambda: a.sqrt())
-def fsqrt(a: Decimal) -> Decimal: assert a >= 0; return d_floor(lambda: a.sqrt())
-def cln(a: Decimal) -> Decimal: assert a > 0; return d_ceil(lambda: a.ln())
-def fln(a: Decimal) -> Decimal: assert a > 0; return d_floor(lambda: a.ln())
-def cexp(a: Decimal) -> Decimal: return d_ceil(lambda: a.exp())
-def fexp(a: Decimal) -> Decimal: return d_floor(lambda: a.exp())
+def csqrt(a: Decimal) -> Decimal: assert a >= 0; return d_ceil(lambda: _osqrt(a))
+def fsqrt(a: Decimal) -> Decimal: assert a >= 0; return d_floor(lambda: _osqrt(a))
+def cln(a: Decimal) -> Decimal: assert a > 0; return d_ceil(lambda: _oln(a))
+def fln(a: Decimal) -> Decimal: assert a > 0; return d_floor(lambda: _oln(a))
+def cexp(a: Decimal) -> Decimal: return d_ceil(lambda: _oexp(a))
+def fexp(a: Decimal) -> Decimal: return d_floor(lambda: _oexp(a))
 def fceil(f: Fraction) -> Decimal: return cdiv(Decimal(f.numerator), Decimal(f.denominator))
 def ffloor(f: Fraction) -> Decimal: return fdiv(Decimal(f.numerator), Decimal(f.denominator))
 
