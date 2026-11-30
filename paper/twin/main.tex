@@ -1,0 +1,331 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\definecolor{linkblue}{HTML}{1A4B8C}
+\definecolor{codebg}{HTML}{F7F8FA}
+\definecolor{codeframe}{HTML}{D8DEE9}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={An explicit twin-prime Chen theorem under Dirichlet GRH, formalized in Lean 4},
+  pdfsubject={11N36, 11N05, 68V20}}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={theorem,lemma,def,noncomputable,structure,where,by,import,open,namespace,end,Prop,fun,exact},
+  sensitive=true, morecomment=[l]{--}, morecomment=[s]{/-}{-/}, morestring=[b]"}
+\lstset{language=Lean4,basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{codeframe},mathescape=true,columns=fullflexible,
+  keywordstyle=\bfseries,breaklines=true,xleftmargin=4pt,xrightmargin=4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sg}{\mathfrak{S}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% -----------------------------------------------------------------------------
+% DRAFT. Author list and order to be confirmed by all authors before release.
+% -----------------------------------------------------------------------------
+\title{An explicit twin-prime Chen theorem under Dirichlet GRH,\\ formalized in Lean~4}
+\author{
+Zhengwang Luo\thanks{Million Youth's Goldbach Organization.}
+\and Xidan Song\footnotemark[1]
+\and Nero Ziyu Li\thanks{Our Proof Project; Imperial College London.}
+\and Zihao Shen\thanks{Our Proof Project; University of Oxford.}
+\and Contributors from Million Youth's Goldbach Organization\\ and the Our Proof Project
+}
+\date{Draft, 30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1973 Chen proved that there are infinitely many primes $p$ for which $p+2$ has at most two prime factors, and that their number up to $x$ is $\gg x/(\log x)^2$ for all sufficiently large $x$. No explicit threshold for this twin-prime half of Chen's theorem appears in the literature. Assuming the Generalized Riemann Hypothesis for Dirichlet $L$-functions, we prove that for every real $x$ with $\log x\ge 4600$,
+\[
+\#\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\}\;>\;0.0059\,\Sg(2)\,\frac{x}{(\log x)^2},
+\]
+where $\Sg(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$. The proof is a complete Lean~4 formalization that uses only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}, with GRH entering as an explicit hypothesis. As a corollary we obtain, in Lean, the statement \code{chen\_theorem} of the lean-eval benchmark under GRH. The argument adapts the Section~3 tail of the global $1+2$ proof of Li and Shen~\cite{OurProof2026} to the shift $p\mapsto p+2$, by separating the two roles that the even number $N$ plays there. We also report two numerical certificates, outside Lean, that lower the threshold to $\log x\ge 190$ for existence.
+\end{abstract}
+
+\noindent\textbf{MSC 2020.} 11N36, 11N05, 11P32, 68V20.
+
+\tableofcontents
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Chen's theorem~\cite{Chen1966,Chen1973} has two halves. The first says that every sufficiently large even integer is a prime plus a $P_2$, a number with at most two prime factors counted with multiplicity. The second says that there are infinitely many primes $p$ with $p+2=P_2$. Quantitatively, Chen showed
+\begin{equation}\label{eq:chen}
+\pi_{1,2}(x):=\#\{p\le x:\ p+2=P_2\}\;\ge\;0.335\,C_2\,\frac{x}{(\log x)^2}\qquad(x\ge x_0),
+\end{equation}
+with $C_2=2\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=1.3203\ldots$ the twin-prime constant of Hardy and Littlewood~\cite{HardyLittlewood1923}. The constant $0.335$ has since been raised many times, for example to $1.104$ by Wu~\cite{Wu2004}, and most recently to $1.2759$ by Runbo Li~\cite{RunboLi2024}, who also lists the intermediate records. In every case $x_0$ is ineffective or not computed.
+
+For the Goldbach half there is now an explicit literature: Yamada~\cite{Yamada2015}, Bordignon, Johnston and Starichkova~\cite{BordignonJohnstonStarichkova2025} ($N>\exp\exp 32.7$), Bordignon and Starichkova under GRH~\cite{BordignonStarichkova2022}, and Johnston and Starichkova for all even $N$ with a larger number of prime factors~\cite{JohnstonStarichkova2022}. Under Dirichlet GRH, two groups recently gave the global $1+2$ statement for every even $N\ge4$: Li and Shen~\cite{OurProof2026}, and Luo, Song and collaborators~\cite{BuchstabSwitchingK2}. We found no explicit version of the twin-prime half.
+
+The present paper fills this gap in the same style. Our main result is fully formalized; the inputs that are not formalized are confined to the lower-range certificates of Section~\ref{sec:lower}.
+
+\subsection{Main results}
+
+For real $x$ let
+\[
+T(x):=\#\{\,p\le x:\ p>2 \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le2\,\}.
+\]
+Every $p$ counted by $T(x)$ has $p+2$ prime or a product of two distinct primes. Put
+\[
+\Sg(2):=2e^{-\gamma}\prod_{p>2}\Bigl(1-\frac{1}{(p-1)^2}\Bigr)=e^{-\gamma}C_2=0.741308\ldots
+\]
+This is the quantity $U_N$ of~\cite{OurProof2026} at $N=2$. The local factor $\prod_{p\mid N,\,p>2}(p-1)/(p-2)$ is then empty, so $\Sg(2)$ is the smallest value $U_N$ takes over even $N$.
+
+\begin{theorem}[Lean: \code{TwinSections.twin\_section\_three\_under\_grh}]\label{thm:main}
+Assume GRH for Dirichlet $L$-functions. For every real $x$ with $\log x\ge4600$,
+\[
+T(x)\;>\;0.0059\,\Sg(2)\,\frac{x}{(\log x)^2}\;\approx\;0.004374\,\frac{x}{(\log x)^2}.
+\]
+\end{theorem}
+
+\begin{corollary}[Lean: \code{TwinSections.twin\_chen\_exists\_under\_grh}]\label{cor:exists}
+Assume GRH. For every $x\ge e^{4600}$ there is a prime $2<p\le x$ such that $p+2$ is a prime or a product of two distinct primes.
+\end{corollary}
+
+\begin{corollary}[Lean: \code{TwinSections.chen\_theorem\_under\_grh}]\label{cor:inf}
+Assume GRH. The set $\{p:\ p \text{ prime},\ p+2 \text{ prime or a product of two primes}\}$ is infinite.
+\end{corollary}
+
+Corollary~\ref{cor:inf} is stated verbatim in the form of the lean-eval benchmark problem \code{chen\_theorem}~\cite{LeanEval}:
+\begin{lstlisting}
+def HasAtMostTwoPrimeFactors (n : $\N$) : Prop :=
+  ($\exists$ a : $\N$, a.Prime $\wedge$ n = a) $\vee$ $\exists$ a b : $\N$, a.Prime $\wedge$ b.Prime $\wedge$ n = a * b
+
+theorem chen_theorem_under_grh (grh : ChenSections.GeneralizedRiemannHypothesis) :
+    {p : $\N$ | p.Prime $\wedge$ HasAtMostTwoPrimeFactors (p + 2)}.Infinite
+\end{lstlisting}
+The hypothesis \code{GeneralizedRiemannHypothesis} is the one of~\cite{OurProof2026}: Mathlib's \code{RiemannHypothesis} together with the statement that every zero of a primitive Dirichlet $L$-function in the open critical strip has real part $1/2$.
+
+\begin{remark}[Removing the hypothesis]\label{rem:unconditional}
+Li and Shen discharge the same hypothesis with the Lean proof of RH and of GRH for Dirichlet $L$-functions in~\cite{GRHLean2026}, based on Alp\"oge's argument. The same entry point applies verbatim to Theorem~\ref{thm:main} and its corollaries. The combined build is in progress; see Section~\ref{sec:lean}.
+% TODO(build): replace the last sentence once TwinSections.CheckedUpstream is built and audited.
+\end{remark}
+
+Comparing with~\eqref{eq:chen}, the constant in Theorem~\ref{thm:main} is $0.0059\,\Sg(2)=0.0059\,e^{-\gamma}C_2\approx 0.0033\,C_2$, about one hundredth of Chen's $0.335\,C_2$. In exchange the threshold is explicit and the proof is machine-checked.
+
+\subsection{Lower thresholds (numerical certificates)}
+
+Two certificates outside Lean lower the threshold for existence. They are described in Section~\ref{sec:lower}, together with the inputs they take from the even-$N$ setting.
+
+\begin{itemize}[leftmargin=1.5em]
+\item A float-interval ray certificate shows that a Chen-type switching weight for the twin problem is positive for every $x$ with $\log x\ge190$.
+\item An exact-rational certificate (no floating point) proves the premise of a separate Lean~4.36 reduction for $x\ge10^{287}$. Under GRH that reduction gives a prime $p<x$ with $p\ge\lfloor c\,x/(\log_2x+1)^2\rfloor$ and $\Omega(p+2)\le2$.
+\end{itemize}
+
+\subsection{Contributions and credit}
+
+The analytic engine of Theorem~\ref{thm:main} is the Section~3 argument and Lean development of Li and Shen~\cite{OurProof2026}. Their 186-module, roughly 23{,}600-line proof of the tail $\log N\ge4600$ is reused unchanged. Our contribution is the observation in Section~\ref{sec:roles} that their proof factors through the two roles of $N$, together with an 18-module, 2{,}181-line Lean library \code{TwinSections} that reassembles it for the shift $p+2$. The lower-range certificates come from the switching machinery of~\cite{BuchstabSwitchingK2}.
+
+% =============================================================================
+\section{The two roles of \texorpdfstring{$N$}{N}}
+\label{sec:roles}
+
+In the Goldbach tail of~\cite{OurProof2026} a single even integer $N$ enters every definition. Reading the Lean development line by line, every occurrence falls into one of two roles.
+
+\begin{description}[leftmargin=1.5em]
+\item[Shift role.] Conditions $p\nmid N$ and $(m,N)=1$, residues $N\bmod d$, the complement $N-p$, and the singular series $U_N$. These describe the arithmetic of the sifted sequence.
+\item[Length role.] Ranges $[1,N)$, $L=\log N$, $\sqrt N$, the cutoffs $z=N^{0.089}$ and $y=N^{1/3}$ with $y^3=N$, and the bound $Y\le N$ on character windows. These describe only the size of the sequence.
+\end{description}
+
+For the twin problem the sifted sequence is $\mathcal A=\{p+2:\ 2<p\le x\}$. Its local densities are those of $N=2$: the sieve primes are the odd primes, the density is $g(p)=1/(p-1)$, and the singular series is $U_2=\Sg(2)$. Its length is $x$. Hence:
+
+\begin{itemize}[leftmargin=1.5em]
+\item lemmas that use $N$ only in the shift role are reused with $N:=2$ (Rosser weights, their support and mass, the Euler product factorization, the character projection with residue~$2$);
+\item lemmas that use $N$ only in the length role are reused with $N:=X$, where $X:=\lfloor x\rfloor+3$, so that $p+2<X$ and $y^3=X$ exceeds every element of $\mathcal A$;
+\item only objects that mix the two roles are redefined.
+\end{itemize}
+
+Of the 186 modules in the closure of the tail, 132 do not mention $N$ at all: the explicit formulas for $\zeta$ and for primitive $L$-functions, the large sieve, the prime number theorem and Mertens estimates, and the Rosser-weight numerics. Most of the rest are reused by one of the two instantiations. The mixed objects that we rewrote are: the counted set, the survivors $m=p+2$, the switched triples $qrs-2$, the progressions $p\equiv-2\pmod d$, the rectangle columns with residue~$2$, the closed-end character windows with endpoint $X$, and the final assembly.
+
+Two simplifications occur. The deletion cost $\omega(N)\le2\log N$ becomes $1$, since only the prime $2$ is removed. The special cases ``$N$ prime'' and ``$N-ab<0$'' disappear. The one technical point is that the residue $-2$ is not a natural number. For odd $d\ge3$ we use the residue $d-2$, which agrees with $-2$ in $\mathbb Z/d\mathbb Z$.
+
+% =============================================================================
+\section{The sieve inequality}
+\label{sec:sieve}
+
+Fix $x$ with $\log x\ge4600$ and put $X=\lfloor x\rfloor+3$, $L=\log X$, $z=X^{0.089}$, $y=X^{1/3}$. Let $\mathcal A$ be the set of $m=p+2$ with $p>2$ prime and $m<X$. Let $\mathcal B$ be the set of $qrs-2$ with primes $z\le q<y\le r\le s$, $qrs<X$, and $qrs-2$ prime. Sifting is by odd primes, with strict cutoffs.
+
+\begin{lemma}[Lean: \code{TwinSections.twin\_chen\_sieve\_count}]\label{lem:chen}
+\[
+T(x)\;\ge\;S(\mathcal A,z)-\tfrac12\sum_{z\le q<y}S(\mathcal A_q,z)-\tfrac12S(\mathcal B,y)-\frac{2X}{z}-y-1.
+\]
+\end{lemma}
+
+The proof is the Goldbach one with $N-p$ replaced by $p+2$. A survivor $m$ receives weight $1-\tfrac12\#\{q\mid m:\ z\le q<y\}$. Non-squarefree survivors are divisible by $k^2$ with $k\ge z$, which costs at most $2X/z$. A squarefree survivor with at least three prime factors has one below $y$ because $y^3=X>m$. If it has exactly one, the survivor corresponds to an element of $\mathcal B$, by the switching map $m=qrs\leftrightarrow p=qrs-2$. If it has two or more, its weight is non-positive. The terms $y+1$ cover $p<y$.
+
+\subsection{Main terms}
+
+Write $\Theta=\Sg(2)X/L^2$. With the Rosser weights of~\cite{OurProof2026} at levels $D_1=D_2=X^{0.4786}$ and $D_3=X^{0.474}$, the three branches have the main terms of Table~\ref{tab:main}, in units of~$\Theta$.
+
+\begin{table}[ht]
+\centering
+\caption{Main terms and error budgets in units of $\Theta=\Sg(2)X/L^2$ at $L\ge4600$. The values are those of~\cite{OurProof2026}, Section~3. They carry over unchanged, as explained below.}
+\label{tab:main}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Term & Value \\
+\midrule
+Lower bound for $S(\mathcal A,z)$ & $11.2273$ \\
+Upper bound for $\tfrac12\sum_q S(\mathcal A_q,z)$ (main) & $9.0704$ \\
+Upper bound for $\tfrac12 S(\mathcal B,y)$ (main) & $2.1090$ \\
+Ordinary progression error & $0.0402$ \\
+Rectangle (switched) error & $0.000007$ \\
+Residual $2X/z+y+1$ & $<3\cdot10^{-7}$ \\
+\midrule
+Net & $>0.00769$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These constants do not depend on the shift. The sieve product satisfies $V(z)=(1\pm10^{-10})\,\Sg(2)/\log z$, and the switched sieve uses the same product at $y$, so the factor $\Sg(2)$ is common to all three branches. What remains depends only on the exponents $0.089$, $1/3$, $0.4786$, $0.474$ and on the Rosser functions, all of which belong to the length role.
+
+\subsection{Error terms}
+
+The error budgets of~\cite{OurProof2026} use the singular series only through the inequality $U_N>0.74$. For the twin problem $U_2=0.741308\ldots>0.74$. This is the tightest case, since $U_N\ge U_2$ for every even $N$. The most delicate inequality,
+\[
+1.5\cdot0.305\cdot4.4=2.0130\;\le\;0.74\cdot67.8\cdot0.0402=2.0169,
+\]
+therefore holds for the twin problem as it does for Goldbach. The GRH inputs, namely the integrated $\psi$ bound and the bounds $\|\sum_{p\le x}\chi(p)\|\le4.1\sqrt x\log x$ and $5\sqrt x\log x$ for primitive $\chi$, are independent of $N$ and are used as they are.
+
+\subsection{From \texorpdfstring{$X$}{X} to \texorpdfstring{$x$}{x}}
+
+Table~\ref{tab:main} gives $T(x)>0.0076\,\Theta$. Replacing $X$ by $x$ in $\Theta$ and $L$ costs a relative factor $1+O(1/x)$, which is absorbed by the margin between $0.00769$ and $0.0059$ (Lean: \code{TwinSections.scale\_mono}, \code{twin\_upper\_of\_nat}). This proves Theorem~\ref{thm:main}.
+
+For Corollary~\ref{cor:inf}, since $e^L/L^2\ge L/27$ the bound of Theorem~\ref{thm:main} is unbounded along $x=e^L$ (Lean: \code{exp\_div\_sq\_ge}, \code{infinite\_of\_twinUpper}).
+
+% =============================================================================
+\section{The Lean formalization}
+\label{sec:lean}
+
+\subsection{Environment and audit}
+
+The development lives in the directory \code{twin-ourproof/} of~\cite{BuchstabSwitchingK2}, branch \code{feat/twin-chen}. It is a copy of Li and Shen's \code{section-2-3-lean} (commit \code{d5de7d8}, Lean~4.35.0, Mathlib \code{56a0058}) with the new library \code{TwinSections/} added. Their \code{ChenSections/} is not modified. We reproduced their build of \code{ChenSections} independently before adding our modules.
+
+\begin{lstlisting}
+lake exe cache get
+lake build ChenSections TwinSections
+#print axioms TwinSections.twin_section_three_under_grh
+-- [propext, Classical.choice, Quot.sound]
+#print axioms TwinSections.chen_theorem_under_grh
+-- [propext, Classical.choice, Quot.sound]
+\end{lstlisting}
+
+The development contains no \code{sorry} and no \code{native\_decide}, so the axiom \code{Lean.ofReduceBool} does not appear.
+
+\subsection{Module map}
+
+\begin{table}[ht]
+\centering
+\caption{The \code{TwinSections} library (18 modules, 2{,}181 lines).}
+\label{tab:modules}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll@{}}
+\toprule
+Module & Content \\
+\midrule
+\code{Statement} & $T(x)$, \code{HasAtMostTwoPrimeFactors}, \code{TwinUpperProposition} \\
+\code{SupportDefs}, \code{Support} & survivors $p+2$, switched triples $qrs-2$, Lemma~\ref{lem:chen} \\
+\code{OrdinaryDefs}, \code{OrdinaryProof}, \code{OrdinaryAP} & progressions $p\equiv-2\ (\mathrm{mod}\ d)$, AP error from GRH \\
+\code{OrdinaryBranch}, \code{OrdinaryAssembly} & ordinary branch with $U=\Sg(2)$ \\
+\code{SwitchedDefs}, \code{SwitchedRect}, \code{SwitchedConductor} & rectangles with residue $2$, primitive reduction \\
+\code{SwitchedProduct}, \code{SwitchedAssembly}, \code{SwitchedFinal} & switched branch \\
+\code{Assembly}, \code{UpperBranchComplete} & cutoffs, residual, $X\to x$ \\
+\code{Corollaries}, \code{Final} & Theorem~\ref{thm:main}, Corollaries~\ref{cor:exists}--\ref{cor:inf} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{The unconditional entry point}
+
+Li and Shen's \code{ChenSections.CheckedUpstream} instantiates \code{GeneralizedRiemannHypothesis} from the theorems \code{riemannHypothesis} and \code{LFunction\_eq\_zero\_re\_of\_isPrimitive} of~\cite{GRHLean2026} (commit \code{72fead1}). An independent reproduction checked that these upstream statements are definitionally equal to the fields of the hypothesis. The twin entry point is one line per theorem:
+\begin{lstlisting}
+theorem chen_theorem : {p : $\N$ | p.Prime $\wedge$ HasAtMostTwoPrimeFactors (p + 2)}.Infinite :=
+  chen_theorem_under_grh ChenSections.manuscript_grh
+\end{lstlisting}
+% TODO(build): report build time and #print axioms for TwinSections.CheckedUpstream.
+Building it requires compiling~\cite{GRHLean2026}: 796 files in its compact edition, which takes one to two hours on 12 cores according to its authors. That build is in progress.
+
+% =============================================================================
+\section{Lower thresholds}
+\label{sec:lower}
+
+The tail $\log x\ge4600$ is fixed by the uniform choice of cutoffs in Section~\ref{sec:sieve}. To cover smaller $x$ we use the switching machinery of~\cite{BuchstabSwitchingK2} and of the ray tools developed alongside it. The results in this section are numerical certificates, not Lean proofs. They use the inputs listed in Section~\ref{sec:assumptions}.
+
+\subsection{Float-interval ray from \texorpdfstring{$\log x=190$}{log x = 190}}
+
+We sift the weighted sequence $\Lambda(n)(1-n/x)$, $n\le x$, shifted by $+2$. Three changes adapt the even-$N$ tools:
+\begin{enumerate}[leftmargin=1.5em]
+\item On the ordinary side, the GRH progression bound $\sqrt x\,(\max(6.254,\,0.5375\log d)+L/800)$ is uniform in the residue class, so it applies to $-2\bmod d$ unchanged.
+\item On the switched side, the principal mass is bounded from below by
+\[
+\frac{1}{T^2}\sum_{p\le T}(T-p)\Bigl(1-\frac{\log(T/p)}{L}\Bigr),
+\]
+using $\theta(x)=x+O(\sqrt x\log^2x/25)$ and partial summation. This was checked against exact prime sums at $\log T=15,16,17$.
+\item The switched weight $W(t)=(1-t+2/x)_+(1+\log t/L)$ has a Mellin transform decaying like $|\tau|^{-2}$. This shrinks the switched remainder by a factor of about five compared with the delta-smoothed cut used for even $N$.
+\end{enumerate}
+The certificate consists of 25 contiguous hybrid segments covering $190\le\log x\le318.43$ and a uniform ray for $\log x\ge310$. All are evaluated in interval arithmetic with outward rounding. The smallest net value, $+2.4\cdot10^{-5}$, occurs at $\log x=194.80$. Below $190$ the net is negative with the current parameters, at about $-0.0011$ at $\log x=188$.
+
+\subsection{Exact-rational certificate and the Lean~4.36 reduction}
+
+The library \code{BuchstabSwitchingTwin} (Lean~4.36, Mathlib \code{fc4f59e5}, 1{,}586 lines) ports the switching engine of~\cite{BuchstabSwitchingK2} to $p+2$. Its theorem \code{twin\_chen\_explicit\_of\_premise} says: under GRH, if the switching balance exceeds $c\,x/(\lfloor\log_2x\rfloor+1)^2$ for all $x\ge X_0$ (the premise \code{TwinRayEnclosurePremise}), then every $x\ge X_0$ has a prime $p<x$ with $p\ge\lfloor c\,x/(\log_2x+1)^2\rfloor$ and $\Omega(p+2)\le2$. A Python certifier that uses only exact decimal and rational arithmetic, mirroring the one for even $N$, verifies the premise for $x\ge10^{287}$.
+
+\subsection{Inputs taken from the even-\texorpdfstring{$N$}{N} setting}
+\label{sec:assumptions}
+
+The following inputs are used in this section but not re-derived for the twin shift:
+\begin{itemize}[leftmargin=1.5em]
+\item the explicit-formula constants of the progression bounds, which are uniform in the reduced residue class and are taken for the class $-2\bmod d$;
+\item in the exact-rational certificate, the dispersion remainder of the switched set, $9/500$, taken from the even-$N$ case. The even-$N$ argument bounds sums of $\chi(p_1p_2p_3)\overline\chi(N)$, and the twin case replaces $\overline\chi(N)$ by $\overline\chi(2)$, which has the same modulus.
+\end{itemize}
+Turning these certificates into Lean proofs, and closing the remaining range $\log x<190$ by direct computation and intermediate cells, is the subject of ongoing work.
+
+% =============================================================================
+\section{Reproduction}
+\label{sec:repro}
+
+\begin{itemize}[leftmargin=1.5em]
+\item Lean tail (Theorem~\ref{thm:main}): \code{twin-ourproof/}. Run the three dependency scripts of~\cite{OurProof2026}, then \code{lake exe cache get} and \code{lake build TwinSections}. With the Mathlib cache this takes about half an hour on 4 cores.
+\item Lean reduction: \code{k2/BuchstabSwitchingTwin/}, \code{lake build BuchstabSwitchingTwin}.
+\item Exact-rational certificate: \code{python3 k2/scripts/twin/certify\_twin\_grh.py} (standard library only, about 90 seconds).
+\item Float-interval ray: \code{twin-ray/}. See its README for setup (requires numpy and mpmath).
+\end{itemize}
+
+% =============================================================================
+\section*{Acknowledgments}
+We thank the Our Proof Project for making their Lean development available and for agreeing to its reuse in this work. We thank the authors of~\cite{GRHLean2026} for releasing their proof under the Apache 2.0 licence. We pay tribute to the late Professor Chen Jingrun, whose theorem this paper revisits, and to the late Professor Hua Loo-Keng.
+
+\section*{AI-use declaration}
+The Lean code, certificates and text of this paper were produced with substantial help from large language models, directed and reviewed by the authors.
+
+\section*{Author contributions}
+Z.~Shen and N.~Z.~Li designed and formalized the Goldbach tail argument of~\cite{OurProof2026} that this paper adapts. Z.~Luo, X.~Song and contributors from MYGO carried out the twin-prime adaptation, the Lean library \code{TwinSections}, and the lower-range certificates.
+% TODO(authors): all authors to confirm wording, order and affiliations.
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\end{document}

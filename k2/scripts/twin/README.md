@@ -26,7 +26,7 @@ ASSUMED, not derived for twins: rem_b = 9/500, the B-set dispersion remainder. T
 bounds character sums of chi(p1 p2 p3) times chi-bar(N). Twins replace chi-bar(N) with
 chi-bar(2), which has the same modulus, but no twin Lean proof exists yet.
 
-## 2. Float-interval ray: much smaller L0 (code in /mnt/project-files/twin-chen/cert/)
+## 2. Float-interval ray: much smaller L0 (code in `twin-ray/` at the repository root)
 
 This builds on the Shen-Li-style ray tools (toolkit `indep_ray_tools.tgz`, extracted to
 /home/claude/indep). Weight: Lambda(n)(1 - n/x) on n <= x, sifted sequence n + 2, X = x/2.

@@ -13,6 +13,6 @@ mkdir -p toolkit/data && (cd toolkit && python3 mkprimes.py)   # odd primes < e^
 (cd toolkit/ray && python3 fftab.py)                            # rigorous F/f tables (31 MB, not committed)
 P1=3000 python3 twin_rc.py 190 0.45 0.31 3000 0.106842105 1.0025   # one segment, ~10 s
 ```
-`../certify_twin_grh.py` audits the chain JSON with Decimal parsing (contiguity, net > 0).
+`k2/scripts/twin/certify_twin_grh.py` audits the chain JSON with Decimal parsing (contiguity, net > 0).
 
-Assumptions carried over from the even-N tools, not re-derived in Lean for the twin shift: GRH progression bounds are uniform in the residue class -2 mod d; the Decimal certifier (`../certify_twin_grh.py`) also takes the B-side dispersion remainder rem_b = 9/500 from the even-N case.
+Assumptions carried over from the even-N tools, not re-derived in Lean for the twin shift: GRH progression bounds are uniform in the residue class -2 mod d; the Decimal certifier (`k2/scripts/twin/certify_twin_grh.py`) also takes the B-side dispersion remainder rem_b = 9/500 from the even-N case.

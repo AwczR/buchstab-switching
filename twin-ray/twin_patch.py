@@ -104,6 +104,6 @@ if __name__ == '__main__':
         g = float(PR.Pup(I.exact(tt)).hi[()] if hasattr(PR.Pup(I.exact(tt)).hi, 'shape') else PR.Pup(I.exact(tt)).hi)
         print(tt, 'Pup*2t', g * 2 * tt, 'twin*2t', float(twin_up(tt).hi) * 2 * tt,
               'twin(L=200)*2t', float(twin_up(tt, 200.0).hi) * 2 * tt)
-    print('Goldbach-form J', EX.mellin_J(1.0 / 1024, 1.0))
+    print('even-N form J', EX.mellin_J(1.0 / 1024, 1.0))
     STATE['L'] = 200.0
     print('twin J (L=200, logw)', mellin_J_twin(0, 1.0))
