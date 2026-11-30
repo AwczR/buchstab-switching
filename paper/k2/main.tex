@@ -115,6 +115,7 @@
 \newcommand{\JN}{J_N}
 \newcommand{\dd}{\,\mathrm{d}}
 
+
 \emergencystretch=1.5em
 
 \begin{document}
@@ -304,7 +305,7 @@ Our work makes four primary contributions:
 \end{enumerate}
 
 \paragraph{\textbf{Contemporaneous Peer Work.}}
-This formalization was developed contemporaneously with the independent Chinese research team \textbf{Our Proof} (led by Zihao Shen and Nero Ziyu Li; repository \code{Our-Proof\/The-global-1-plus-2-Goldbach-conjecture}), who also tackled the global $1+2$ problem under GRH on the 60th anniversary of Chen's theorem (covering $2{,}020$ intervals on $[42.83, 4600]$ numerically and formalizing Sections~2 and~3 on $[42.83, 43]$ and $\log N \ge 4600$ in Lean). We welcome this contemporaneous independent effort by a fellow Chinese research group and encourage readers to compare and cross-check both approaches. While sharing the classical mathematical heritage of Chen's switching method \cite{Chen1973}, Rosser--Iwaniec linear sieves \cite{Iwaniec1980Rosser,Iwaniec1980Linear}, and GRH explicit formulas, our work provides an independent end-to-end Lean~4 formalization covering the entire range $[4\times 10^{18}, \infty)$ ($2{,}436$ kernel-verified finite cells plus the pure-GRH asymptotic tail) with distinct foundational choices:
+This formalization was developed contemporaneously with the independent Chinese research team \textbf{Our Proof} (led by Zihao Shen and Nero Ziyu Li; repository \code{Our-Proof\/The-global-1-plus-2-Goldbach-conjecture}), who also tackled the global $1+2$ problem under GRH on the 60th anniversary of Chen's theorem (covering $2{,}020$ intervals on $[42.83, 4600]$ numerically and formalizing Sections~2 and~3 on $[42.83, 43]$ and $\log N \ge 4600$ in Lean). We welcome this contemporaneous independent effort by a fellow Chinese research group and encourage readers to compare and cross-check both approaches. As part of our own cross-checking of this adjacent work, we have begun reproducing parts of its finite certificate, including an independent re-implementation on $189\le\log N\le 4600$. This work is in progress; Section~\ref{sec:ourproof-repro} reports exactly what had been completed when this version was prepared and what it does and does not establish. While sharing the classical mathematical heritage of Chen's switching method \cite{Chen1973}, Rosser--Iwaniec linear sieves \cite{Iwaniec1980Rosser,Iwaniec1980Linear}, and GRH explicit formulas, our work provides an independent end-to-end Lean~4 formalization covering the entire range $[4\times 10^{18}, \infty)$ ($2{,}436$ kernel-verified finite cells plus the pure-GRH asymptotic tail) with distinct foundational choices:
 \begin{itemize}[leftmargin=1.6em,itemsep=2pt]
   \item \emph{Zero third-party Lean repository dependencies:} The codebase depends exclusively on \code{leanprover\/lean4:v4.36.0} and pinned \code{Mathlib} (\code{fc4f59e5}), importing zero external analytic number theory or zeta-function Lean packages.
   \item \emph{Independent East Track:} Our asymptotic tail above $10^{25000}$ is proved via a native Bochner--Weil smooth explicit formula, two-stage bilinear BJS sieve, and smoothed Selberg $\Lambda^2$ + semiprime bilinear dispersion rather than sharp-cutoff linear-sieve reductions.
@@ -701,6 +702,37 @@ lake build Challenge BuchstabSwitchingK2
 lake env lean AxiomsCheckK2.lean
 lake env leanchecker BuchstabSwitchingK2.AllEvenOnePlusTwo
 \end{lstlisting}
+
+\subsection{Reproduction of the Contemporaneous Our~Proof Certificate (in progress)}
+\label{sec:ourproof-repro}
+
+\emph{Status note.} This subsection is an interim report. The computations described below were still running when this version was prepared (30 November 2026). Only the parts stated as completed have been carried out, and the remaining results will be reported in a later version.
+
+On our own initiative, as a cross-check of contemporaneous adjacent work, we examined the finite sieve certificate of Shen and Li \cite{ShenLi2026Global12} (repository \code{Our-Proof\/The-global-1-plus-2-Goldbach-conjecture}, commit \code{d5de7d8}). In their proof the range $43\le\log N\le 4600$ is certified by a directed-rounding Python verifier over $2{,}019$ closed cells (their Section~4). Only Sections~2 and~3 ($42.83\le\log N\le 43$ and $\log N\ge 4600$) are formalized in Lean. We did two things, at two different levels of independence.
+
+\paragraph{\textbf{(a) Replay with the authors' code.}}
+Run unmodified from their \code{section-4} directory, \code{python -B verify.py} reads the $104$ recorded runs, reconstructs the rational cell endpoints, and confirms that the cells cover $[43,4600]$ without gaps. It also confirms a positive lower bound on every cell, with smallest margin $0.000011896$ on $[949/16,\,15185/256]$. We also started \code{python -B verify.py --replay all}, which recomputes every run from scratch. When this version was prepared, the first $22$ of the $104$ runs had been recomputed (covering $43\le\log N\le 62$), and each matched its recorded numerical rows. The rest of the replay is still running. This shows that the certificate is reproducible and that the logs are complete. Because it uses the authors' code, it cannot detect a mismatch between that code and the manuscript's formulas.
+
+\paragraph{\textbf{(b) Independent re-implementation on $189\le\log N\le 4600$.}}
+We wrote a separate verifier for the linear-weight part of their Section~4 working only from the manuscript's analytic notes (\code{section-4/analytic-bounds.tex}). We did not read the authors' verifier or their internal review scripts, and we consulted their logs only after computing our own values, for comparison. Our cell cover (planned as $910$ cells of dyadic width $2^{\lfloor\log_2(a/200)\rfloor}$) and our sieve parameters ($z$, $y$, the level $\theta$, the medium-prime pieces and the quadrature grid) are our own choices. We take the same external inputs as the manuscript: GRH for Dirichlet $L$-functions, the Gren\'ie--Molteni progression estimate in the form of their equation~(1), and the Lee--Nosal explicit bounds for $\vartheta(x)$ and $\sum_{p\le x}1/p$ under RH. Everything else we derived again. This includes the discrete-cost Rosser recurrences and their support moments, Chen's inequality and the triple decomposition, the smoothed majorant, the Mellin and explicit-formula bounds, and the zero-counting constant (we obtain $8.52$ where the manuscript uses $12$). Arithmetic is outward-rounded IEEE double precision with constants enclosed by \code{mpmath} interval arithmetic.
+
+When this version was prepared, the first $91$ cells had been computed. They cover $189\le\log N\le 269$ without gaps, and each has a strictly positive lower bound. The smallest margin among them is $0.00997$, on $[200,201]$, in units $XV_N(z)$. In addition we ran eight test cells across the range ($189$, $228$, $310$, $500$, $980$, $1845$, $3000$, $4550\le\log N\le4600$), all positive with margins between $0.0095$ and $0.043$. The full cover of $269\le\log N\le4600$ is still running. Until it is complete, we make no claim about the cells not listed here. On the cell $310\le\log N\le315$, the authors' thinnest cell in this range, our values and theirs are:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & ours & authors' log (run 095)\\
+\midrule
+ordinary budget (lower bound) & $0.232106$ & $0.231056$\\
+switched principal term (upper bound) & $0.220131$ & $0.229792$\\
+character remainder (upper bound) & $0.002493$ & $0.000968$\\
+net lower bound & $0.009482$ & $0.000296$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Our optimum level there is $\theta=0.47$ and theirs is $\theta=0.46$; at $\theta=0.46$ our net is $0.006934$. The two lower-sieve capacities, optimized separately, coincide ($K_-=614$ at step $1/4$). Each net value is a proven lower bound for the same normalized weighted count, so the larger value indicates a less conservative estimate, not a discrepancy.
+
+\paragraph{\textbf{What this does not establish.}}
+Part~(b) is planned for $189\le\log N\le4600$ only, and so far it is complete only on the subrange stated above. We did not re-implement the quadratic-weight range $43\le\log N\le106$ or the range $106\le\log N\le189$, which contains the authors' thinnest cells. We did not rebuild their Lean formalization of Sections~2 and~3 (Lean~\code{v4.35.0}, Mathlib \code{56a0058}). Our verifier is an outward-rounded numerical computation, not a Lean certificate, and it shares the external inputs listed above. Our own formalization of the $1+2$ problem follows a different route and is not a verification of theirs.
 
 \subsection{Community Independent Verification (\texorpdfstring{\code{reproduction-reports\/}}{reproduction-reports/})}
 
