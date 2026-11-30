@@ -15,5 +15,18 @@
   - 无 sorryAx，无 Lean.ofReduceBool（即无 native_decide）；源码 grep 亦无 sorry/native_decide
 - GRH 为显式 Prop 前提 `ChenSections.GeneralizedRiemannHypothesis`（Mathlib RiemannHypothesis + 本原 Dirichlet L 函数临界带零点 Re=1/2）
 
+## 条件版全量检查（补充，2026-11-30 09:21–10:35）
+- 全量公理审计：作者 `Audit.lean` 把 `import ChenSections.CheckedUpstream` 改为 `import ChenSections`，去掉两条无条件版 `#check`（`AuditConditional.lean`）。ChenSections 命名空间下 **2061 条**导出定理全部通过，公理只在 {propext, Classical.choice, Quot.sound} 内。作者的 2064 条多出的 3 条是 CheckedUpstream 中的 manuscript_grh、section_two、section_three。日志见 `axioms-conditional.log`。
+- 内核重放：一次性运行 `leanchecker -v ChenSections` 会并行重放全部模块，在 15GB 内存下 OOM（即使设 LEAN_NUM_THREADS=2 也一样）。改为逐模块单进程运行（`kernel_seq.sh`），**374/374 个模块通过，0 失败**，用时 2907 s。根模块 ChenSections.lean 只有 import，没有声明，因此跳过。日志见 `kernel-seq.log`。
+
+## GRH 前提与上游陈述的核对
+- 上游 GRH 来源唯一：lakefile 和 manifest 只有 lsernau/grh-lean @72fead1（subDir `grh`）。`CheckedUpstream.lean` 只 `import Main`，该模块解析到 `grh/src/Main.lean`。三个依赖脚本都不提供 GRH 证明。
+- `GRHStatementCheck.lean` → `grh-statement.log`：
+  - riemann 字段类型 == Mathlib `RiemannHypothesis`：true
+  - primitive_zero_on_line 字段类型与 `PrimitiveDirichletLZerosOnLine`（grh/src/Statements.lean，只 import Mathlib，Mathlib 版本相同）定义体：Expr 结构比较为 false，`Meta.isDefEq` 为 true
+  - 把上游两条陈述当作假设，按 CheckedUpstream 的写法构造 `GeneralizedRiemannHypothesis`：通过类型检查
+- `GRHDiff.lean` → `grh-diff.txt`（pp.all 全文 diff）：两边只差绑定变量名（q/χ/ρ 对 N/χ/s），以及实数字面量 2 的 `instOfNatAtLeastTwo` 证明子项（上游抽成 `RiemannZetaZerosOnLine._proof_1`，我们这边是内联项）。按证明无关性两者相等，所以陈述在该证明子项之外结构一致，但不是逐字节相同。
+- 结论：无条件版 = 本次复现的条件版 + grh-lean 对同一陈述的证明。grh-lean 本身（约 1600 个文件）未在本次复现中重新编译。
+
 ## 未复现
-- `ChenSections.CheckedUpstream`（经 grh-lean 导出无条件版 section_two/section_three）：上游约 1601 个文件，2 小时构建上限内编到约 730 个，用户决定到此为止。故 Audit.lean（2064 条定理全量审计）与 leanchecker 未在本复现中运行。
+- `ChenSections.CheckedUpstream` 的编译，即 grh-lean 的证明本身：2 小时构建上限内只编到约 730 个文件，用户决定不再继续。
