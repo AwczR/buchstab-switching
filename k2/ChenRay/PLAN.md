@@ -12,7 +12,7 @@ Python prototypes in `ray-analysis/code/` (`ray_check.py`, `gmom.py`, `fftab.py`
 
 There are 19 evaluations:
 - **Range segments.** 18 segments `[L1, Λ·L1]` cover `240 ≤ L ≤ 328.2` (superseded: hybrid masses now start the chain at L = 200, see Status). Each uses the H range lemma (small-prime costs `J/Λ`).
-- **G ray.** One evaluation at `L1 = 322` covers all `L ≥ 322`. It uses the G scale-covariance lemma.
+- **G ray.** One evaluation at `L1 = 350` covers all `L ≥ 350` (net +0.0020 with the step-1/200 tables of L1). It uses the G scale-covariance lemma. It is the only place the classical `F`, `f` enter: the range segments on `[200, 357.8]` use the hybrid DP masses alone (34 segments, design doc §8n).
 
 Every evaluation has the following form:
 - **Main terms** are fixed fractions of `L`. They are nonincreasing in `L`, because every bin has log ≥ 20.
@@ -26,7 +26,7 @@ Generated numeric data lives in separate `Data/` files that only `Certificate/` 
 | Layer | Directory | Content | Reuse |
 |---|---|---|---|
 | L0 | `Labels/` | Label coordinates `J`, window tiling, density `J/(gτ²)` integrates to 1, domination `g·ρ ≤ 1/τ`, last-coordinate identity | new |
-| L1 | `SieveFunctions/` | `F`, `f` (delay-differential system), monotonicity, `T_n` integral recursion; rational grid tables `F_hi`, `f_lo` with monotone Riemann-sum soundness | new |
+| L1 | `SieveFunctions/` | `F`, `f` (delay-differential system) as hypotheses, monotone Riemann-sum soundness of integer grid tables, pointwise bounds; `T_n` recursion moves to L2 | new |
 | L2 | `Rosser/` | Random-label Rosser weights: upper/lower sieve property, convexity of averaging, masses `≤ V·F(s)`, `≥ V·f(s)`, support `log d ≤ (log D + c)(1+η)`; hybrid weights (primes ≤ P1 with deterministic grid costs fixed at L1, labels above) with mass ≤ the outward-rounded gap-recurrence DP (design doc §8l) | k2 `Core` (primes, Ω, sifted sets) |
 | L3 | `Support/` | Support-moment majorants `G`, `H` (DP), G scale covariance, H range lemma | new |
 | L4 | `Errors/` | AP remainder via GRH progression bound × support moments; decay lemma `a ≥ k ⇒ e^{-a(λ-1)}λ^k ≤ 1` | k2 `External` (GRH, explicit formula) |
@@ -44,4 +44,5 @@ Generated numeric data lives in separate `Data/` files that only `Certificate/` 
 ## Status
 
 - L0 (`Labels/`): `Endpoints.lean` (coordinates, window tiling) and `Density.lean` (density integrates to 1, domination, last coordinate) compile on Lean v4.36.0; axioms propext, Classical.choice, Quot.sound.
-- Numerics: with hybrid masses the ray starts at L = 200 (net +0.00046, proven mode f2 = 0, J = 0); chain 200→240 in progress (`ray/hyb_chain2.py`).
+- L1 (`SieveFunctions/`): `Defs` (the properties of `F`, `f` used, as a structure `LinearSieveFns A F f`; `A = 2e^γ` is a parameter), `Riemann` (one-step monotone Riemann bounds), `Arith`, `TableUpper` / `TableLower` (soundness of integer recurrence tables from local checks), `Data/Table200` (generated, step 1/200, scale 2^40, `K = 1050` i.e. `s ≤ 5.25`), `Data/Check200` (`decide +kernel`, about 12 s, no `native_decide`), `Bounds` (`F s ≤ Fh_⌊200s⌋/S`, `fl_⌊200s⌋/S ≤ f s` for `1 ≤ s ≤ 5.25`). Axioms propext, Classical.choice, Quot.sound. Open: rational bounds for `2e^γ` (the table assumes `γ ∈ [0.5767, 0.5777]`; L1b, from Mathlib's `eulerMascheroniSeq`).
+- Numerics: DP-only chain (no classical `F`, `f`) covers `[200, 357.8]` in 34 segments, all positive, minimum net +3.4e-5; G ray from 350 with these tables: net +0.0020.
