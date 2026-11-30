@@ -62,7 +62,7 @@ In 1973 Chen proved that there are infinitely many primes $p$ for which $p+2$ ha
 \[
 \#\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\}\;>\;0.0059\,\Sg(2)\,\frac{x}{(\log x)^2},
 \]
-where $\Sg(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$. The proof is a complete Lean~4 formalization that uses only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}, with GRH entering as an explicit hypothesis. As a corollary we obtain, in Lean, the statement \code{chen\_theorem} of the lean-eval benchmark under GRH. The argument adapts the Section~3 tail of the global $1+2$ proof of Li and Shen~\cite{OurProof2026} to the shift $p\mapsto p+2$, by separating the two roles that the even number $N$ plays there. We also report two numerical certificates, outside Lean, that lower the threshold to $\log x\ge 190$ for existence.
+where $\Sg(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$. The proof is a complete Lean~4 formalization that uses only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}, with GRH entering as an explicit hypothesis. As a corollary we obtain, in Lean, the statement \code{chen\_theorem} of the lean-eval benchmark under GRH. The argument adapts the Section~3 tail of the global $1+2$ proof of Li and Shen~\cite{OurProof2026} to the shift $p\mapsto p+2$, by separating the two roles that the even number $N$ plays there. Combining the Lean tail with numerical certificates outside Lean (a table of twin-prime counts for $x\le10^{18}$ and 482 cells verified in exact rational interval arithmetic for $47.44\le\log x\le4600$, obtained by porting the Section~4 verifier of Li and Shen), we obtain the same inequality for every $x\ge3$.
 \end{abstract}
 
 \noindent\textbf{MSC 2020.} 11N36, 11N05, 11P32, 68V20.
@@ -81,7 +81,7 @@ with $C_2=2\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=1.3203\ldots$ the twin-prime cons
 
 For the Goldbach half there is now an explicit literature: Yamada~\cite{Yamada2015}, Bordignon, Johnston and Starichkova~\cite{BordignonJohnstonStarichkova2025} ($N>\exp\exp 32.7$), Bordignon and Starichkova under GRH~\cite{BordignonStarichkova2022}, and Johnston and Starichkova for all even $N$ with a larger number of prime factors~\cite{JohnstonStarichkova2022}. Under Dirichlet GRH, two groups recently gave the global $1+2$ statement for every even $N\ge4$: Li and Shen~\cite{OurProof2026}, and Luo, Song and collaborators~\cite{BuchstabSwitchingK2}. We found no explicit version of the twin-prime half.
 
-The present paper fills this gap in the same style. Our main result is fully formalized; the inputs that are not formalized are confined to the lower-range certificates of Section~\ref{sec:lower}.
+The present paper fills this gap in the same style. The tail $\log x\ge4600$ is fully formalized; the inputs that are not formalized are confined to the certificates for smaller $x$ in Sections~\ref{sec:full} and~\ref{sec:lower}.
 
 \subsection{Main results}
 
@@ -126,7 +126,18 @@ Li and Shen discharge the same hypothesis with the Lean proof of RH and of GRH f
 
 Comparing with~\eqref{eq:chen}, the constant in Theorem~\ref{thm:main} is $0.0059\,\Sg(2)=0.0059\,e^{-\gamma}C_2\approx 0.0033\,C_2$, about one hundredth of Chen's $0.335\,C_2$. In exchange the threshold is explicit and the proof is machine-checked.
 
-\subsection{Lower thresholds (numerical certificates)}
+\subsection{The full range (numerical certificates)}
+
+\begin{theorem}[full range; Lean assembly \code{TwinSections.twin\_full\_range\_of\_premises}]\label{thm:full}
+Assume GRH for Dirichlet $L$-functions. For every real $x\ge3$,
+\[
+T(x)\;>\;0.0059\,\Sg(2)\,\frac{x}{(\log x)^2}\;\approx\;0.004374\,\frac{x}{(\log x)^2}.
+\]
+\end{theorem}
+
+The range $\log x\ge4600$ is Theorem~\ref{thm:main}. The Lean assembly takes the ranges below $4600$ as explicit hypotheses, which are discharged by the numerical certificates of Section~\ref{sec:full}: a table of $\pi_2(10^k)$ for $x\le10^{18}$, and 482 cells covering $47.4375\le\log x\le4600$. These certificates are not Lean proofs.
+
+\subsection{Other numerical certificates}
 
 Two certificates outside Lean lower the threshold for existence. They are described in Section~\ref{sec:lower}, together with the inputs they take from the even-$N$ setting.
 
@@ -268,7 +279,43 @@ theorem chen_theorem : {p : $\N$ | p.Prime $\wedge$ HasAtMostTwoPrimeFactors (p 
 Building it requires compiling~\cite{GRHLean2026} (796 files in its compact edition). We have not done so for this paper, so the unconditional form is not claimed here.
 
 % =============================================================================
-\section{Lower thresholds}
+\section{The range \texorpdfstring{$3\le x<e^{4600}$}{3 <= x < exp(4600)}}
+\label{sec:full}
+
+\subsection{Small \texorpdfstring{$x$}{x}: twin-prime counts}
+
+Every lower member of a twin-prime pair is counted by $T(x)$. Using the published values of $\pi_2(10^k)$ (OEIS A007508) and the monotonicity of $x/(\log x)^2$ for $x\ge e^2$, interval arithmetic gives $T(x)\ge0.0044\,x/(\log x)^2$ for $10<x\le10^{19}$, with a margin of more than a factor $30$; for $3\le x\le10$ we use $T(x)\ge1$. With $\pi_2(10^{18})$ this covers $\log x\le47.47$.
+
+\subsection{Middle and upper range: cells}
+
+For $47.4375\le\log x\le4600$ we port the Section~4 cell verifier of~\cite{OurProof2026} to the shift $+2$. Each cell $[a,b]$ in $L=\log x$ is checked with outward-rounded integer interval arithmetic, and yields $T(x)(\log x)^2/x\ge c_{\mathrm{cell}}=\tfrac23\,\mathrm{net}\cdot V_{\mathrm{lo}}\cdot a$ for all $\log x\in[a,b]$. A cell is accepted only if its net is positive and $c_{\mathrm{cell}}\ge0.0044$. The changes, all marked in the code, are:
+\begin{enumerate}[leftmargin=1.5em]
+\item the switched weight is majorized by $g(u)=u(1-u)(1+\log u/b)$, whose principal mass needs bounds on $\sum p^k\log p$ obtained from the same bound for $\theta(x)$;
+\item the Mellin factor of $g$ has modulus at most $1$ on $\Re s=1/2$, which makes the switched remainder about $1.2\%$ larger than for even $N$;
+\item the worst-case volume correction over odd primes dividing $N$ equals $1$, since $2$ has no odd prime factor;
+\item the shift by $2$ adds at most $24e^{-a}/V_{\mathrm{lo}}$ to the endpoint term;
+\item all progression bounds average absolute values over characters, so the residue class $-2$ (or $2$ on the switched side) drops out.
+\end{enumerate}
+Change~3 is the main reason the twin case needs far fewer cells than even $N$: at $\log x=50$ the net is $0.0234$ against $0.0080$. We use the quadratic weight throughout.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\toprule
+range of $\log x$ & cells & smallest $c_{\mathrm{cell}}$\\
+\midrule
+$[47.4375,158]$ & 256 & 0.00465\\
+$[158,4600]$ & 226 & 0.00475\\
+\midrule
+total & 482 & 0.00465\\
+\bottomrule
+\end{tabular}
+\caption{Cells for the twin problem. A script checks with exact rationals that they form a contiguous closed cover.}
+\end{table}
+
+The analytic tail of Section~\ref{sec:sieve} cannot be started much lower: in a floating-point model, the support condition of the sieve and the ordinary progression error pin its threshold near $\log x\approx4565$. This is why the cells extend to $4600$. The cells assume GRH, the correctness of the Section~4 notes and code of~\cite{OurProof2026} for even $N$, the external explicit bounds cited there (Grenié--Molteni, Lee--Nosal, Montgomery--Vaughan), and the reduction, checked against those notes and code but not re-derived line by line, that every Section~4 bound depends on $N$ only through the shift. The twin changes have not yet been reviewed independently.
+
+\section{Lower thresholds for existence}
 \label{sec:lower}
 
 The tail $\log x\ge4600$ is fixed by the uniform choice of cutoffs in Section~\ref{sec:sieve}. To cover smaller $x$ we use the switching machinery of~\cite{BuchstabSwitchingK2} and of the ray tools developed alongside it. The results in this section are numerical certificates, not Lean proofs. They use the inputs listed in Section~\ref{sec:assumptions}.
@@ -299,7 +346,7 @@ The following inputs are used in this section but not re-derived for the twin sh
 \item the explicit-formula constants of the progression bounds, which are uniform in the reduced residue class and are taken for the class $-2\bmod d$;
 \item in the exact-rational certificate, the dispersion remainder of the switched set, $9/500$, taken from the even-$N$ case. The even-$N$ argument bounds sums of $\chi(p_1p_2p_3)\overline\chi(N)$, and the twin case replaces $\overline\chi(N)$ by $\overline\chi(2)$, which has the same modulus.
 \end{itemize}
-Turning these certificates into Lean proofs, and closing the remaining range $\log x<190$ by direct computation and intermediate cells, is the subject of ongoing work.
+These existence certificates are not needed for Theorem~\ref{thm:full}. Turning the certificates of Sections~\ref{sec:full} and~\ref{sec:lower} into Lean proofs is the subject of ongoing work.
 
 % =============================================================================
 \section{Reproduction}
@@ -309,6 +356,7 @@ Turning these certificates into Lean proofs, and closing the remaining range $\l
 \item Lean tail (Theorem~\ref{thm:main}): \code{twin-ourproof/}. Run the three dependency scripts of~\cite{OurProof2026}, then \code{lake exe cache get} and \code{lake build TwinSections}. With the Mathlib cache this takes about half an hour on 4 cores.
 \item Lean reduction: \code{k2/BuchstabSwitchingTwin/}, \code{lake build BuchstabSwitchingTwin}.
 \item Exact-rational certificate: \code{python3 k2/scripts/twin/certify\_twin\_grh.py} (standard library only, about 90 seconds).
+\item Full range (Theorem~\ref{thm:full}): \code{twin-cells/}. \code{python3 verify\_cells.py cells/*.jsonl} checks the cover; \code{anchor/anchor.py} checks the twin-prime counts.
 \item Float-interval ray: \code{twin-ray/}. See its README for setup (requires numpy and mpmath).
 \end{itemize}
 
