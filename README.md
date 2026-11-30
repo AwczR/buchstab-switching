@@ -9,13 +9,17 @@
 
 本项目给出陈氏定理两种形式的**全范围显式版本**。陈景润（1966 年宣布，1973 年发表）证明了：*每一个充分大的偶数都可以表示为一个素数及一个不超过两个素数的乘积之和*，并对 $p+h$ 给出了同类结论，但只对"充分大"成立。本项目把两种形式都推到了全范围：
 
-**定理 A（哥德巴赫部分，$1+2$）**　每个偶数 $N \ge 4$ 都可以写成
+**定理 A（哥德巴赫部分，1+2）**　每个偶数 $N \ge 4$ 都可以写成
 
-$$N = p + m \qquad \bigl(p \text{ 为素数},\; m \text{ 为素数或两个素数之积}\bigr).$$
+```math
+N = p + m \qquad \bigl(p \text{ 为素数},\; m \text{ 为素数或两个素数之积}\bigr).
+```
 
 **定理 B（孪生素数部分）**　对一切实数 $x \ge 3$，
 
-$$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
+```math
+\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.
+```
 
 **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
 
@@ -67,16 +71,16 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两�
 
 ## 证明架构与仓库总览
 
-### 1. `k2/` 纯 GRH 全局 $1+2$ 四区间无缝拼接
+### 1. `k2/` 纯 GRH 全局 1+2 四区间无缝拼接
 
 整个偶数集合 $N \ge 4$ 在 [`k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean`](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) 中被闭区间无缝切分为四段（端点严格重叠闭合，无任何空隙）：
 
 | 区间 | $\ln N$ 范围 | 证明模块与核心方法 | 前提 |
 | :--- | :--- | :--- | :--- |
-| $[4,\; 4 \times 10^{18})$ | $< 42.83$ | `External.SmallEvenPremise`（其中 $N < 200$ 已由 Lean 内核直接证毕） | 经典有限验证 |
-| $[4 \times 10^{18},\; 10^{1600}]$ | $[42.83,\; 3685]$ | `FiniteSlabs/` 精细有限区间切换桥（18 个精细分块、原生纯 GRH RvM/Schoenfeld 界 + 位掩码素数筛 + 常规与切换内核证书，含 264 个 rounded 分片） | 仅纯 GRH |
-| $[10^{1600},\; 10^{25000}]$ | $[3684,\; 57600]$ | `FiniteSlabs/CoarseLinearBridge.lean` 粗粒度线性筛桥（`551` 个单元，与精细段共同覆盖 `2,436` 个有限单元； $\mathrm{e}^{3684} < 10^{1600} < \mathrm{e}^{3685}$ 且 $10^{25000} < \mathrm{e}^{57600}$） | 仅纯 GRH |
-| $[10^{25000},\; \infty)$ | $\ge 57564.6$ | `TailPureGRH/EastTrackClosure.lean`（`chen_above_1e25000_pure_grh`，Bochner–Weil 与 Cesàro 显式公式 + 两阶段双线性筛 + 平滑 $B$-集色散，零外部文献公理） | 仅纯 GRH |
+| $[4,  4 \times 10^{18})$ | $< 42.83$ | `External.SmallEvenPremise`（其中 $N < 200$ 已由 Lean 内核直接证毕） | 经典有限验证 |
+| $[4 \times 10^{18},  10^{1600}]$ | $[42.83,  3685]$ | `FiniteSlabs/` 精细有限区间切换桥（18 个精细分块、原生纯 GRH RvM/Schoenfeld 界 + 位掩码素数筛 + 常规与切换内核证书，含 264 个 rounded 分片） | 仅纯 GRH |
+| $[10^{1600},  10^{25000}]$ | $[3684,  57600]$ | `FiniteSlabs/CoarseLinearBridge.lean` 粗粒度线性筛桥（`551` 个单元，与精细段共同覆盖 `2,436` 个有限单元； $\mathrm{e}^{3684} < 10^{1600} < \mathrm{e}^{3685}$ 且 $10^{25000} < \mathrm{e}^{57600}$） | 仅纯 GRH |
+| $[10^{25000},  \infty)$ | $\ge 57564.6$ | `TailPureGRH/EastTrackClosure.lean`（`chen_above_1e25000_pure_grh`，Bochner–Weil 与 Cesàro 显式公式 + 两阶段双线性筛 + 平滑 $B$-集色散，零外部文献公理） | 仅纯 GRH |
 
 ### 2. 同仓配套包
 
@@ -91,7 +95,9 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两�
 
 **定理**　对一切实数 $x \ge 3$，
 
-$$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+```math
+\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},
+```
 
 其中 $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$。
 
@@ -102,7 +108,7 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 | 区间（ $L=\log x$ ） | 方法 | 片数 |
 | :--- | :--- | ---: |
 | $3 \le x \le 10^{18}$ | 已发表孪生素数计数 $\pi_2(10^k)$ | 1 张表 |
-| $[47.4375,\ 4600]$ | Our Proof 第 4 节格子验证器的孪生移植 | 482 格 |
+| $[47.4375, ~4600]$ | Our Proof 第 4 节格子验证器的孪生移植 | 482 格 |
 | $L \ge 4600$ | Lean 4：`TwinSections.twin_section_three_under_grh` | 1 |
 
 [Lean 说明](twin-ourproof/TWIN_README.md) · [格子证书与复现](twin-cells/README.md) · [论文 PDF](paper/twin/main.pdf)
@@ -116,10 +122,14 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 论文中的两个定理（记号按原文整理）：
 
 - **定理 I**　记 $P_x(1,2)$ 为满足 $x-p=p_1$ 或 $x-p=p_2p_3$ 的素数 $p\le x$ 的个数（$p_1,p_2,p_3$ 为素数）。则对充分大的偶数 $x$，
-  $$P_x(1,2) \ge \frac{0.67\,x\,C_x}{(\log x)^2},\qquad C_x=\prod_{p>2}\Bigl(1-\frac{1}{(p-1)^2}\Bigr)\prod_{p>2,\ p\mid x}\frac{p-1}{p-2}.$$
+  ```math
+  P_x(1,2) \ge \frac{0.67\,x\,C_x}{(\log x)^2},\qquad C_x=\prod_{p>2}\Bigl(1-\frac{1}{(p-1)^2}\Bigr)\prod_{p>2,\ p\mid x}\frac{p-1}{p-2}.
+  ```
 - **定理 II**　对固定偶数 $h$，记 $P_x(1,2)$ 为满足 $p+h=p_1$ 或 $p+h=p_2p_3$ 的素数 $p\le x$ 的个数。则对充分大的 $x$，
-  $$P_x(1,2) \ge \frac{0.67\,x\,C_h}{(\log x)^2}.$$
-  取 $h=2$ 即孪生素数部分，此时 $0.67\,C_2^{\text{原文}} = 0.335\,C_2$（$C_2 = 2\prod_{p>2}(1-(p-1)^{-2}) \approx 1.3203$）。
+  ```math
+  P_x(1,2) \ge \frac{0.67\,x\,C_h}{(\log x)^2}.
+  ```
+  取 $h=2$ 即孪生素数部分，此时 $0.67 C_2^{\text{原文}} = 0.335 C_2$（$C_2 = 2\prod_{p>2}(1-(p-1)^{-2}) \approx 1.3203$）。
 
 原始定理只对"充分大"的 $N$、$x$ 成立，没有给出具体门槛。
 
@@ -127,14 +137,16 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 
 - **定理 A（哥德巴赫部分）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1<m$ 的 Lean 陈述为准。）
 - **定理 B（孪生素数部分）**　对一切实数 $x \ge 3$，
-  $$\bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.$$
+  ```math
+  \bigl|\lbrace \,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.
+  ```
   （来源：第 3 节。）
 - **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
 
 | | 陈景润（1973） | 本项目 |
 | :--- | :--- | :--- |
 | 适用范围 | 充分大（未给出门槛） | 哥德巴赫：一切偶数 $N\ge4$；孪生：一切 $x\ge3$ |
-| 孪生部分的常数 ↑（下界，越大越强） | **$0.335\,C_2$** | $0.0059\,\mathfrak S(2)\approx 0.0033\,C_2$ |
+| 孪生部分的常数 ↑（下界，越大越强） | **$0.335 C_2$** | $0.0059 \mathfrak S(2)\approx 0.0033 C_2$ |
 | 验证方式 | 纸笔证明 | Lean 4 形式化 + 数值证书 |
 
 ---
@@ -231,11 +243,13 @@ bash comparator/run_comparator.sh
 
 This repository gives **full-range explicit versions of both forms of Chen's theorem**. Chen (announced 1966, published 1973) proved that *every sufficiently large even number is the sum of a prime and a product of at most two primes*, and the analogous statement for $p+h$, both only for sufficiently large arguments.
 
-**Theorem A (Goldbach half, $1+2$).** Every even $N \ge 4$ can be written as $N = p + m$ with $p$ prime and $m$ a prime or a product of two primes.
+**Theorem A (Goldbach half, 1+2).** Every even $N \ge 4$ can be written as $N = p + m$ with $p$ prime and $m$ a prime or a product of two primes.
 
 **Theorem B (twin-prime half).** For every real $x \ge 3$,
 
-$$\bigl|\lbrace \,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
+```math
+\bigl|\lbrace \,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\rbrace\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.
+```
 
 **Corollary.** There are infinitely many primes $p$ with $p+2$ a prime or a product of two primes.
 
@@ -269,7 +283,7 @@ See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/re
 ### Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
 
 **Theorem.** For every real $x \ge 3$,
-$\bigl|\lbrace 2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
+$\bigl|\lbrace 2<p\le x: ~p \text{ prime}, ~p+2 \text{ squarefree}, ~\Omega(p+2)\le 2\rbrace\bigr| > 0.0059 \mathfrak S(2) x/(\log x)^2 \approx 0.004374 x/(\log x)^2$,
 where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
 **Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
 
@@ -278,11 +292,11 @@ GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (st
 
 ### Chen's theorem, both halves: original statement and our explicit versions
 
-**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67\,x\,C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p>2}(1-(p-1)^{-2})\prod_{p>2,\,p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335\,C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
+**Chen's original theorem** (announced in Kexue Tongbao 17 (1966) 385–386; full proof in Chen Jing-run, *On the representation of a larger even integer as the sum of a prime and the product of at most two primes*, Sci. Sinica 16 (1973) 157–176): *every sufficiently large even number is the sum of a prime and a product of at most two primes.* Theorem I there gives $P_x(1,2) \ge 0.67 x C_x/(\log x)^2$ for large even $x$, with $C_x=\prod_{p>2}(1-(p-1)^{-2})\prod_{p>2, p\mid x}\frac{p-1}{p-2}$; Theorem II gives the same bound with $C_h$ for primes $p\le x$ with $p+h$ a prime or a product of two primes (for $h=2$: $0.335 C_2$, $C_2\approx1.3203$). Both hold only for sufficiently large arguments.
 
 **Explicit versions (this project and Our Proof; GRH from grh-lean):**
 - **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
-- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\rbrace\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
+- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\lbrace 2<p\le x: ~p\text{ prime}, ~p+2\text{ squarefree}, ~\Omega(p+2)\le2\rbrace\bigr| > 0.0059 \mathfrak S(2) x/(\log x)^2\approx0.004374 x/(\log x)^2$.
 - **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ### Contemporaneous Independent Work
