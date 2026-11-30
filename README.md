@@ -1,23 +1,32 @@
 > **致陈氏定理提出60周年：为百万人的数学**
 > *Dedicated to the 60th Anniversary of Chen's Theorem (1966–2026): Mathematics for the Millions.*
 
-[中文说明](#buchstab-switching) · [English Overview](#english-overview) · [English README](README.en.md) · [论文 PDF](paper/k2/main.pdf) · [孪生素数陈氏定理](paper/twin/main.pdf) · [同期独立工作](#同期独立工作致敬) · [本地复现与提交报告](k2/reproduction-reports/README.md) · [校验和锁](k2/verification/v2/CHECKSUMS.md5)
+[中文说明](#buchstab-switching) · [English Overview](#english-overview) · [English README](README.en.md) · [论文 A（1+2）](paper/k2/main.pdf) · [论文 B（孪生素数）](paper/twin/main.pdf) · [同期独立工作](#同期独立工作致敬) · [本地复现与提交报告](k2/reproduction-reports/README.md) · [校验和锁](k2/verification/v2/CHECKSUMS.md5)
 
 ---
 
 # buchstab-switching
 
-本项目（[`k2/`](k2/README.md)）提供了**一份独立、端到端完整的 $1+2$ 问题 Lean 4 形式化证明**：**仅在纯粹的 Dirichlet $L$-函数广义黎曼猜想**（`DirichletLNonvanishingRightOfHalf`）假设下，证明了**所有偶数 $N \ge 4 \times 10^{18}$** 均可表示为
+本项目给出陈氏定理两种形式的**全范围显式版本**。陈景润（1966 年宣布，1973 年发表）证明了：*每一个充分大的偶数都可以表示为一个素数及一个不超过两个素数的乘积之和*，并对 $p+h$ 给出了同类结论，但只对"充分大"成立。本项目把两种形式都推到了全范围：
 
-$$N = p + m \qquad \bigl(p \text{ 为素数},\; m \ge 1,\; \Omega(m) \le 2\bigr)$$
+**定理 A（哥德巴赫一半，$1+2$）**　每个偶数 $N \ge 4$ 都可以写成
 
-（主定理 `BuchstabSwitchingK2.chen_above_4e18_pure_grh`），其中 $\Omega(m)$ 为 $m$ 按重数计算的素因子个数。将该定理与经典有限区间 $4 \le N < 4 \times 10^{18}$ 的初等数值验证前提（`External.SmallEvenPremise`，其中 $N < 200$ 已在 Lean 内核中直接证毕）结合，即得到覆盖**全部偶数 $N \ge 4$** 的完整定理 `AllEvenPrimePlusAlmostPrime 2`（`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`）。
+$$N = p + m \qquad \bigl(p \text{ 为素数},\; m \text{ 为素数或两个素数之积}\bigr).$$
 
-同时，本项目与 Our Proof 合作给出了陈氏定理的**孪生素数一半**（[`twin-ourproof/`](twin-ourproof/TWIN_README.md)、[`twin-cells/`](twin-cells/README.md)）：对**一切实数 $x \ge 3$**，
+**定理 B（孪生素数一半）**　对一切实数 $x \ge 3$，
 
-$$\#\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+$$\bigl|\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
 
-从而存在**无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积**。两半合起来，即陈景润"一个素数及一个不超过两个素数的乘积"定理的哥德巴赫与孪生素数两种形式，均已给出全范围显式版本（详见[第 4 节](#4-陈氏定理两半陈景润原始表述与本项目的显式版本)）。
+**推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
+
+| | 定理 A（哥德巴赫一半） | 定理 B（孪生素数一半） |
+| :--- | :--- | :--- |
+| 目录 | [`k2/`](k2/README.md) | [`twin-ourproof/`](twin-ourproof/TWIN_README.md)、[`twin-cells/`](twin-cells/README.md)（与 Our Proof 联合） |
+| 顶层定理 | `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh` | `TwinSections.twin_full_range_of_premises`、`TwinSections.chen_theorem_under_grh` |
+| 构成 | $N < 4\times10^{18}$ 经典验证 + $N \ge 4\times10^{18}$ 全 Lean | $x \le 10^{18}$ 孪生素数表 + 482 格 + $\log x \ge 4600$ Lean |
+| 论文 | [paper/k2](paper/k2/main.pdf) | [paper/twin](paper/twin/main.pdf) |
+
+GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（两边的 GRH 陈述均与其逐字对齐）。定理 A 中 $m>1$ 的 Lean 陈述以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后为准；原始表述与对照见[第 4 节](#4-陈氏定理两半陈景润原始表述与本项目的显式版本)。
 
 [K2 中文说明](k2/README.md) · [顶层定理源码](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [v2 开发机验收记录](k2/reproduction-reports/v2-2026-11-29.md) · [复现指南与 PR 模板](k2/reproduction-reports/README.md)
 
@@ -82,7 +91,7 @@ $$\#\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+
 
 **定理**　对一切实数 $x \ge 3$，
 
-$$\#\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+$$\bigl|\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
 
 其中 $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}\bigl(1-(p-1)^{-2}\bigr)=0.74130\ldots$。
 
@@ -118,7 +127,7 @@ GRH 由 [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) 给出（陈�
 
 - **定理 A（哥德巴赫一半）**　每个偶数 $N \ge 4$ 都可以写成 $N=p+m$，其中 $p$ 为素数，$m$ 为素数或两个素数之积。（来源：Our Proof 与 `k2/`；以 [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23) 合并后 $1<m$ 的 Lean 陈述为准。）
 - **定理 B（孪生素数一半）**　对一切实数 $x \ge 3$，
-  $$\#\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\} > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.$$
+  $$\bigl|\{\,2<p\le x:\ p \text{ 为素数},\ p+2 \text{ 无平方因子},\ \Omega(p+2)\le 2\,\}\bigr| > 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \approx 0.004374\,\frac{x}{(\log x)^2}.$$
   （来源：第 3 节。）
 - **推论**　存在无穷多个素数 $p$，使 $p+2$ 为素数或两个素数之积。
 
@@ -220,17 +229,24 @@ bash comparator/run_comparator.sh
 
 ## English Overview
 
-[`k2/`](k2/README.md) provides an **independent, end-to-end complete Lean 4 formalization** of Chen's $1+2$ problem covering **all even integers $N \ge 4 \times 10^{18}$** solely under pure Dirichlet GRH (`DirichletLNonvanishingRightOfHalf`, theorem `BuchstabSwitchingK2.chen_above_4e18_pure_grh`):
+This repository gives **full-range explicit versions of both forms of Chen's theorem**. Chen (announced 1966, published 1973) proved that *every sufficiently large even number is the sum of a prime and a product of at most two primes*, and the analogous statement for $p+h$, both only for sufficiently large arguments.
 
-$$N = p + m \qquad (p \text{ prime},\; m \ge 1,\; \Omega(m) \le 2).$$
+**Theorem A (Goldbach half, $1+2$).** Every even $N \ge 4$ can be written as $N = p + m$ with $p$ prime and $m$ a prime or a product of two primes.
 
-Paired with the classical computational verification on $4 \le N < 4 \times 10^{18}$ (`External.SmallEvenPremise`, with $N < 200$ verified directly inside the Lean kernel), this establishes `AllEvenPrimePlusAlmostPrime 2` for **all even integers $N \ge 4$** (`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`).
+**Theorem B (twin-prime half).** For every real $x \ge 3$,
 
-Jointly with Our Proof, this repository also proves the **twin-prime half** of Chen's theorem ([`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md)): for **every real $x \ge 3$**,
+$$\bigl|\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
 
-$$\#\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+**Corollary.** There are infinitely many primes $p$ with $p+2$ a prime or a product of two primes.
 
-so there are **infinitely many primes $p$ with $p+2$ a prime or a product of two primes**. Both halves of Chen's theorem, the Goldbach form and the twin-prime form, thus have full-range explicit versions.
+| | Theorem A (Goldbach half) | Theorem B (twin-prime half) |
+| :--- | :--- | :--- |
+| Directory | [`k2/`](k2/README.md) | [`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md) (joint with Our Proof) |
+| Top-level theorem | `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh` | `TwinSections.twin_full_range_of_premises`, `TwinSections.chen_theorem_under_grh` |
+| Pieces | classical check for $N < 4\times10^{18}$ + full Lean for $N \ge 4\times10^{18}$ | twin-prime table for $x \le 10^{18}$ + 482 cells + Lean for $\log x \ge 4600$ |
+| Paper | [paper/k2](paper/k2/main.pdf) | [paper/twin](paper/twin/main.pdf) |
+
+GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean); both GRH statements are aligned with it verbatim. The Lean statement of Theorem A with $m>1$ is as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23).
 
 See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/reproduction-reports/v2-2026-11-29.md), [reproduction guide & PR template](k2/reproduction-reports/README.md), [MD5/SHA-256 lockfiles](k2/verification/v2/CHECKSUMS.md5), and the standalone [English README](README.en.md).
 
@@ -253,7 +269,7 @@ See also the [manuscript PDF](paper/k2/main.pdf), [v2 verification record](k2/re
 ### Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
 
 **Theorem.** For every real $x \ge 3$,
-$\#\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
+$\bigl|\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
 where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
 **Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
 
@@ -266,7 +282,7 @@ GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (st
 
 **Explicit versions (this project and Our Proof; GRH from grh-lean):**
 - **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
-- **Theorem B (twin half).** For every real $x\ge3$, $\#\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
+- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
 - **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ### Contemporaneous Independent Work

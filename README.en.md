@@ -7,17 +7,24 @@
 
 # buchstab-switching
 
-[`k2/`](k2/README.md) provides an **independent, end-to-end complete Lean 4 formalization** of Chen's $1+2$ problem covering **all even integers $N \ge 4 \times 10^{18}$** solely under the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions (`DirichletLNonvanishingRightOfHalf`, theorem `BuchstabSwitchingK2.chen_above_4e18_pure_grh`):
+This repository gives **full-range explicit versions of both forms of Chen's theorem**. Chen (announced 1966, published 1973) proved that *every sufficiently large even number is the sum of a prime and a product of at most two primes*, and the analogous statement for $p+h$, both only for sufficiently large arguments.
 
-$$N = p + m \qquad (p \text{ prime},\; m \ge 1,\; \Omega(m) \le 2),$$
+**Theorem A (Goldbach half, $1+2$).** Every even $N \ge 4$ can be written as $N = p + m$ with $p$ prime and $m$ a prime or a product of two primes.
 
-where $\Omega(m)$ counts prime factors of $m$ with multiplicity. Paired with the classical finite verification premise on $4 \le N < 4 \times 10^{18}$ (`External.SmallEvenPremise`, with $N < 200$ proved directly inside the Lean kernel), this establishes `AllEvenPrimePlusAlmostPrime 2` for **every even integer $N \ge 4$** (`BuchstabSwitchingK2.all_even_one_plus_two_pure_grh`).
+**Theorem B (twin-prime half).** For every real $x \ge 3$,
 
-Jointly with Our Proof, this repository also proves the **twin-prime half** of Chen's theorem ([`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md)): for **every real $x \ge 3$**,
+$$\bigl|\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\}\bigr| \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2}.$$
 
-$$\#\{\,2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\,\} \;>\; 0.0059\,\mathfrak S(2)\,\frac{x}{(\log x)^2} \;\approx\; 0.004374\,\frac{x}{(\log x)^2},$$
+**Corollary.** There are infinitely many primes $p$ with $p+2$ a prime or a product of two primes.
 
-so there are **infinitely many primes $p$ with $p+2$ a prime or a product of two primes**. Both halves of Chen's theorem, the Goldbach form and the twin-prime form, thus have full-range explicit versions.
+| | Theorem A (Goldbach half) | Theorem B (twin-prime half) |
+| :--- | :--- | :--- |
+| Directory | [`k2/`](k2/README.md) | [`twin-ourproof/`](twin-ourproof/TWIN_README.md), [`twin-cells/`](twin-cells/README.md) (joint with Our Proof) |
+| Top-level theorem | `BuchstabSwitchingK2.all_even_one_plus_two_pure_grh` | `TwinSections.twin_full_range_of_premises`, `TwinSections.chen_theorem_under_grh` |
+| Pieces | classical check for $N < 4\times10^{18}$ + full Lean for $N \ge 4\times10^{18}$ | twin-prime table for $x \le 10^{18}$ + 482 cells + Lean for $\log x \ge 4600$ |
+| Paper | [paper/k2](paper/k2/main.pdf) | [paper/twin](paper/twin/main.pdf) |
+
+GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean); both GRH statements are aligned with it verbatim. The Lean statement of Theorem A with $m>1$ is as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23).
 
 [K2 Package](k2/README.md) · [Top-Level Theorem](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [Manuscript PDF](paper/k2/main.pdf) · [v2 Verification Record](k2/reproduction-reports/v2-2026-11-29.md) · [Community Reproduction Guide](k2/reproduction-reports/README.md)
 
@@ -64,7 +71,7 @@ Verified lockfiles: [`k2/verification/v2/CHECKSUMS.md5`](k2/verification/v2/CHEC
 ## Twin-prime Chen theorem (`twin-ourproof/`, `twin-cells/`, joint with Our Proof)
 
 **Theorem.** For every real $x \ge 3$,
-$\#\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
+$\bigl|\{2<p\le x:\ p \text{ prime},\ p+2 \text{ squarefree},\ \Omega(p+2)\le 2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2 \approx 0.004374\,x/(\log x)^2$,
 where $\mathfrak S(2)=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})=0.74130\ldots$
 **Corollary.** There are infinitely many primes $p$ with $p+2$ prime or a product of two primes (lean-eval `chen_theorem`).
 
@@ -77,7 +84,7 @@ GRH is supplied by [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (st
 
 **Explicit versions (this project and Our Proof; GRH from grh-lean):**
 - **Theorem A (Goldbach half).** Every even $N\ge4$ is $p+m$ with $p$ prime and $m$ a prime or a product of two primes (Our Proof and `k2/`; Lean statement with $1<m$ as of [PR #23](https://github.com/Visio-Vanitas/buchstab-switching/pull/23)).
-- **Theorem B (twin half).** For every real $x\ge3$, $\#\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\} > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
+- **Theorem B (twin half).** For every real $x\ge3$, $\bigl|\{2<p\le x:\ p\text{ prime},\ p+2\text{ squarefree},\ \Omega(p+2)\le2\}\bigr| > 0.0059\,\mathfrak S(2)\,x/(\log x)^2\approx0.004374\,x/(\log x)^2$.
 - **Corollary.** Infinitely many primes $p$ have $p+2$ prime or a product of two primes.
 
 ## Contemporaneous Independent Work
