@@ -72,10 +72,14 @@ lemma lsum_nonneg : ∀ {gs : List ℝ}, (∀ g ∈ gs, 0 ≤ g) → 0 ≤ lsum 
     simp only [lsum]
     exact add_nonneg (h g (by simp)) (lsum_nonneg fun x hx => h x (by simp [hx]))
 
-/-- The group step. -/
+/-- The group step with coefficient bounds `E r ≥ e_r`. -/
+noncomputable def GSE (j N : ℕ) (E : ℕ → ℝ) (P : ℝ) (T : Tab) (ε : Bool) (k : ℕ) : ℝ :=
+  (E (passCount j N ε k) +
+    ∑ r ∈ range (passCount j N ε k), E r * T (stAfter ε r) (k - r * j)) / P
+
+/-- The group step of `rosser.py`: `E r = m^r / r!`. -/
 noncomputable def GS (j N : ℕ) (m P : ℝ) (T : Tab) (ε : Bool) (k : ℕ) : ℝ :=
-  (m ^ passCount j N ε k / (passCount j N ε k).factorial +
-    ∑ r ∈ range (passCount j N ε k), m ^ r / r.factorial * T (stAfter ε r) (k - r * j)) / P
+  GSE j N (fun r => m ^ r / r.factorial) P T ε k
 
 lemma sign_baseOf (T : Tab) (ε : Bool) (r m : ℕ) :
     (-1 : ℝ) ^ r * baseOf T (stAfter ε r) m =
@@ -114,10 +118,11 @@ lemma cf_stable (j : ℕ) (gs : List ℝ) (T : Tab) (ε : Bool) (k N : ℕ)
       simp [this]
     · rw [heq]
 
-theorem stepsDet_le_GS (j N : ℕ) (gs : List ℝ) (m P : ℝ) (T : Tab)
-    (hg : ∀ g ∈ gs, 0 ≤ g ∧ g < 1) (hm : lsum gs ≤ m) (hP : 0 < P) (hPQ : P ≤ prodc gs)
-    (hT : ∀ ε k, 0 ≤ T ε k) (ε : Bool) (k : ℕ) (hN : pass j ε N k = false) :
-    stepsDet j gs T ε k ≤ GS j N m P T ε k := by
+theorem stepsDet_le_GSE (j N : ℕ) (gs : List ℝ) (E : ℕ → ℝ) (P : ℝ) (T : Tab)
+    (hg : ∀ g ∈ gs, 0 ≤ g ∧ g < 1) (hE : ∀ r, esym gs r ≤ E r) (hP : 0 < P)
+    (hPQ : P ≤ prodc gs) (hT : ∀ ε k, 0 ≤ T ε k) (ε : Bool) (k : ℕ)
+    (hN : pass j ε N k = false) :
+    stepsDet j gs T ε k ≤ GSE j N E P T ε k := by
   have hg1 : ∀ g ∈ gs, g < 1 := fun g h => (hg g h).2
   have hg01 : ∀ g ∈ gs, 0 ≤ g ∧ g ≤ 1 := fun g h => ⟨(hg g h).1, (hg g h).2.le⟩
   have hg0 : ∀ g ∈ gs, 0 ≤ g := fun g h => (hg g h).1
@@ -162,11 +167,9 @@ theorem stepsDet_le_GS (j N : ℕ) (gs : List ℝ) (m P : ℝ) (T : Tab)
     · rw [h, one_mul] at hB; rw [abs_le]; constructor <;> linarith [hB.1, hB.2]
     · rw [h] at hB; rw [abs_le]; constructor <;> linarith [hB.1, hB.2]
   -- the sum and the tail against the m-bounds
-  have hl : 0 ≤ lsum gs := lsum_nonneg hg0
-  have hem : ∀ r, esym gs r ≤ m ^ r / r.factorial := fun r =>
-    (esym_le hg0 r).trans (div_le_div_of_nonneg_right (pow_le_pow_left₀ hl hm r) (by positivity))
+  have hem := hE
   have hsumle : ∑ r ∈ range c, esym gs r * T (stAfter ε r) (k - r * j) ≤
-      ∑ r ∈ range c, m ^ r / r.factorial * T (stAfter ε r) (k - r * j) :=
+      ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j) :=
     sum_le_sum fun r _ => mul_le_mul_of_nonneg_right (hem r) (hT _ _)
   have hS0 : 0 ≤ ∑ r ∈ range c, esym gs r * T (stAfter ε r) (k - r * j) :=
     sum_nonneg fun r _ => mul_nonneg (esym_nonneg hg0 r) (hT _ _)
@@ -178,24 +181,34 @@ theorem stepsDet_le_GS (j N : ℕ) (gs : List ℝ) (m P : ℝ) (T : Tab)
       nlinarith
     · simp only [baseOf, ↓reduceIte] at hcf
       nlinarith
-  have hnum : 0 ≤ m ^ c / c.factorial +
-      ∑ r ∈ range c, m ^ r / r.factorial * T (stAfter ε r) (k - r * j) := by
+  have hnum : 0 ≤ E c + ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j) := by
     have := esym_nonneg hg0 c
+    have : 0 ≤ ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j) :=
+      sum_nonneg fun r _ => mul_nonneg ((esym_nonneg hg0 r).trans (hem r)) (hT _ _)
     linarith [hem c]
-  unfold GS
+  unfold GSE
   rw [← hc]
   calc stepsDet j gs T ε k
       ≤ (esym gs c + ∑ r ∈ range c, esym gs r * T (stAfter ε r) (k - r * j)) / prodc gs := by
         rw [le_div_iff₀ hQ]; exact key
-    _ ≤ (m ^ c / c.factorial +
-          ∑ r ∈ range c, m ^ r / r.factorial * T (stAfter ε r) (k - r * j)) / prodc gs :=
+    _ ≤ (E c + ∑ r ∈ range c, E r * T (stAfter ε r) (k - r * j)) / prodc gs :=
         div_le_div_of_nonneg_right (by linarith [hem c]) hQ.le
     _ ≤ _ := div_le_div_of_nonneg_left hnum hP hPQ
+
+theorem stepsDet_le_GS (j N : ℕ) (gs : List ℝ) (m P : ℝ) (T : Tab)
+    (hg : ∀ g ∈ gs, 0 ≤ g ∧ g < 1) (hm : lsum gs ≤ m) (hP : 0 < P) (hPQ : P ≤ prodc gs)
+    (hT : ∀ ε k, 0 ≤ T ε k) (ε : Bool) (k : ℕ) (hN : pass j ε N k = false) :
+    stepsDet j gs T ε k ≤ GS j N m P T ε k := by
+  have hg0 : ∀ g ∈ gs, 0 ≤ g := fun g h => (hg g h).1
+  have hl : 0 ≤ lsum gs := lsum_nonneg hg0
+  refine stepsDet_le_GSE j N gs _ P T hg (fun r => ?_) hP hPQ hT ε k hN
+  exact (esym_le hg0 r).trans (div_le_div_of_nonneg_right (pow_le_pow_left₀ hl hm r)
+    (by positivity))
 
 theorem GS_mono (j N : ℕ) {m P : ℝ} (hm : 0 ≤ m) (hP : 0 < P) {T T' : Tab} (h : TLe T T') :
     TLe (GS j N m P T) (GS j N m P T') := by
   intro ε k
-  unfold GS
+  unfold GS GSE
   apply div_le_div_of_nonneg_right _ hP.le
   apply add_le_add le_rfl
   apply sum_le_sum; intro r _
@@ -204,8 +217,28 @@ theorem GS_mono (j N : ℕ) {m P : ℝ} (hm : 0 ≤ m) (hP : 0 < P) {T T' : Tab}
 theorem GS_nonneg (j N : ℕ) {m P : ℝ} (hm : 0 ≤ m) (hP : 0 < P) {T : Tab}
     (hT : ∀ ε k, 0 ≤ T ε k) : ∀ ε k, 0 ≤ GS j N m P T ε k := by
   intro ε k
-  unfold GS
+  unfold GS GSE
   apply div_nonneg _ hP.le
   exact add_nonneg (by positivity) (sum_nonneg fun r _ => mul_nonneg (by positivity) (hT _ _))
+
+theorem GSE_mono (j N : ℕ) {E : ℕ → ℝ} {P : ℝ} (hE : ∀ r, 0 ≤ E r) (hP : 0 < P) {T T' : Tab}
+    (h : TLe T T') : TLe (GSE j N E P T) (GSE j N E P T') := by
+  intro ε k
+  unfold GSE
+  apply div_le_div_of_nonneg_right _ hP.le
+  apply add_le_add le_rfl
+  apply sum_le_sum; intro r _
+  exact mul_le_mul_of_nonneg_left (h _ _) (hE r)
+
+theorem GSE_nonneg (j N : ℕ) {E : ℕ → ℝ} {P : ℝ} (hE : ∀ r, 0 ≤ E r) (hP : 0 < P) {T : Tab}
+    (hT : ∀ ε k, 0 ≤ T ε k) : ∀ ε k, 0 ≤ GSE j N E P T ε k := by
+  intro ε k
+  unfold GSE
+  exact div_nonneg (add_nonneg (hE _) (sum_nonneg fun r _ => mul_nonneg (hE r) (hT _ _))) hP.le
+
+/-- A single deterministic item is a group with `E = (1, g, 0, 0, …)`. -/
+lemma esym_single (g : ℝ) (r : ℕ) :
+    esym [g] r ≤ (if r = 0 then 1 else if r = 1 then g else 0) := by
+  rcases r with _ | _ | r <;> simp [esym]
 
 end ChenRay.Rosser
