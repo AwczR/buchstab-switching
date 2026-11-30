@@ -10,3 +10,14 @@ Main results (only axioms: propext, Classical.choice, Quot.sound; GRH enters as 
 - `TwinSections.chen_theorem_under_grh`: {p | p.Prime ∧ HasAtMostTwoPrimeFactors (p+2)}.Infinite (the lean-eval `chen_theorem` statement).
 
 Build: run the three dependency scripts as in Our-Proof's README (see /mnt/project-files/ourproof-repro/lean/SETUP.md for the codeload workaround), `lake exe cache get`, then `lake build TwinSections`.
+
+## Full-range assembly (explicit premises)
+
+`TwinSections.FullRange.twin_full_range_of_premises`: under GRH, if `c ≤ 0.0059·𝔖(2)`, then
+`∀ x ≥ 3, c·x/log²x < T(x)` follows from three explicit `Prop` hypotheses (no `axiom` keyword;
+`#print axioms` still shows only propext, Classical.choice, Quot.sound):
+- `External.GmPsiApStatement`: the Grenié–Molteni ψ(x;d,a) bound, copied verbatim from the type of
+  `Conjectures.Goldbach.GmUnsmoothPsiAp` in mygo-math (CGandGameEngineLearner/goldbach-proofs @ 3580c40,
+  Lean 4.36), where it is proved; not re-proved here (Lean 4.35);
+- `TwinMiddleRangeOfGm c L₁` (L₁ ≤ log x < 4600, from sieve-cell certificates);
+- `TwinSmallRangePremise c L₁` (3 ≤ x, log x < L₁, finite computation / published twin-prime counts).
