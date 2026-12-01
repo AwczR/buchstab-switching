@@ -40,3 +40,6 @@ import ChenRay.Errors.Volume
 import ChenRay.Errors.Segment
 import ChenRay.Errors.SegmentBound
 import ChenRay.Errors.SegmentFinal
+import ChenRay.Errors.SmallPrimesChk
+import ChenRay.Errors.OrdCertValid
+import ChenRay.Errors.OrdCertNet

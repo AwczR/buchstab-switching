@@ -23,7 +23,7 @@ lemma mem_bins_j (hS : S.Valid) {j : ℕ} : j ∈ S.bins.map OBin.j ↔ S.jlo �
 
 theorem medium_split (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremise)
     (hL : LabelPremise) (hS : S.Valid) {N : ℕ} (heven : Even N) (C : S.Ctx N) {Y : ℝ}
-    (hY : Y < exp (S.Yc * Real.log N / 1512)) :
+    (hY : Y ≤ exp (S.Yc * Real.log N / 1512)) :
     ∑ q ∈ mediumPrimesReal N (S.Zs N) Y,
         ∑ p ∈ (sievedPrimesReal N (S.Zs N)).filter (fun p => q ∣ N - p),
           primeShiftWeight .linear N p ≤
@@ -40,7 +40,7 @@ theorem medium_split (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremis
   have hmaps : ∀ q ∈ M, idx L q ∈ (S.bins.map OBin.j).toFinset := by
     intro q hq
     simp only [M, mediumPrimesReal, Finset.mem_filter, Finset.mem_range] at hq
-    obtain ⟨-, hp, -, hZq, hqY⟩ := hq
+    obtain ⟨-, hp, hndvd, hZq, hqY⟩ := hq
     have hq0 : (0 : ℝ) < q := by exact_mod_cast hp.pos
     rw [List.mem_toFinset, mem_bins_j hS]
     have hzq : exp (S.Z * L / 4536) ≤ q := by
@@ -52,7 +52,15 @@ theorem medium_split (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremis
       have hZ : (S.Z : ℝ) = 3 * S.jlo := by exact_mod_cast hS.Z_eq
       rw [hZ] at this; linarith
     have hhi : Real.log q < S.Yc * L / 1512 := by
-      have := Real.log_lt_log hq0 (hqY.trans_lt hY)
+      have hne : (q : ℝ) ≠ exp (S.Yc * L / 1512) := by
+        intro hqe
+        have h1 : (q : ℝ) ^ 1512 = (N : ℝ) ^ S.Yc := by
+          rw [hqe, ← exp_nat_mul, ← Real.exp_log (show (0 : ℝ) < N by exact_mod_cast C.N_pos),
+            ← exp_nat_mul]
+          congr 1; simp only [L]; push_cast; ring
+        have h2 : q ^ 1512 = N ^ S.Yc := by exact_mod_cast h1
+        exact hndvd (hp.dvd_of_dvd_pow (h2 ▸ dvd_pow_self q (by norm_num)))
+      have := Real.log_lt_log hq0 (lt_of_le_of_ne (hqY.trans hY) hne)
       rwa [log_exp] at this
     have hlog0 : 0 ≤ Real.log q := by linarith [show (0 : ℝ) ≤ S.jlo * L / 1512 by positivity]
     constructor
@@ -151,7 +159,7 @@ theorem square_part (hS : S.Valid) {N : ℕ} (heven : Even N) (C : S.Ctx N) :
 theorem ord_segment_bound (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremise)
     (hL : LabelPremise) (hP : T0Premise) (S : OrdSeg) (hS : S.Valid) {N : ℕ} (heven : Even N)
     (hN1 : S.L1 ≤ Real.log N) (hN2 : Real.log N ≤ S.Λ * S.L1) {Y : ℝ}
-    (hY : Y < exp (S.Yc * Real.log N / 1512)) :
+    (hY : Y ≤ exp (S.Yc * Real.log N / 1512)) :
     modeVolumeX .linear (N : ℝ) * sieveVolume N (S.Zs N) *
         (S.lowerMain - S.halfMain - S.sqT - S.endT - S.errOrd) ≤
       ordinaryScore .linear N (S.Zs N) Y := by

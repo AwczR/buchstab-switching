@@ -203,7 +203,7 @@ theorem costHyp_real (hL : LabelPremise) (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 5
     (hjs : SmallJs js)
     (hsort : List.IsChain (fun a b : ℕ × ℕ => a.1 ≤ b.1) js) {t : ℝ}
     (ht : t ≤ endpoint (gOf (primesDesc z)) (primesDesc z).length)
-    (hjt : ∀ jp ∈ js, ((jp.1 - 1 : ℕ) : ℝ) ≤ t * Z) {K : ℤ} (hK : (Z : ℤ) + 1 ≤ K) {R : ℝ}
+    (hjt : ∀ jp ∈ js, ((jp.1 - 1 : ℕ) : ℝ) ≤ 2 * (t * Z)) (hjZ : ∀ jp ∈ js, jp.1 ≤ Z + 1) {K : ℤ} (hK : (Z : ℤ) + 1 ≤ K) {R : ℝ}
     (hR : zl / (Z * (1 - 1 / 2000)) * K + smallSlack (zl / (Z * (1 - 1 / 2000))) js ≤ R) :
     CostHyp (realPItems z Z js) (zl / (Z * (1 - 1 / 2000))) R
       (bSlack (zl / (Z * (1 - 1 / 2000)))) K := by
@@ -221,19 +221,16 @@ theorem costHyp_real (hL : LabelPremise) (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 5
     ⟨fun j => (gOf_bounds ps h3 j).1, fun j => (gOf_bounds ps h3 j).2⟩
   have hanti := endpoint_antitone hadm
   rw [← he] at hanti
-  -- small primes: `j ≤ cl i` for every label `i`
-  have hjcl : ∀ jp ∈ js, ∀ i < ps.length, jp.1 ≤ cl e Z i := by
+  -- small primes: `j ≤ 2 cl i + 1` for every label `i`
+  have hjcl : ∀ jp ∈ js, ∀ i < ps.length, jp.1 ≤ 2 * cl e Z i + 1 := by
     intro jp hjp i hi
-    have h1 : ((jp.1 - 1 : ℕ) : ℝ) ≤ e (i + 1) * Z :=
-      (hjt jp hjp).trans (mul_le_mul_of_nonneg_right (ht.trans (hanti (by omega))) hZR.le)
-    have h2 : jp.1 - 1 ≤ ⌊e (i + 1) * Z⌋₊ := Nat.le_floor h1
+    have h1 : ((jp.1 - 1 : ℕ) : ℝ) ≤ 2 * (e (i + 1) * Z) :=
+      (hjt jp hjp).trans (mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right (ht.trans (hanti (by omega))) hZR.le) (by norm_num))
+    have h2 := Nat.lt_floor_add_one (e (i + 1) * Z)
+    have h3 : ((jp.1 - 1 : ℕ) : ℝ) < 2 * ((⌊e (i + 1) * Z⌋₊ : ℝ) + 1) := by linarith
+    have h4 : jp.1 - 1 < 2 * (⌊e (i + 1) * Z⌋₊ + 1) := by exact_mod_cast h3
     unfold cl; omega
-  have hjZ : ∀ jp ∈ js, jp.1 ≤ Z + 1 := by
-    intro jp hjp
-    have h1 : ((jp.1 - 1 : ℕ) : ℝ) ≤ Z := (hjt jp hjp).trans (by
-      have := (ht.trans (le_one H _ le_rfl)); nlinarith)
-    have : jp.1 - 1 ≤ Z := by exact_mod_cast h1
-    omega
   have hmemL : ∀ y ∈ realPItems z Z js,
       (∃ i < ps.length, y = labelP ps Z i) ∨ (∃ jp ∈ js, y = smallP jp) := by
     intro y hy
@@ -269,7 +266,7 @@ theorem costHyp_real (hL : LabelPremise) (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 5
     · refine (List.isChain_iff_pairwise.1 hsort).imp fun {a' b'} hab => ?_
       intro c hc c' hc'
       simp only [smallP, List.mem_cons, List.not_mem_nil, or_false] at hc hc'
-      subst hc hc'; exact hab
+      subst hc hc'; simp only; omega
     · intro y hy y' hy' c hc c' hc'
       rw [List.mem_map] at hy
       rw [List.mem_reverse, List.mem_map] at hy'
@@ -278,7 +275,10 @@ theorem costHyp_real (hL : LabelPremise) (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 5
       rw [List.mem_range] at hi
       simp only [smallP, List.mem_cons, List.not_mem_nil, or_false] at hc'
       subst hc'
-      exact (hjcl jp hjp i hi).trans ((label_facts hZ H h3 hi).1 c hc).1
+      have h5 := ((label_facts hZ H h3 hi).1 c hc).1
+      rw [← he] at h5
+      have := hjcl jp hjp i hi
+      omega
   · -- `log p ≤ a c + b`
     intro y hy c hc
     rcases hmemL y hy with ⟨i, hi, rfl⟩ | ⟨jp, hjp, rfl⟩

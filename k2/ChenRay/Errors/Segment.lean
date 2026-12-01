@@ -107,7 +107,8 @@ structure Valid : Prop where
   Z_le : S.Z + 2 ≤ 3001
   js_small : SmallJs S.js
   js_sorted : List.IsChain (fun a b : ℕ × ℕ => a.1 ≤ b.1) S.js
-  js_le : ∀ jp ∈ S.js, ((jp.1 - 1 : ℕ) : ℝ) ≤ S.t0 * S.Z
+  js_le : ∀ jp ∈ S.js, ((jp.1 - 1 : ℕ) : ℝ) ≤ 2 * (S.t0 * S.Z)
+  js_Z : ∀ jp ∈ S.js, jp.1 ≤ S.Z + 1
   t0_ok : t0Chk (634 / 100000) S.t0 S.zl = true
   t0_pos : 0 < S.t0
   vs_pos : 0 < S.vs

@@ -77,3 +77,20 @@ e^{a1}/(e^{a1}-1) Sbin j L1`, `a1 = j L1/1512 ≥ 8`), `bin_card_le` (`|B| ≤ e
 with `S.Zs N = ⌈exp (Z log N / 4536)⌉₊ - 1` and all terms explicit in the segment data
 (`Segment.lean`). The q-bins are indexed by `idx (log N) q = ⌊1512 log q / log N⌋₊`;
 `S.Valid` lists every obligation of the certificate.
+
+## The ordinary certificate (`OrdCertValid`, `OrdCertNet`, `Ray/OrdCert/OC<NN>`)
+
+`OSegQ` is rational segment data, `toSeg : OrdSeg`. `valid_of_chk` proves `toSeg.Valid` from
+`basicChk aLo E` (arithmetic; small-prime slack via `E ≤ exp aLo`, `p ≤ E^j`), `List.IsChain` on
+`js`, `js.map Prod.snd = oddP3000` (`SmallPrimesChk`, trial division), `t0Chk`, the segment's
+`seg_tab_bound` with `tabChk`, and its `real_mom_bound` with `exp α ≤ rr` and `momChk`
+(`rr^K · slot / 2^40 ≤ Mp`). `net_of_chk` proves `ordLo ≤ lowerMain - halfMain - sqT - endT - errOrd`
+from `netChk pw ub ordLo` (`u = exp(-L1/3024) ≤ ub`, `u^m ≤ pw[m]`, every exponential a power of
+`u`, `log((j+1)/j) ≤ 1/j - 1/(2j²) + 1/(3j³)` checked through `exp`), the bins walked with cursors.
+`ordinary_of_cert`: `X · V_N · ordLo ≤ ordinaryScore .linear N Zs Y`.
+
+The cost order of the real items: `CostAnti` only asks a later cost `c' ≤ 2c + 1` (enough for the
+Rosser condition `3c < k`); the small primes need `j - 1 ≤ 2 t0 Z` and `j ≤ Z + 1` (`Valid.js_le`,
+`js_Z`), since the last labels can be cheaper than the largest small primes.
+
+`scripts/gen_ordcert.py NN --data <k2 with the segment data>` writes `Ray/OrdCert/OC<NN>.lean`.

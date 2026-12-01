@@ -76,7 +76,8 @@ structure SegHyp (z : ℝ) (Z : ℕ) (js : List (ℕ × ℕ)) (zl t : ℝ) (K : 
   js_eq : SmallJs js
   js_sorted : List.IsChain (fun a b : ℕ × ℕ => a.1 ≤ b.1) js
   t_le : t ≤ endpoint (gOf (primesDesc z)) (primesDesc z).length
-  js_le : ∀ jp ∈ js, ((jp.1 - 1 : ℕ) : ℝ) ≤ t * Z
+  js_le : ∀ jp ∈ js, ((jp.1 - 1 : ℕ) : ℝ) ≤ 2 * (t * Z)
+  js_Z : ∀ jp ∈ js, jp.1 ≤ Z + 1
   K_ge : (Z : ℤ) + 1 ≤ K
   R_ge : zl / (Z * (1 - 1 / 2000)) * K + smallSlack (zl / (Z * (1 - 1 / 2000))) js ≤ R
 
@@ -104,7 +105,7 @@ theorem ord_lower_real (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPrem
       sievedVonMangoldt .linear N Zs := by
   have H := itemHyp_real heven S.z_ge S.Z_pos S.Z_le S.js_eq hZs
   have C := costHyp_real hL S.z_ge S.z_le S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
-    S.js_le S.K_ge S.R_ge
+    S.js_le S.js_Z S.K_ge S.R_ge
   have h := ord_lower_gen hGRH H C hN42 hRN
   rw [tabs_real S.Z_pos S.Z_le] at h
   have hXV := mul_nonneg (X_nonneg N) (sieveVolume_nonneg_of_even heven Zs)
@@ -124,7 +125,7 @@ theorem ord_upper_real (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPrem
         errC N (lq + R) * M true K ((realPItems z Z js).map (scale (uw 0))) := by
   have H := itemHyp_real heven S.z_ge S.Z_pos S.Z_le S.js_eq hZs
   have C := costHyp_real hL S.z_ge S.z_le S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
-    S.js_le S.K_ge S.R_ge
+    S.js_le S.js_Z S.K_ge S.R_ge
   have h := ord_upper_gen hGRH heven H C hN42 hq hqN hqZ hlq hRN
   rw [tabs_real S.Z_pos S.Z_le] at h
   have hXV := mul_nonneg (div_nonneg (X_nonneg N) (Nat.cast_nonneg (Nat.totient q)))
@@ -146,7 +147,7 @@ theorem ord_upper_sum_real (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRH
         (Q.card : ℝ) * errC N (lq + R) * M true K ((realPItems z Z js).map (scale (uw 0))) := by
   have H := itemHyp_real heven S.z_ge S.Z_pos S.Z_le S.js_eq hZs
   have C := costHyp_real hL S.z_ge S.z_le S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
-    S.js_le S.K_ge S.R_ge
+    S.js_le S.js_Z S.K_ge S.R_ge
   have h := ord_upper_sum_gen hGRH heven H C hN42 Q hQ hRN
   rw [tabs_real S.Z_pos S.Z_le] at h
   have hS : 0 ≤ ∑ q ∈ Q, 1 / (Nat.totient q : ℝ) :=
