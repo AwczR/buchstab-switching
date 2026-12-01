@@ -107,7 +107,7 @@ theorem mom_b (hP : T0Premise) : MomRun D.Z D.js {Mb}.zl {Mb}.alpha {Mb}.n {Wb} 
   exact h
 
 theorem mom_t (hP : T0Premise) : MomRun D.Z D.js {Mt}.zl {Mt}.alpha {Mt}.n {Wt} {Mt}.Yfin :=
-  fun z hz1 hz2 => {Mt}.mom_bound_z hP hz1 hz2
+  fun _ hz1 hz2 => {Mt}.mom_bound_z hP hz1 hz2
 
 theorem valid (hP : T0Premise) (hL : LabelPremise) : D.toSeg.ValidS :=
   valid_of_chkS hL D basic_ok sorted_ok js_ok {Sg}.t0_ok (tab_z hP) tab_ok zl_b zl_t (mom_b hP)
