@@ -733,7 +733,7 @@ private theorem swSquareLo_sound : ∀ (k : ℕ) (m e : ℤ) (y : ℝ),
     ((swSquareLo k m e).1 : ℝ) * (10 : ℝ) ^ (swSquareLo k m e).2 ≤ y ^ (2 ^ k)
   | 0, m, e, y, hm, _, hle => by simpa [swSquareLo] using ⟨hm, hle⟩
   | k + 1, m, e, y, hm, hy, hle => by
-    unfold swSquareLo
+    unfold swSquareLo; rw [swDownFloorF_eq]
     have h10 : (0 : ℝ) < (10 : ℝ) := by norm_num
     have hsq_pos : 0 < m * m := mul_pos hm hm
     obtain ⟨hm'_pos, hm'_le⟩ := swDownFloor_sound 64 (m * m) (2 * e) hsq_pos
@@ -756,7 +756,7 @@ private theorem swSquareHi_sound : ∀ (k : ℕ) (m e : ℤ) (y : ℝ),
     y ^ (2 ^ k) ≤ ((swSquareHi k m e).1 : ℝ) * (10 : ℝ) ^ (swSquareHi k m e).2
   | 0, m, e, y, hm, _, hle => by simpa [swSquareHi] using ⟨hm, hle⟩
   | k + 1, m, e, y, hm, hy, hle => by
-    unfold swSquareHi
+    unfold swSquareHi; rw [swDownCeilF_eq]
     have h10 : (0 : ℝ) < (10 : ℝ) := by norm_num
     have hsq_pos : 0 < m * m := mul_pos hm hm
     obtain ⟨hm'_pos, hm'_ge⟩ := swDownCeil_sound 64 (m * m) (2 * e) hsq_pos
@@ -2650,7 +2650,7 @@ private theorem swSquareHi_exp_bound : ∀ (k : ℕ) (m e : ℤ) (B : ℤ),
     -(2 ^ k : ℤ) * (B + 64) ≤ (swSquareHi k m e).2 ∧ (swSquareHi k m e).2 ≤ (2 ^ k : ℤ) * (B + 64)
   | 0, _, e, B, hB, hlo, hhi => by simp only [swSquareHi, pow_zero, one_mul]; constructor <;> lia
   | k + 1, m, e, B, hB, hlo, hhi => by
-    unfold swSquareHi
+    unfold swSquareHi; rw [swDownCeilF_eq]
     have hd := swDownCeil_exp_bound 64 (m * m) (2 * e)
     generalize swDownCeil 64 (m * m) (2 * e) = p at hd ⊢
     rcases p with ⟨m', e'⟩

@@ -261,7 +261,7 @@ private lemma swSquareLo_tight : ∀ (k : ℕ) (m e : ℤ) (A δ : ℝ),
     exact ⟨hm, hlt, hA⟩
   | succ k' ih =>
     intro m e A δ hm hlt hA0 hδ0 hA
-    unfold swSquareLo
+    unfold swSquareLo; rw [swDownFloorF_eq]
     have hm2_ge : (SW_PREC : ℤ) ≤ m * m := by
       have h1 : (1 : ℤ) ≤ SW_PREC := by decide +kernel
       nlinarith

@@ -390,7 +390,7 @@ private lemma swSquareLo_exp_bounds (k : ℕ) (m e : ℤ) :
   induction k generalizing m e with
   | zero => simp [swSquareLo]
   | succ k ih =>
-    unfold swSquareLo
+    unfold swSquareLo; rw [swDownFloorF_eq]
     set p := swDownFloor 64 (m * m) (2 * e)
     have hp := swDownFloor_exp_le 64 (m * m) (2 * e)
     have hk := ih p.1 p.2
@@ -409,7 +409,7 @@ private lemma swSquareHi_exp_bounds (k : ℕ) (m e : ℤ) :
   induction k generalizing m e with
   | zero => simp [swSquareHi]
   | succ k ih =>
-    unfold swSquareHi
+    unfold swSquareHi; rw [swDownCeilF_eq]
     set p := swDownCeil 64 (m * m) (2 * e)
     have hp := swDownCeil_exp_le 64 (m * m) (2 * e)
     have hk := ih p.1 p.2

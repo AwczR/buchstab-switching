@@ -515,7 +515,7 @@ private theorem swSquareHi_bounds : ∀ (k : ℕ) (m e : ℤ), 0 ≤ m →
       ((1001 / 1000 : ℝ) * ((m : ℝ) * (10 : ℝ) ^ e)) ^ (2 ^ k)
   | 0, m, e, hm => by simp [swSquareHi, hm]
   | k + 1, m, e, hm => by
-    unfold swSquareHi
+    unfold swSquareHi; rw [swDownCeilF_eq]
     have hdc := swDownCeil_bounds 64 (m * m) (2 * e) (mul_nonneg hm hm)
     generalize swDownCeil 64 (m * m) (2 * e) = p at hdc ⊢
     obtain ⟨hp_nn, hp_lo, hp_hi, hp_val⟩ := hdc

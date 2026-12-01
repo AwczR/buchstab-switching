@@ -494,7 +494,7 @@ private lemma swSquareLo_exp_ge : ∀ (k : ℕ) (m e B : ℤ), 0 ≤ B → -B �
     -(B * (2 : ℤ) ^ k) ≤ (swSquareLo k m e).2
   | 0, _, _, _, _, he => by simpa [swSquareLo] using he
   | k + 1, m, e, B, hB, he => by
-    unfold swSquareLo
+    unfold swSquareLo; rw [swDownFloorF_eq]
     have hdf := swDownFloor_exp_ge 64 (m * m) (2 * e)
     generalize swDownFloor 64 (m * m) (2 * e) = p at hdf ⊢
     have hrec := swSquareLo_exp_ge k p.1 p.2 (2 * B) (by lia) (by lia)

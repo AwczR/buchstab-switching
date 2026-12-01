@@ -340,16 +340,214 @@ def swDownCeil : Nat → Int → Int → Int × Int
   | 0, m, e => (m, e)
   | f + 1, m, e => if bleInt SW_NORM_HI m then swDownCeil f (ceilDiv m 10) (e + 1) else (m, e)
 
+/-! #### Fast normalisation
+
+`swDownFloor 64` / `swDownCeil 64` strip one decimal digit per step, which costs about
+22 kernel steps per squaring. `swDownFloorF` / `swDownCeilF` strip 16 digits, then 4 digits
+per jump while at least that many more steps are certain, and finish with the
+digit-by-digit loop. They return exactly the same pair (`swDownFloorF_eq`, `swDownCeilF_eq`). -/
+
+def swDownFloorN : Nat → Nat → Int → Nat × Int
+  | 0, m, e => (m, e)
+  | f + 1, m, e =>
+    if Nat.ble 100000000000000000000000 m then swDownFloorN f (m / 10) (e + 1) else (m, e)
+
+def swDownCeilN : Nat → Nat → Int → Nat × Int
+  | 0, m, e => (m, e)
+  | f + 1, m, e =>
+    if Nat.ble 100000000000000000000000 m then swDownCeilN f ((m + 9) / 10) (e + 1) else (m, e)
+
+/-- Up to `p` jumps of `s` digits each (fuel `f`), taken only while all `s` single steps
+    of the digit loop are certain to fire. -/
+def swJumpFloorN (s : Nat) : Nat → Nat → Nat → Int → Nat × Nat × Int
+  | 0, f, m, e => (f, m, e)
+  | p + 1, f, m, e =>
+    if Nat.ble s f && Nat.ble (100000000000000000000000 * 10 ^ (s - 1)) m then
+      swJumpFloorN s p (f - s) (m / 10 ^ s) (e + s)
+    else (f, m, e)
+
+def swJumpCeilN (s : Nat) : Nat → Nat → Nat → Int → Nat × Nat × Int
+  | 0, f, m, e => (f, m, e)
+  | p + 1, f, m, e =>
+    if Nat.ble s f && Nat.ble (100000000000000000000000 * 10 ^ (s - 1)) m then
+      swJumpCeilN s p (f - s) ((m + 10 ^ s - 1) / 10 ^ s) (e + s)
+    else (f, m, e)
+
+def swDownFloorF (m e : Int) : Int × Int :=
+  match m with
+  | .ofNat n =>
+    match swJumpFloorN 16 4 64 n e with
+    | (f1, n1, e1) =>
+      match swJumpFloorN 4 4 f1 n1 e1 with
+      | (f2, n2, e2) =>
+        match swDownFloorN f2 n2 e2 with
+        | (n3, e3) => (.ofNat n3, e3)
+  | .negSucc _ => (m, e)
+
+def swDownCeilF (m e : Int) : Int × Int :=
+  match m with
+  | .ofNat n =>
+    match swJumpCeilN 16 4 64 n e with
+    | (f1, n1, e1) =>
+      match swJumpCeilN 4 4 f1 n1 e1 with
+      | (f2, n2, e2) =>
+        match swDownCeilN f2 n2 e2 with
+        | (n3, e3) => (.ofNat n3, e3)
+  | .negSucc _ => (m, e)
+
+theorem swDownFloor_ofNat (f n : Nat) (e : Int) :
+    swDownFloor f (.ofNat n) e = (.ofNat (swDownFloorN f n e).1, (swDownFloorN f n e).2) := by
+  induction f generalizing n e with
+  | zero => rfl
+  | succ f ih =>
+    show (if bleInt SW_NORM_HI (.ofNat n) then swDownFloor f (.ofNat n / 10) (e + 1) else (.ofNat n, e)) = _
+    have hb : bleInt SW_NORM_HI (.ofNat n) = Nat.ble 100000000000000000000000 n := rfl
+    have hd : (Int.ofNat n / 10 : Int) = .ofNat (n / 10) := rfl
+    rw [hb, hd]
+    by_cases h : Nat.ble 100000000000000000000000 n = true
+    · simp only [swDownFloorN, h, ↓reduceIte]; exact ih _ _
+    · simp only [swDownFloorN, h, ↓reduceIte, Bool.false_eq_true]
+
+theorem swDownCeil_ofNat (f n : Nat) (e : Int) :
+    swDownCeil f (.ofNat n) e = (.ofNat (swDownCeilN f n e).1, (swDownCeilN f n e).2) := by
+  induction f generalizing n e with
+  | zero => rfl
+  | succ f ih =>
+    show (if bleInt SW_NORM_HI (.ofNat n) then swDownCeil f (ceilDiv (.ofNat n) 10) (e + 1) else (.ofNat n, e)) = _
+    have hb : bleInt SW_NORM_HI (.ofNat n) = Nat.ble 100000000000000000000000 n := rfl
+    have hd : ceilDiv (.ofNat n) 10 = .ofNat ((n + 9) / 10) := rfl
+    rw [hb, hd]
+    by_cases h : Nat.ble 100000000000000000000000 n = true
+    · simp only [swDownCeilN, h, ↓reduceIte]; exact ih _ _
+    · simp only [swDownCeilN, h, ↓reduceIte, Bool.false_eq_true]
+
+/-- `t + 1` certain single steps of the floor loop collapse into one division. -/
+theorem swDownFloorN_skip (t : Nat) : ∀ (f n : Nat) (e : Int),
+    t + 1 ≤ f → 100000000000000000000000 * 10 ^ t ≤ n →
+    swDownFloorN f n e = swDownFloorN (f - (t + 1)) (n / 10 ^ (t + 1)) (e + ((t + 1 : Nat) : Int)) := by
+  induction t with
+  | zero =>
+    intro f n e hf hn
+    obtain ⟨f', rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, by omega⟩
+    have hb : Nat.ble 100000000000000000000000 n = true := Nat.ble_eq.mpr (by simpa using hn)
+    simp [swDownFloorN, hb]
+  | succ t ih =>
+    intro f n e hf hn
+    obtain ⟨f', rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, by omega⟩
+    have hN : 100000000000000000000000 ≤ n :=
+      Nat.le_trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos (by decide))) hn
+    have hb : Nat.ble 100000000000000000000000 n = true := Nat.ble_eq.mpr hN
+    have hn' : 100000000000000000000000 * 10 ^ t ≤ n / 10 := by
+      apply (Nat.le_div_iff_mul_le (by decide)).mpr
+      calc 100000000000000000000000 * 10 ^ t * 10 = 100000000000000000000000 * 10 ^ (t + 1) := by
+            rw [Nat.pow_succ, Nat.mul_assoc]
+        _ ≤ n := hn
+    simp only [swDownFloorN, hb, ↓reduceIte]
+    rw [ih f' (n / 10) (e + 1) (by omega) hn', Nat.div_div_eq_div_mul]
+    have h1 : f' - (t + 1) = f' + 1 - (t + 1 + 1) := by omega
+    have h2 : 10 * 10 ^ (t + 1) = 10 ^ (t + 1 + 1) := by rw [Nat.pow_succ 10 (t + 1), Nat.mul_comm]
+    have h3 : e + 1 + ((t + 1 : Nat) : Int) = e + ((t + 1 + 1 : Nat) : Int) := by omega
+    rw [h1, h2, h3]
+
+private theorem ceil_div_ceil (n b d : Nat) (hb : 0 < b) (hd : 0 < d) :
+    ((n + b - 1) / b + d - 1) / d = (n + b * d - 1) / (b * d) := by
+  obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by omega⟩
+  have e1 : n + b * (d' + 1) - 1 = (n + b - 1) + b * d' := by
+    rw [Nat.mul_succ]; omega
+  rw [← Nat.div_div_eq_div_mul, e1, Nat.add_mul_div_left _ _ hb]
+  congr 1
+
+/-- `t + 1` certain single steps of the ceiling loop collapse into one ceiling division. -/
+theorem swDownCeilN_skip (t : Nat) : ∀ (f n : Nat) (e : Int),
+    t + 1 ≤ f → 100000000000000000000000 * 10 ^ t ≤ n →
+    swDownCeilN f n e =
+      swDownCeilN (f - (t + 1)) ((n + 10 ^ (t + 1) - 1) / 10 ^ (t + 1)) (e + ((t + 1 : Nat) : Int)) := by
+  induction t with
+  | zero =>
+    intro f n e hf hn
+    obtain ⟨f', rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, by omega⟩
+    have hb : Nat.ble 100000000000000000000000 n = true := Nat.ble_eq.mpr (by simpa using hn)
+    simp [swDownCeilN, hb]
+  | succ t ih =>
+    intro f n e hf hn
+    obtain ⟨f', rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, by omega⟩
+    have hN : 100000000000000000000000 ≤ n :=
+      Nat.le_trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos (by decide))) hn
+    have hb : Nat.ble 100000000000000000000000 n = true := Nat.ble_eq.mpr hN
+    have hn' : 100000000000000000000000 * 10 ^ t ≤ (n + 9) / 10 := by
+      apply (Nat.le_div_iff_mul_le (by decide)).mpr
+      calc 100000000000000000000000 * 10 ^ t * 10 = 100000000000000000000000 * 10 ^ (t + 1) := by
+            rw [Nat.pow_succ, Nat.mul_assoc]
+        _ ≤ n := hn
+        _ ≤ n + 9 := Nat.le_add_right _ _
+    simp only [swDownCeilN, hb, ↓reduceIte]
+    rw [ih f' ((n + 9) / 10) (e + 1) (by omega) hn']
+    have hc := ceil_div_ceil n 10 (10 ^ (t + 1)) (by decide) (Nat.pow_pos (by decide))
+    have h9 : n + 10 - 1 = n + 9 := by omega
+    rw [h9] at hc
+    have h1 : f' - (t + 1) = f' + 1 - (t + 1 + 1) := by omega
+    have h2 : 10 * 10 ^ (t + 1) = 10 ^ (t + 1 + 1) := by rw [Nat.pow_succ 10 (t + 1), Nat.mul_comm]
+    have h3 : e + 1 + ((t + 1 : Nat) : Int) = e + ((t + 1 + 1 : Nat) : Int) := by omega
+    rw [hc, h1, h2, h3]
+
+theorem swJumpFloorN_spec (s : Nat) (hs : 1 ≤ s) : ∀ (p f n : Nat) (e : Int),
+    swDownFloorN f n e =
+      swDownFloorN (swJumpFloorN s p f n e).1 (swJumpFloorN s p f n e).2.1 (swJumpFloorN s p f n e).2.2
+  | 0, _, _, _ => rfl
+  | p + 1, f, n, e => by
+    simp only [swJumpFloorN]
+    split
+    · rename_i h
+      simp only [Bool.and_eq_true, Nat.ble_eq] at h
+      obtain ⟨t, rfl⟩ : ∃ t, s = t + 1 := ⟨s - 1, by omega⟩
+      rw [swDownFloorN_skip t f n e h.1 (by simpa using h.2)]
+      exact swJumpFloorN_spec (t + 1) hs p _ _ _
+    · rfl
+
+theorem swJumpCeilN_spec (s : Nat) (hs : 1 ≤ s) : ∀ (p f n : Nat) (e : Int),
+    swDownCeilN f n e =
+      swDownCeilN (swJumpCeilN s p f n e).1 (swJumpCeilN s p f n e).2.1 (swJumpCeilN s p f n e).2.2
+  | 0, _, _, _ => rfl
+  | p + 1, f, n, e => by
+    simp only [swJumpCeilN]
+    split
+    · rename_i h
+      simp only [Bool.and_eq_true, Nat.ble_eq] at h
+      obtain ⟨t, rfl⟩ : ∃ t, s = t + 1 := ⟨s - 1, by omega⟩
+      rw [swDownCeilN_skip t f n e h.1 (by simpa using h.2)]
+      exact swJumpCeilN_spec (t + 1) hs p _ _ _
+    · rfl
+
+theorem swDownFloorF_eq (m e : Int) : swDownFloorF m e = swDownFloor 64 m e := by
+  cases m with
+  | negSucc k => rfl
+  | ofNat n =>
+    rw [swDownFloor_ofNat, swJumpFloorN_spec 16 (by decide) 4 64 n e]
+    rcases h1 : swJumpFloorN 16 4 64 n e with ⟨f1, n1, e1⟩
+    rw [swJumpFloorN_spec 4 (by decide) 4 f1 n1 e1]
+    rcases h2 : swJumpFloorN 4 4 f1 n1 e1 with ⟨f2, n2, e2⟩
+    simp only [swDownFloorF, h1, h2]
+
+theorem swDownCeilF_eq (m e : Int) : swDownCeilF m e = swDownCeil 64 m e := by
+  cases m with
+  | negSucc k => rfl
+  | ofNat n =>
+    rw [swDownCeil_ofNat, swJumpCeilN_spec 16 (by decide) 4 64 n e]
+    rcases h1 : swJumpCeilN 16 4 64 n e with ⟨f1, n1, e1⟩
+    rw [swJumpCeilN_spec 4 (by decide) 4 f1 n1 e1]
+    rcases h2 : swJumpCeilN 4 4 f1 n1 e1 with ⟨f2, n2, e2⟩
+    simp only [swDownCeilF, h1, h2]
+
 def swSquareLo : Nat → Int → Int → Int × Int
   | 0, m, e => (m, e)
   | k + 1, m, e =>
-    let (m', e') := swDownFloor 64 (m * m) (2 * e)
+    let (m', e') := swDownFloorF (m * m) (2 * e)
     swSquareLo k m' e'
 
 def swSquareHi : Nat → Int → Int → Int × Int
   | 0, m, e => (m, e)
   | k + 1, m, e =>
-    let (m', e') := swDownCeil 64 (m * m) (2 * e)
+    let (m', e') := swDownCeilF (m * m) (2 * e)
     swSquareHi k m' e'
 
 /-- Certified lower bound `m * 10^e ≤ exp(num / den)` (`den > 0`). -/
