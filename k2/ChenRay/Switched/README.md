@@ -5,9 +5,12 @@
 For a segment `[L1, Λ L1]` (data `zl, yl, zsl, ks`) and even `N` with `L1 ≤ log N ≤ Λ L1`:
 
 ```
-theorem switched_segment_bound (hGRH : CitedPremises.UpstreamGRHPremise) (data hypotheses) :
-  switchedTripleSum .linear N Z Y ≤ (mainSw + remSw + endSw) * (modeVolumeX .linear N * sieveVolume N Z)
+theorem switched_segment_bound … :
+  switchedTripleSum .linear N Z Y ≤
+    ((2b/v) e^{log z_s - a} + (1+T)·(Z-1)/(Z-2)·RV·massTot + (2a e^{-a/2}/v)·Σ_w E_w/facDen_w)
+      · (modeVolumeX .linear N · sieveVolume N Z)
 ```
+(`Segment.lean`; `E_w = winE …` from `win_np_toSieve`). GRH enters only through the explicit premises below.
 
 `Z = e^{log z}` and `Y = e^{log y}` are the segment's ordinary-side parameters. The bound feeds `chen_pointwise_weighted_ineq`
 (`FiniteSlabs/OrdinaryBudget.lean:747`). The numerical model is `ray_check.py` (`# ---- switched`) and
@@ -18,16 +21,36 @@ theorem switched_segment_bound (hGRH : CitedPremises.UpstreamGRHPremise) (data h
 * `remSw = Σ_fam coef · Σ_{σ∈{0,½,1}} pre · (T0 · C_σ + T1 · C_σ · INFL)`. `C_σ` is the switched moment `Σ|λ_d| d^{-σ}`,
   `INFL = (ks h + 0.51)·1.0005` bounds `log d` on the support, and `T0`, `T1` come from `mellin_J` and `best_zero_sum`.
 
-## Chain (one file each)
+## Chain
 
-| Step | Statement | Status |
+**Kernel:** k2's kernel is used (`logSmoothLinearKernelC (1/1000)`, `s`-ramps of width `1/100`).
+`kernel_check.md` gives the per-segment nets; all 34 stay positive, and the smallest is `3.06e-5`.
+
+| File | Statement | Status |
 |---|---|---|
-| S1 `DivSieve` | the expanded Rosser weight of a `PItem` list is a k2 `FinDivSieve N` (`toSieve`): upper sieve property, primes, squarefree support; `Σ|wt d| d^{-k/2} ≤ M true k (L.map (scale (uw k)))`; `mainNotDvd q = W true k (L.map (scale (gq q)))`, `main = W true k (L.map (scale g1))`; `M_sublist` | done |
-| S2 `Cover` | `switched_le_sieveSum`: `switchedTripleSum ≤ endSw·XV + sieveTripleSum N Z Y S` for any `UpperFor N z_s S`; `toSieve_upperFor` | done |
-| S3 `Split` | `weighted_split` (exact, any triple set and weight `φ`), `sieveTripleSum_le_split`: for majorants `φ₁ ≥ w` on one-medium triples and `φ₀ ≥ w` on zero-medium triples, `sieveTripleSum ≤ ½(Σ φ₁·mainNotDvd q + ‖npSum φ₁‖) + (Σ φ₀·mainNotDvd q + ‖npSum φ₀‖)` | done |
-| S4 `Principal` (choose `φ = W_*` family majorants) | `principal ≤ mass_tot · V_N(z_s)·(q-1)/(q-2) factors · (1+T_s)` from `toSieve_mainNotDvd` and the mass data; the mass `mass_tot` needs prime-sum bounds (`Pup`, harmonic tables; k2 `SwTripleMassSound*` / `CoarseSwitchedPrincipal` cover other ranges) | open |
-| S5 `Remainder` | Mellin separation (`MellinSpectral.trilinear_mellin_factorization_crit`), `mixed_char_l2_bound` for the `q`, `r` sums, GRH trapezoid explicit formula (`norm_trapezoidPsiSum_le_of_grh`) for the `s` sum, times the moments of S1 | open |
-| S6 `Segment` | assembly with the data hypotheses | open |
+| `DivSieve` | **S1.** `toSieve`: the expanded Rosser weight as a k2 `FinDivSieve N`, with moments `toSieve_mom*`, `toSieve_mainNotDvd` (`W true k (L.map (scale (gq q)))`) and `M_sublist`. | done |
+| `Cover`, `Split` | **S2/S3, first form** (over the exact triple sets): `switched_le_sieveSum`, `weighted_split`. These are superseded for the Mellin route by `Windows`, and kept. | done |
+| `Principal` | **S4a.** `Vdel_eq` (`Vdel L q = Vall L · cq L q`), `cq_le`, `Vall_eq_sieveVolume`, `principal_le`. The hypothesis `DelMass L k T` is the **deletion-monotone mass shape (D4)**: `∀ q prime, W true k (L.map (scale (gq q))) ≤ Vdel L q · (1+T)`. D4 is owned by the ordinary-side agent (`feat/chenray-l4-ordinary`, `Errors/README.md`). | done |
+| `Windows` | **S2'.** `switched_le_windows`: `switchedTripleSum ≤ endSw·XV + log N · coarseWindowTotalWeight`, for any window list with `WinCover`. This is k2's cover proof with real `a, b, v, z_s`. | done |
+| `WinCover` | **S2'.** `famWindows pairs yU bU` (k2's families with free `q`-pieces) and `famWindows_cover`: `WinCover` holds when `log N + 10⁻⁵ ≤ bU/10⁵` and the pieces cover `(log z, min(log y, log B - 2 log y)]`. `chain_hpairs` handles consecutive pieces. | done |
+| `WinMain` | **S3'/S4b.** `winTotal_le` (orthogonality split), `winPrincipal_le`: `principal ≤ (1+T) Vall (Z-1)/(Z-2) · coarseWindowMass`, and `logMom_le` (D5). | done |
+| `WinL2` | **S5a.** `win_char_l2`: k2's character `L²` window bound from a hypothesis `Σ 1/p ≤ H` (no `log p ≥ 60`). | done |
+| `WinRem` | **S5b.** `win_np_bound`: k2's `window_nonprincipal_bound` with the `q`/`r` `L²` inputs and the `s`-envelope `hEnv` as hypotheses. | done |
+| `WinNP` | **S5c.** `win_np_toSieve`: `‖np_w‖ ≤ √N · winE HQ e^{qHi} HR e^{rHi} cE sE fE M0 MH M1 INFL`. | done |
+| `Segment` | **S6.** `switched_segment_bound`. | done |
+
+### Open analytic premises (explicit hypotheses, no axioms)
+
+* **Prime-triple mass** `hmass : log N · coarseWindowMass N wins ≤ massTot · N/2`.
+  * This is the S4 2D prime-sum bound. k2's `computeCoarseSmoothedMass_sound` covers only `a ≥ 3684` and `Z ≥ e^300`.
+* **Window harmonic sums** `Σ_{q ∈ coarseWinQ} 1/q ≤ HQ` and `Σ_{r ∈ coarseWinR} 1/r ≤ HR`.
+  * k2's `sum_inv_primes_Ioc_le_harmonicsHiU` needs `log p ≥ 60`, so it covers the `r`-windows (`log r > log y ≥ 64`) but not the `q`-windows (`log q > log z ≈ 20`).
+  * For the `q`-windows, k2's `PrimeGridMidSound` gives unit bins with `u ≥ 19` (Schoenfeld under GRH).
+* **`s`-envelope** `hEnv`: the GRH bound for `‖trapezoidPrimeSum‖` over every primitive `ψ ≠ 1`.
+  * k2's `computeEnvAlpha1U_sound` proves it only for `log s ≥ 301`.
+  * Its proof uses `a ≥ 301` only to absorb `e^{-lo/2}` tails into `1/SCALE`. Ours have `log s ≥ log y - 1/100 ≥ 63.99`, where `e^{-lo/2} ≤ 1.3e-14`, so the same argument should go through with `≥ 61`.
+* **Ratio** `Vall L ≤ RV · V_N(z)`. Here `Vall L = V_N(z_s)` by `Vall_eq_sieveVolume`. k2's `sieveVolume_ratio_split` and `missing_factor_analytic_bound` give `RV`.
+* **D4** `DelMass` and **D5** `log d ≤ INFL` on the support: the data layer and the ordinary-side agent.
 
 ## Data the switched side needs (main thread)
 
