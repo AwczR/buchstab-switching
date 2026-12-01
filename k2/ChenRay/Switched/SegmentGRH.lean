@@ -6,7 +6,8 @@ import ChenRay.Switched.Ratio
 
 `switched_segment_grh` is `switched_segment_fam` with
 
-* `hRV` from `Vall_le_RV` (`RV = RVexpr (zU/10⁵) ls b`, `ls = log z_s`),
+* `hRV` from `Vall_le_RV` (`RV = RVexpr lzv ls b`, `ls = log z_s`; the volume level `exp lzv` is any
+  `zU/10⁵ ≤ lzv ≤ ls`, e.g. the ordinary side's sieve level),
 * `hHQ`, `hHR` from `famWindows_harm` (`HQ`, `HR` = `winH` of the window edges),
 * `hEnv`, `hcsf` from `famWindows_env` (`cE = envC`, `sE = fE = envS`, zero bins `rS ℓS nbS` per
   window, chosen by the certificate).
@@ -23,12 +24,12 @@ open scoped Classical
 open Complex
 
 theorem switched_segment_grh (hGRH : CitedPremises.UpstreamGRHPremise) {N : ℕ} (heven : Even N)
-    (hN_pos : 0 < N) {zU yU bU : ℕ} {logZs a b v : ℝ}
+    (hN_pos : 0 < N) {zU yU bU : ℕ} {lzv logZs a b v : ℝ}
     (ha2 : 2 ≤ a) (hlo : a ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ b)
     (hbU : Real.log (N : ℝ) + 1 / 100000 ≤ (bU : ℝ) / 100000)
-    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N (Real.exp ((zU : ℝ) / 100000)))
+    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N (Real.exp lzv))
     (hz19 : 1900000 ≤ zU) (hy : 1601000 ≤ yU)
-    (hzs : logZs ≤ (yU : ℝ) / 100000 - 1 / 100) (hzls : (zU : ℝ) / 100000 ≤ logZs)
+    (hzs : logZs ≤ (yU : ℝ) / 100000 - 1 / 100) (hzv : (zU : ℝ) / 100000 ≤ lzv) (hzls : lzv ≤ logZs)
     {L : List PItem} (h : PrimeList N L) (hP : Prob L) (k : ℤ)
     (hset : (L.map PItem.p).toFinset =
       (Finset.range (Nat.floor (Real.exp logZs) + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ N))
@@ -50,7 +51,7 @@ theorem switched_segment_grh (hGRH : CitedPremises.UpstreamGRHPremise) {N : ℕ}
     switchedTripleSum .linear N (Real.exp ((zU : ℝ) / 100000)) (Real.exp ((yU : ℝ) / 100000)) ≤
       ((2 * b / v) * Real.exp (logZs - a) +
         (1 + Tg) * ((Real.exp ((zU : ℝ) / 100000) - 1) / (Real.exp ((zU : ℝ) / 100000) - 2)) *
-          RVexpr ((zU : ℝ) / 100000) logZs b * massTot +
+          RVexpr lzv logZs b * massTot +
         (2 * a * Real.exp (-a / 2) / v) *
           ((famWindows pairs yU bU).map fun w => (1 / (w.facDen : ℝ)) *
             winE (winH ((w.qLoU : ℝ) / 100000) ((w.qHiU : ℝ) / 100000))
@@ -59,12 +60,12 @@ theorem switched_segment_grh (hGRH : CitedPremises.UpstreamGRHPremise) {N : ℕ}
               (Real.exp ((w.rHiU : ℝ) / 100000))
               (envC w b (rS w) (ℓS w) (nbS w)) (envS w (rS w) (ℓS w) (nbS w))
               (envS w (rS w) (ℓS w) (nbS w)) M0 MH M1 INFL).sum) *
-      (modeVolumeX .linear (N : ℝ) * sieveVolume N (Real.exp ((zU : ℝ) / 100000))) := by
+      (modeVolumeX .linear (N : ℝ) * sieveVolume N (Real.exp lzv)) := by
   have hlz : (19 : ℝ) ≤ (zU : ℝ) / 100000 := by
     rw [le_div_iff₀ (by norm_num)]; exact_mod_cast (by omega : 19 * 100000 ≤ zU)
   have hZ3 : 3 ≤ Real.exp ((zU : ℝ) / 100000) := by
     have := Real.add_one_le_exp ((zU : ℝ) / 100000); linarith
-  have hRV := Vall_le_RV hGRH heven hN_pos h hset hlz hzls hhi
+  have hRV := Vall_le_RV hGRH heven hN_pos h hset (hlz.trans hzv) hzls hhi
   have hH := famWindows_harm hGRH N hz19 hzy hpz hpb
   have hE := famWindows_env hGRH hN_pos hhi (hy := hy) hpb rS ℓS nbS hbins
   exact switched_segment_fam hN_pos ha2 hlo hhi hbU hv_pos hv (by omega) hZ3 hzs h hP k hz hT hD

@@ -36,21 +36,21 @@ def WinCover (N : ℕ) (Z Y zs : ℝ) (wins : List CoarseWindowU) : Prop :=
 
 set_option maxHeartbeats 1200000 in
 /-- The switched triple sum is at most the endpoint fee plus `log N` times the windowed weight. -/
-theorem switched_le_windows {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ}
+theorem switched_le_windows {N : ℕ} (hN_pos : 0 < N) {Z Zv Y logZs a b v : ℝ}
     (hlo : a ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ b)
-    (hv_pos : 0 < v) (hvol_le : v ≤ sieveVolume N Z)
+    (hv_pos : 0 < v) (hvol_le : v ≤ sieveVolume N Zv)
     {S_sw : FinDivSieve N} (hS_ev : UpperFor N (Real.exp logZs) S_sw)
     (wins : List CoarseWindowU)
     (hcov : WinCover N Z Y (Real.exp logZs) wins) :
     switchedTripleSum .linear N Z Y ≤
-      ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) +
+      ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) +
       Real.log (N : ℝ) * coarseWindowTotalWeight N wins S_sw := by
   set Zc := Real.exp logZs
   set Δ : ℝ := 1 / 1000
   have hΔ_pos : (0 : ℝ) < Δ := by dsimp [Δ]; norm_num
   have hNR : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN_pos
-  have hvol_pos : 0 < sieveVolume N Z := lt_of_lt_of_le hv_pos hvol_le
-  have hXV_pos : 0 < modeVolumeX .linear (N : ℝ) * sieveVolume N Z := by
+  have hvol_pos : 0 < sieveVolume N Zv := lt_of_lt_of_le hv_pos hvol_le
+  have hXV_pos : 0 < modeVolumeX .linear (N : ℝ) * sieveVolume N Zv := by
     unfold modeVolumeX modeNormConst; positivity
   have hlogN_nn : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN_pos)
   have hb_nn : 0 ≤ b := hlogN_nn.trans hhi
@@ -98,7 +98,7 @@ theorem switched_le_windows {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ}
   have hsmall_bd :
       (1 / 2 : ℝ) * (∑ p ∈ S1.filter (fun p => p ≤ Nat.floor Zc), primeShiftWeight .linear N p) +
       (∑ p ∈ S0.filter (fun p => p ≤ Nat.floor Zc), primeShiftWeight .linear N p) ≤
-      ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) := by
+      ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) := by
     have hdisj_sm : Disjoint (S1.filter (fun p => p ≤ Nat.floor Zc)) (S0.filter (fun p => p ≤ Nat.floor Zc)) := by
       rw [Finset.disjoint_left]; intro p h1 h0
       exact hdisj_med (N - p) (Finset.mem_filter.mp (Finset.mem_filter.mp h1).1).2
@@ -141,19 +141,19 @@ theorem switched_le_windows {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ}
         _ ≤ Zc * b := mul_le_mul_of_nonneg_right (Nat.floor_le (Real.exp_pos _).le) hb_nn
     have hN_ge_ea : Real.exp a ≤ (N : ℝ) := (Real.le_log_iff_exp_le hNR).mp hlo
     have hZc_le : Zc * b ≤
-        ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) := by
+        ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) := by
       unfold modeVolumeX modeNormConst
       have h1 : Zc * b = (2 * b * Real.exp (logZs - a)) * (Real.exp a / 2) := by
         dsimp [Zc]; rw [Real.exp_sub]; field_simp [(Real.exp_pos a).ne']
       rw [h1]
       have h2 : Real.exp a / 2 ≤ (N : ℝ) / 2 := by linarith
-      have h3 : (1 : ℝ) ≤ sieveVolume N Z / v := (one_le_div hv_pos).mpr hvol_le
+      have h3 : (1 : ℝ) ≤ sieveVolume N Zv / v := (one_le_div hv_pos).mpr hvol_le
       calc (2 * b * Real.exp (logZs - a)) * (Real.exp a / 2)
           ≤ (2 * b * Real.exp (logZs - a)) * ((N : ℝ) / 2) :=
             mul_le_mul_of_nonneg_left h2 (by positivity)
-        _ ≤ (2 * b * Real.exp (logZs - a)) * ((N : ℝ) / 2) * (sieveVolume N Z / v) :=
+        _ ≤ (2 * b * Real.exp (logZs - a)) * ((N : ℝ) / 2) * (sieveVolume N Zv / v) :=
             le_mul_of_one_le_right (by positivity) h3
-        _ = (2 * b / v * Real.exp (logZs - a)) * ((N : ℝ) / 2 * sieveVolume N Z) := by
+        _ = (2 * b / v * Real.exp (logZs - a)) * ((N : ℝ) / 2 * sieveVolume N Zv) := by
             field_simp
     have hfin1 := add_le_add_right hhalf_le (∑ p ∈ S0.filter (fun p => p ≤ Nat.floor Zc), primeShiftWeight .linear N p)
     linarith only [hfin1, hsum_le_Zc, hZc_le]
