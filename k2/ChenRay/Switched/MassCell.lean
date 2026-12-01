@@ -30,7 +30,7 @@ lemma cellG_nonneg (L : ℝ) (w : CoarseWindowU) (c d : ℝ × ℝ) : 0 ≤ cell
 def InCell (c : ℝ × ℝ) (q : ℕ) : Prop := Real.exp c.1 < (q : ℝ) ∧ (q : ℝ) ≤ Real.exp c.2
 
 theorem pair_le (hU : PSumUp) (hL : PSumLow) {N : ℕ} (hN : 0 < N) (w : CoarseWindowU)
-    (htp : 60 ≤ wTp w) (hth : wTh w ≤ 250) {c d : ℝ × ℝ} {q r : ℕ} (hq : InCell c q) (hr : InCell d r) :
+    (htp : 60 ≤ wTp w) {c d : ℝ × ℝ} {q r : ℕ} (hq : InCell c q) (hr : InCell d r) :
     ∑ s ∈ coarseWinS N w, coarseWinWS w s *
         (logSmoothLinearKernelC (1 / 1000 : ℝ) (((q * r * s : ℕ) : ℝ) / (N : ℝ))).re ≤
       ((N : ℝ) / ((q : ℝ) * r)) * cellG (Real.log N) w c d := by
@@ -50,8 +50,8 @@ theorem pair_le (hU : PSumUp) (hL : PSumLow) {N : ℕ} (hN : 0 < N) (w : CoarseW
   by_cases htt : tp ≤ t
   · -- the `s`-range is nonempty
     have hth_tp : tp ≤ th := htt.trans (min_le_left _ _)
-    have hPU := hU t (by linarith) ((min_le_left _ _).trans hth)
-    have hPL := hL tp htp (by linarith)
+    have hPU := hU t (by linarith)
+    have hPL := hL tp htp
     have hP0 : 0 ≤ psum (Real.exp tp) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
     have hPL' : Real.exp (2 * tp) * max 0 (Plow tp) ≤ psum (Real.exp tp) := by
       rcases le_total (Plow tp) 0 with h | h

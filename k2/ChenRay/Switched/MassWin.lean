@@ -53,7 +53,7 @@ noncomputable def winMassL (w : CoarseWindowU) (cq cr : List (ℝ × ℝ)) (L : 
   (cq.map fun c => (cr.map fun d => winH c.1 c.2 * winH d.1 d.2 * cellG L w c d).sum).sum
 
 theorem window_mass_le (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hL : PSumLow)
-    {N : ℕ} (hN : 0 < N) (w : CoarseWindowU) (htp : 60 ≤ wTp w) (hth : wTh w ≤ 250)
+    {N : ℕ} (hN : 0 < N) (w : CoarseWindowU) (htp : 60 ≤ wTp w)
     (cq cr : List (ℝ × ℝ)) (hcq : ∀ c ∈ cq, 19 ≤ c.1) (hcr : ∀ d ∈ cr, 19 ≤ d.1)
     (hcovq : ∀ q ∈ coarseWinQ N w, ∃ c ∈ cq, InCell c q)
     (hcovr : ∀ r ∈ coarseWinR N w, ∃ d ∈ cr, InCell d r) :
@@ -77,7 +77,7 @@ theorem window_mass_le (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (
     intro q hq
     refine (cover_le _ cr InCell _ (fun r _ => hF q r) hcovr).trans
       (list_sum_map_le _ _ _ fun d _ => Finset.sum_le_sum fun r hr => ?_)
-    exact pair_le hU hL hN w htp hth (Finset.mem_filter.mp hq).2 (Finset.mem_filter.mp hr).2
+    exact pair_le hU hL hN w htp (Finset.mem_filter.mp hq).2 (Finset.mem_filter.mp hr).2
   refine (Finset.sum_le_sum hstep).trans ?_
   rw [finset_sum_list_comm, ← List.sum_map_mul_left]
   refine list_sum_map_le _ _ _ fun d hd => ?_
@@ -114,15 +114,15 @@ noncomputable def massL (wins : List CoarseWindowU) (cq cr : CoarseWindowU → L
 
 theorem mass_le (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hL : PSumLow)
     {N : ℕ} (hN : 1 ≤ N) (wins : List CoarseWindowU) (cq cr : CoarseWindowU → List (ℝ × ℝ))
-    (hw : ∀ w ∈ wins, 60 ≤ wTp w ∧ wTh w ≤ 250 ∧ (∀ c ∈ cq w, 19 ≤ c.1) ∧ (∀ d ∈ cr w, 19 ≤ d.1) ∧
+    (hw : ∀ w ∈ wins, 60 ≤ wTp w ∧ (∀ c ∈ cq w, 19 ≤ c.1) ∧ (∀ d ∈ cr w, 19 ≤ d.1) ∧
       (∀ q ∈ coarseWinQ N w, ∃ c ∈ cq w, InCell c q) ∧ (∀ r ∈ coarseWinR N w, ∃ d ∈ cr w, InCell d r)) :
     Real.log N * coarseWindowMass N wins ≤ massL wins cq cr (Real.log N) * ((N : ℝ) / 2) := by
   have hlog : 0 ≤ Real.log N := Real.log_nonneg (by exact_mod_cast hN)
   unfold coarseWindowMass massL
   rw [← List.sum_map_mul_left, ← List.sum_map_mul_right]
   refine list_sum_map_le _ _ _ fun w hwm => ?_
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hw w hwm
-  have hb := window_mass_le hGRH hU hL (by omega) w h1 h2 (cq w) (cr w) h3 h4 h5 h6
+  obtain ⟨h1, h3, h4, h5, h6⟩ := hw w hwm
+  have hb := window_mass_le hGRH hU hL (by omega) w h1 (cq w) (cr w) h3 h4 h5 h6
   have hf : 0 ≤ 1 / (w.facDen : ℝ) := by positivity
   calc Real.log N * ((1 / (w.facDen : ℝ)) * ∑ q ∈ coarseWinQ N w, ∑ r ∈ coarseWinR N w,
         ∑ s ∈ coarseWinS N w, coarseWinWS w s *
