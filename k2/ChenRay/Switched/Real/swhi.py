@@ -298,7 +298,7 @@ def env_box(AI, BI, bCell, r, l, nb, w=0.01, al=0.7):
     B = sB + (c1 / l) * K2 * ((math.log(X) + 1) / X + (1 + l / 2) / (2 * X ** 2))
     lo = AL - w
     ext = W0 * math.exp(-lo / 2) / (1 - math.exp(-2 * lo)) + bCell * math.exp(-lo / 2) / lo + \
-        0.5 * (math.log(((BH + w) / 2) / (lo / 2)) + 6 / 25 * (lo / 2) * math.exp(-lo / 4)) + 1e-6
+        0.5 * (math.log(((BH + w) / 2) / (lo / 2)) + 6 / 25 * (lo / 2) * math.exp(-lo / 4)) + ppTail(lo)
     return max(0.0, A * G07 + B + ext), max(0.0, A)
 
 
