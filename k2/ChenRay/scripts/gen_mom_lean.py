@@ -125,7 +125,7 @@ def main():
     js = [(t['j'], t['p']) for t in steps[:nS]]
     assert all(t['kind'] == 'single' for t in steps[:nS]) and all(t['kind'] == 'cell' for t in steps[nS:])
     fr = lambda x: "%d / %d" % (x.numerator, x.denominator)
-    L = ["import %s.C%d" % (ns, m - 1), "import ChenRay.Rosser.RealiseMom", "import ChenRay.Labels.PrimeWindows", ""] + hdr("the chunks composed, and the segment moment theorem") + [
+    L = ["import %s.C%d" % (ns, m - 1), "import ChenRay.Rosser.RealiseMom", "import ChenRay.Labels.PrimeWindows", "import ChenRay.Support.RealMoments", ""] + hdr("the chunks composed, and the segment moment theorem") + [
          "namespace %s" % ns, "", "open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels ChenRay.Support", "",
          "def steps : List StepData := %s" % cat("steps"), "",
          "def metas : List MSMeta := %s" % cat("meta"), "",
@@ -160,7 +160,17 @@ def main():
           "    t0 (t0_ge_chk hP t0_ok hz1 hz2) alpha (by unfold alpha; norm_num) qn qd (by decide) (by decide)",
           "    q_ok rr r_ok %d js _ _ _ _ %d smalls_ok cells_ok (by unfold t0 Z; norm_num)" % (d['k2s'], a),
           "    (by rw [List.take_append_drop, List.take_append_drop]; exact metas_ok) y0 y0_eq fit_ok init_ok",
-          "    Yfin (by rw [List.take_append_drop]; exact run_all)",
+          "    Yfin (by rw [List.take_append_drop]; exact run_all)", "",
+          "/-- Support moments (`σ = %s`) of the real weights `p^(-σ)` on the real items. -/" % d['sigma'],
+          "theorem real_mom_bound (hP : T0Premise) (hL : LabelPremise) {z : ℝ} (hz1 : Real.exp 20 ≤ z)",
+          "    (hz2 : Real.log z ≤ zl) (hz3 : z ≤ Real.exp 36) :",
+          "    ∀ ε (kk : ℤ), kk.toNat < n →",
+          "      M ε kk ((realPItems z Z js).map (scale (uw %d))) ≤" % d['k2s'],
+          "        Real.exp ((alpha : ℝ) * kk.toNat) *",
+          "          ((slot 128 (if ε then Yfin.1 else Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=",
+          "  fun ε kk hk => (real_mom_le hL hz1 hz3 (by unfold Z; norm_num) (by unfold Z; norm_num) hz2",
+          "    (by norm_num) (by unfold alpha zl Z; push_cast; norm_num) (by unfold alpha; norm_num) js ε kk).trans",
+          "    (mom_bound_z hP hz1 hz2 ε kk hk)",
           "", "end %s" % ns]
     open(os.path.join(root, "%s.lean" % name), "w").write("\n".join(L) + "\n")
     print(name, "chunks", m, cuts, "final logM", d['logMt'], d['logMf'])

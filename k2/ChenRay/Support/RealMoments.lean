@@ -217,4 +217,9 @@ theorem real_mom_le (hP : LabelPremise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z 
   convert this using 2
   simp [realPItems, List.map_append, List.map_map, List.map_reverse, ← hps]; rfl
 
+/-- The unsigned expansion with weight `Π p^(-σ)` is the support moment of the scaled items. -/
+theorem Ea_uw_eq (k : ℕ) (ε : Bool) (kk : ℤ) (L : List PItem) :
+    Ea (prodg (uw k)) ε kk L [] = M ε kk (L.map (scale (uw k))) := by
+  rw [Ea_mul]; simp [prodg]
+
 end ChenRay.Support
