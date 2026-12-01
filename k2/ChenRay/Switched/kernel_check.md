@@ -204,8 +204,10 @@ segment, not sampling. Cells lie on a lattice in units of `log N` (cell `i` is `
 `exp` by 16 squarings). The harmonic factor `winH` is bounded by `hN`. The double sum is a Kronecker
 convolution (`tri_eq_dotx`, divide-and-conquer `Kron.lean`). Each certificate proves `segSide d` and `SumOK d`
 by `decide +kernel`. A step `hg = F/8192` takes about 40–100 s per segment. One evaluation of the whole sum peaked above 13 GB
-for `hg ≤ F/16384`, so every certificate checks each specification in its own declaration (`sumOK_of_vals`).
-The build keeps every process under 6.5 GB.
+for `hg ≤ F/16384`, and one specification per declaration still reached 6.2–6.7 GB. So every certificate
+checks blocks of at most `1024 × 1024` lattice cells, one declaration each (`MassChunk.chunkSpecs`,
+`sumOK_of_chunks`; 16–108 blocks per segment). Measured peaks: S00 4.8 GB, S36 5.5 GB, S39 (`hg = F/32768`,
+108 blocks) 6.1 GB. The build keeps every process under 6.5 GB.
 
 Columns:
 - `py`: `switched.py`'s `mass + extras + rep` at `L = a`, in the chain's mode (raynet `F2=0`, `J=0`,

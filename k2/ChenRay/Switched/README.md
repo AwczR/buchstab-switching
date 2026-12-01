@@ -46,6 +46,11 @@ theorem switched_segment_bound … :
 | `MassSeg`, `MassCheck` | Scale-covariant windows `segWins y es L` (edges `⌈γ L 10⁵⌉`), `segRel`, `segSide`/`SumOK` (`segCheck`, `sumOK_of_vals`), `winCheck`, **`seg_mass_le`**: `log N · coarseWindowMass ≤ (MN/F³) · N/2` for all `log N ∈ [L0/F, L1/F]`. | done |
 | `SegMass/S00`–`S44` | Kernel-checked (`decide +kernel`) certificates for the 45 segments 200 – 4260.06 (generator `SegMass/gen_segmass.py`, numerics in `kernel_check.md`). | done |
 | `SegmentScaled` | **`switched_segment_scaled`**: `switched_segment_grh` with the per-`N` windows of a certificate; `hmass`, `hbU`, `hz19`, `hy`, `hzy`, `hpz`, `hpb`, `hpairs` discharged. | done |
+| `MassChunk` | `chunkSpecs`/`segChunks`: `K × K`-cell blocks (`K = 1024`), `sumOK_of_chunks`; one declaration per block keeps each kernel run under 6.5 GB. `ordCheck` (the ordinary levels). | done |
+| `SegmentCommon` | `switchedTripleSum_anti` (antitone in `Z`), **`switched_segment_common`**: the bound at any real `Zc` with `zU/10⁵ ≤ log Zc ≤ log z_s` and volume `V_N(Zc)`; `zU_le_log_ordZ`, `yU_lt_ord` (from `ordCheck`). | done |
+| `RealData` | Item 3 for `LN = delN N (realPItems z Z js)`: `primeList_delN`, `hset_delN`, `hz_delN`, **D4** `delMass_delN` (zero items are identity steps, sublist of the full tables), **D2** `mom_delN`, **D5** `supp_delN` (`Ea_le_const` with `F = [Π S = d]`). | done |
+| `SegmentReal`, `SegmentCert` | `SwSeg`/`SwSeg.Valid` (switched data obligations), `swHi`, **`switched_real`** / **`switched_cert`**: `switchedTripleSum N Zc Y_sw ≤ swHi · X · V_N(Zc)` with `Zc = D.toSeg.Zs N`, `v = D.toSeg.v` (the ordinary certificate's), and `Y_sw < exp(Yc log N/1512)`. Arithmetic side conditions in `swNumChk`, `jsChk`. | done |
+| `Real/R<NN>` | Per segment: `SegW<NN>` tables (`seg_tab_bound`), `W<NN>s0/sh/s1` moments, `OC<NN>`, `SegMass/S<NN>` → `switched`. Capacity `K` = last moment level. Generator `Real/gen_real_sw.py`. | segments with data |
 
 ### Open analytic premises (explicit hypotheses, no axioms)
 
@@ -58,25 +63,28 @@ theorem switched_segment_bound … :
   * k2's `computeEnvAlpha1U_sound` proves it only for `log s ≥ 301`.
   * Its proof uses `a ≥ 301` only to absorb `e^{-lo/2}` tails into `1/SCALE`. Ours have `log s ≥ log y - 1/100 ≥ 63.99`, where `e^{-lo/2} ≤ 1.3e-14`, so the same argument should go through with `≥ 61`.
 * **Ratio** `Vall L ≤ RV · V_N(z)`. Here `Vall L = V_N(z_s)` by `Vall_eq_sieveVolume`. k2's `sieveVolume_ratio_split` and `missing_factor_analytic_bound` give `RV`.
-* **D4** `DelMass` and **D5** `log d ≤ INFL` on the support: the data layer and the ordinary-side agent.
+* **D4** `DelMass` and **D5** `log d ≤ INFL` on the support: closed (`RealData`), as are D2, `hv`, `hset`.
 
-### Still open in `switched_segment_scaled` (item 3, not started)
+### Item 3: the per-segment combination (done for the segments with data)
 
-The remaining hypotheses are `hD` (D4), `hM0 hMH hM1` (D2), `hsupp` (D5), `hv`, `hset`, `hzs`/`hzls` and `hbins`.
-The plan is to mirror the ordinary side (`Errors/`, on `feat/chenray-l3-support`), with
-`L = (realPItems z_s Zs js).filter (¬ · ∣ N)`:
-* `hset`: from `realP_map_p`, `mem_primesDesc` and `SmallJs`, with `2 ∣ N`.
-* `hv`: from `sieveVolume_ge`, at `z = ⌊exp(zU/10⁵)⌋₊ + 1`.
-* D2: from the `W..s0/sh/s1.mom_bound_z` files and `Ea_sublist_le`.
-* D4: from `SegW..mass_bound_z` and the sublist/zero-density monotonicity of the tables (`seg_tab_bound`).
-* D5: from `costHyp_real` and the ordinary support bound.
+`Real/R<NN>.switched` (from `switched_cert`) states, for every even `N` with `log N ∈ [L1, Λ L1]`:
 
-**Integration.**
-* `Y`: the certificates put `y` just below `Y/1512`, so `exp(yU/10⁵) < exp(Yc log N/1512)`, which the ordinary
-  side's `Y` hypothesis needs.
-* `Z`: the switched bound is stated at `Z = exp(zU/10⁵)` with `zU = ⌈(Z/1512) log N 10⁵⌉`. The ordinary side
-  uses `Zs N = ⌈exp(Z log N/4536)⌉₊ - 1`. These two differ, so the combination needs either the ordinary
-  bound at the switched `Z`, or a switched bound for a real `Z` with `log Z ≤ zU/10⁵`.
+  `switchedTripleSum .linear N Zc Y_sw ≤ swHi · (X · V_N(Zc))`  and  `Y_sw < exp(Yc log N/1512)`,
+
+with `Zc = OC<NN>.D.toSeg.Zs N = ⌈exp(Z log N/4536)⌉₊ - 1`, the ordinary certificate's level. The ordinary side
+gives `X · V_N(Zc) · ordLo ≤ ordinaryScore N Zc Y` (`OC<NN>.ordinary`) at the same `Zc`, so the segment's net is
+`(ordLo - swHi) · X · V_N(Zc)`.
+
+**The `Z` mismatch is resolved without loss.** `switchedTripleSum` is antitone in `Z` (a larger `Z` sieves more
+and leaves fewer medium primes), so the bound proved at `Z' = exp(zU/10⁵)` holds at `Zc ≥ Z'`. The certificates
+put the first edge `e0` below `Z/1512` by `2⁻²²` (`ordCheck`: `zU/10⁵ ≤ log Zc`), and the volume level is the
+free `lzv = log Zc`. Only `(Z'-1)/(Z'-2)` stays at `Z'` (it is `1 + O(e^{-20})`). `massTot` is unchanged to 6 digits.
+
+The switched sieve: `z = ⌊exp logZs⌋₊ + 1`, `logZs = Z_w L1/4536` (`Z_w = 3 Zs` of `SegW<NN>`), items
+`delN N (realPItems z Z_w js)`; `RV = RVexpr (log Zc) logZs b`; `INFL = a K`, `a = zl/(Z_w (1 - 1/2000))`.
+
+Still free in `switched`: the window envelope parameters `rS, ℓS, nbS` (`hbins`, any choice with
+`1 ≤ rS + (nbS - 1) ℓS`). The numeric value of `swHi` (`RVexpr`, `winE`, exponentials) is the combination step.
 
 ## Data the switched side needs (main thread)
 
