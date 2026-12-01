@@ -60,3 +60,20 @@ Common premises: `hGRH : UpstreamGRHPremise`, `hL : LabelPremise`, `Even N`,
 3. `ord_upper_sum_real`: for a finite set `Q` of such `q` with a common `lq`,
    `Σ_Q sievedVonMangoldtDvd ≤ (Σ_Q 1/φ q) · X · V_N · (1 + Tp) + |Q| · E(lq + R) · Mom true`.
 4. `seg_tab_bound` (same hypotheses as `seg_mass_bound`): `Tab ε k ≤ slot/2^s` for `k < n`.
+
+## The segment bound (`Segment`, `SegmentBound`, `SegmentFinal`)
+
+`Bins`: `exp_lin_anti` (`e^{-rL}(c+sL)` nonincreasing for `L ≥ L1` when `0 ≤ c+sL1`,
+`s ≤ r(c+sL1)`), `Sbin j L` (the GRH bound of `Σ 1/p` over `jL/1512 ≤ log p < (j+1)L/1512`,
+from `sumInvPrimesIcc_le_th_real`), `Sbin_anti`, `bin_recip_le` (`Σ_B 1/(q-1) ≤
+e^{a1}/(e^{a1}-1) Sbin j L1`, `a1 = j L1/1512 ≥ 8`), `bin_card_le` (`|B| ≤ e^{(j+1)L/1512} Sbin j L1`).
+`Volume`: `sieveVolume_ge` (`t0 · vs ≤ V_N`).
+
+`ord_segment_bound hGRH hL hP S (hS : S.Valid) heven (hN1 : L1 ≤ log N) (hN2 : log N ≤ Λ L1)
+(hY : Y < exp (Yc log N / 1512))`:
+
+  `X · V_N · (lowerMain - halfMain - sqT - endT - errOrd) ≤ ordinaryScore .linear N (S.Zs N) Y`
+
+with `S.Zs N = ⌈exp (Z log N / 4536)⌉₊ - 1` and all terms explicit in the segment data
+(`Segment.lean`). The q-bins are indexed by `idx (log N) q = ⌊1512 log q / log N⌋₊`;
+`S.Valid` lists every obligation of the certificate.

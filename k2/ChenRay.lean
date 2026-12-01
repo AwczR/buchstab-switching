@@ -35,3 +35,8 @@ import ChenRay.Errors.Generic
 import ChenRay.Errors.Sieve
 import ChenRay.Errors.RealItems
 import ChenRay.Errors.Ordinary
+import ChenRay.Errors.Bins
+import ChenRay.Errors.Volume
+import ChenRay.Errors.Segment
+import ChenRay.Errors.SegmentBound
+import ChenRay.Errors.SegmentFinal
