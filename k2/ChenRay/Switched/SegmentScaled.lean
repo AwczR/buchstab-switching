@@ -5,7 +5,7 @@ import ChenRay.Switched.MassCheck
 # The switched side with per-`N` windows and the certified mass
 
 `switched_segment_scaled` is `switched_segment_grh` for the scale-covariant windows of a segment
-certificate `d : SegData` (`segCheck d`, `winCheck d`): at `L = log N ∈ [L0/F, L1/F]`,
+certificate `d : SegData` (`segSide d`, `SumOK d`, `winCheck d`): at `L = log N ∈ [L0/F, L1/F]`,
 
 * `zU = ⌈(e₀/F) L 10⁵⌉`, `yU = ⌈(y/F) L 10⁵⌉`, `bU = ⌈L 10⁵⌉ + 1`, pieces `segPairs d.es L`;
 * `hmass` from `seg_mass_le` with `massTot = MN/F³`;
@@ -21,12 +21,6 @@ open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Support BuchstabSwitchingK2
   BuchstabSwitchingK2.FiniteSlabs Finset Fx
 open scoped Classical
 open Complex
-
-/-- Window-side conditions of a certificate whose edge list is `e₀ :: rest`. -/
-def winCheck (d : SegData) (e0 : ℕ) (rest : List ℕ) : Bool :=
-  decide (d.es = e0 :: rest) && decide ((e0 :: rest).getLast (List.cons_ne_nil _ _) = d.y) &&
-  decide (19 * F * F ≤ e0 * d.L0) && decide (16011 * F * F ≤ d.y * d.L0 * 1000) && decide (e0 ≤ d.y) &&
-  (consPairs d.es).all fun p => decide (p.1 + 2 * d.y ≤ F ∧ 2 * F * F ≤ (F - p.1 - 2 * d.y) * d.L0 * 100000)
 
 lemma edgeU_mono {e e' : ℕ} (h : e ≤ e') {L : ℝ} (hL : 0 ≤ L) : edgeU e L ≤ edgeU e' L := by
   unfold edgeU
@@ -56,7 +50,7 @@ lemma consPairs_ge : ∀ (es : List ℕ) (m : ℕ), (∀ x ∈ es.head?, m ≤ x
         (fun q hq => hinc q (by simp only [consPairs]; exact List.mem_cons_of_mem _ hq)) p hp
 
 theorem switched_segment_scaled (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hLow : PSumLow)
-    {d : SegData} (hd : segCheck d = true) {e0 : ℕ} {rest : List ℕ} (hw : winCheck d e0 rest = true)
+    {d : SegData} (hside : segSide d = true) (hsum : SumOK d) {e0 : ℕ} {rest : List ℕ} (hw : winCheck d e0 rest = true)
     {N : ℕ} (heven : Even N) (hN_pos : 0 < N)
     (h0 : (d.L0 : ℝ) / F ≤ Real.log N) (h1 : Real.log N ≤ (d.L1 : ℝ) / F) {logZs a b v : ℝ}
     (ha2 : 2 ≤ a) (hlo : a ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ b)
@@ -90,14 +84,14 @@ theorem switched_segment_scaled (hGRH : CitedPremises.UpstreamGRHPremise) (hU : 
               (envS w (rS w) (ℓS w) (nbS w)) M0 MH M1 INFL).sum) *
       (modeVolumeX .linear (N : ℝ) * sieveVolume N (Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000))) := by
   have hF := F_pos
-  have hd' := hd
-  simp only [segCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hd'
-  obtain ⟨⟨⟨⟨⟨⟨⟨hhg, hy2⟩, h3y⟩, htop⟩, hyL0⟩, hps⟩, hsp⟩, hsum⟩ := hd'
+  have hd' := hside
+  simp only [segSide, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hd'
+  obtain ⟨⟨⟨⟨⟨⟨hhg, hy2⟩, h3y⟩, htop⟩, hyL0⟩, hps⟩, hsp⟩ := hd'
   simp only [winCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hw
   obtain ⟨⟨⟨⟨⟨hes, hlast⟩, hz19⟩, hy16⟩, hzy⟩, hpb⟩ := hw
   set Lg := Real.log (N : ℝ) with hLg
   have hL : 0 ≤ Lg := le_trans (by positivity) h0
-  have hmass := seg_mass_le hGRH hU hLow hd hN_pos h0 h1
+  have hmass := seg_mass_le hGRH hU hLow hside hsum hN_pos h0 h1
   -- edges
   have hz19' : (1900000 : ℕ) ≤ edgeU e0 Lg := by
     have h19 := slope_ge (c := 19) (by norm_num) (by exact_mod_cast hz19) h0

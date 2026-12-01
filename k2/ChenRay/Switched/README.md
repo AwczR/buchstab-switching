@@ -39,11 +39,18 @@ theorem switched_segment_bound … :
 | `WinNP` | **S5c.** `win_np_toSieve`: `‖np_w‖ ≤ √N · winE HQ e^{qHi} HR e^{rHi} cE sE fE M0 MH M1 INFL`. | done |
 | `Segment` | **S6.** `switched_segment_bound`, for any windows. | done |
 | `SegmentFam` | **S6.** `switched_segment_fam`, with `famWindows` and `win_np_toSieve` filled in. Its remaining hypotheses are the premises listed below. | done |
+| `SegmentGRH` | `switched_segment_grh`: `RV`, `HQ`/`HR` and `hEnv` discharged under GRH. | done |
+| `MassCell`, `MassWin`, `MassS` | `mass_le`: `hmass` with `massTot = massL` (cells × `winH` × `cellG`), from `PSumUp`/`PSumLow` (`Premises`). | done |
+| `MassEnv`, `FixPt`, `MassCert` | `cellG_env` (interval envelope `gEnv` over `L ∈ [L0, L1]`), its fixed-point bound `gN` (`gN_sound`), harmonic table `hN` (`hN_sound`). | done |
+| `MassSpec`, `MassBound`, `Kron` | `WSpec`/`WinRel`; `spec_mass_le`, `coarseWindowMass_le_spec` (Kronecker `tri`, divide-and-conquer `packD`/`dotD`). | done |
+| `MassSeg`, `MassCheck` | Scale-covariant windows `segWins y es L` (edges `⌈γ L 10⁵⌉`), `segRel`, `segSide`/`SumOK` (`segCheck`, `sumOK_of_vals`), `winCheck`, **`seg_mass_le`**: `log N · coarseWindowMass ≤ (MN/F³) · N/2` for all `log N ∈ [L0/F, L1/F]`. | done |
+| `SegMass/S00`–`S44` | Kernel-checked (`decide +kernel`) certificates for the 45 segments 200 – 4260.06 (generator `SegMass/gen_segmass.py`, numerics in `kernel_check.md`). | done |
+| `SegmentScaled` | **`switched_segment_scaled`**: `switched_segment_grh` with the per-`N` windows of a certificate; `hmass`, `hbU`, `hz19`, `hy`, `hzy`, `hpz`, `hpb`, `hpairs` discharged. | done |
 
 ### Open analytic premises (explicit hypotheses, no axioms)
 
-* **Prime-triple mass** `hmass : log N · coarseWindowMass N wins ≤ massTot · N/2`.
-  * This is the S4 2D prime-sum bound. k2's `computeCoarseSmoothedMass_sound` covers only `a ≥ 3684` and `Z ≥ e^300`.
+* **Prime-triple mass** `hmass`: discharged by `seg_mass_le` / `SegMass` (`massTot = MN/F³`), from the premises
+  `PSumUp`/`PSumLow` (`Premises.lean`, GRH Schoenfeld-type prime sums for all `t ≥ 60`).
 * **Window harmonic sums** `Σ_{q ∈ coarseWinQ} 1/q ≤ HQ` and `Σ_{r ∈ coarseWinR} 1/r ≤ HR`.
   * k2's `sum_inv_primes_Ioc_le_harmonicsHiU` needs `log p ≥ 60`, so it covers the `r`-windows (`log r > log y ≥ 64`) but not the `q`-windows (`log q > log z ≈ 20`).
   * For the `q`-windows, k2's `PrimeGridMidSound` gives unit bins with `u ≥ 19` (Schoenfeld under GRH).
@@ -52,6 +59,24 @@ theorem switched_segment_bound … :
   * Its proof uses `a ≥ 301` only to absorb `e^{-lo/2}` tails into `1/SCALE`. Ours have `log s ≥ log y - 1/100 ≥ 63.99`, where `e^{-lo/2} ≤ 1.3e-14`, so the same argument should go through with `≥ 61`.
 * **Ratio** `Vall L ≤ RV · V_N(z)`. Here `Vall L = V_N(z_s)` by `Vall_eq_sieveVolume`. k2's `sieveVolume_ratio_split` and `missing_factor_analytic_bound` give `RV`.
 * **D4** `DelMass` and **D5** `log d ≤ INFL` on the support: the data layer and the ordinary-side agent.
+
+### Still open in `switched_segment_scaled` (item 3, not started)
+
+The remaining hypotheses are `hD` (D4), `hM0 hMH hM1` (D2), `hsupp` (D5), `hv`, `hset`, `hzs`/`hzls` and `hbins`.
+The plan is to mirror the ordinary side (`Errors/`, on `feat/chenray-l3-support`), with
+`L = (realPItems z_s Zs js).filter (¬ · ∣ N)`:
+* `hset`: from `realP_map_p`, `mem_primesDesc` and `SmallJs`, with `2 ∣ N`.
+* `hv`: from `sieveVolume_ge`, at `z = ⌊exp(zU/10⁵)⌋₊ + 1`.
+* D2: from the `W..s0/sh/s1.mom_bound_z` files and `Ea_sublist_le`.
+* D4: from `SegW..mass_bound_z` and the sublist/zero-density monotonicity of the tables (`seg_tab_bound`).
+* D5: from `costHyp_real` and the ordinary support bound.
+
+**Integration.**
+* `Y`: the certificates put `y` just below `Y/1512`, so `exp(yU/10⁵) < exp(Yc log N/1512)`, which the ordinary
+  side's `Y` hypothesis needs.
+* `Z`: the switched bound is stated at `Z = exp(zU/10⁵)` with `zU = ⌈(Z/1512) log N 10⁵⌉`. The ordinary side
+  uses `Zs N = ⌈exp(Z log N/4536)⌉₊ - 1`. These two differ, so the combination needs either the ordinary
+  bound at the switched `Z`, or a switched bound for a real `Z` with `log Z ≤ zU/10⁵`.
 
 ## Data the switched side needs (main thread)
 

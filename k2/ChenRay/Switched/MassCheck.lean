@@ -41,12 +41,47 @@ lemma specValX_eq (L0 L1 hg : ℕ) (s : WSpec) : specValX L0 L1 hg s = specVal L
   simp only [dotD_eq, packD_eq]
   exact (tri_eq_dotx _ _ _ _ (Nat.lt_succ_self _)).symm
 
-def segCheck (d : SegData) : Bool :=
+/-- The side conditions (everything but the sum). -/
+def segSide (d : SegData) : Bool :=
   decide (0 < d.hg) && decide (d.y % 2 = 0) && decide (3 * d.y ≤ F) &&
   decide (3 * F * F ≤ (F - 3 * d.y) * d.L0 * 100000) && decide (F * F ≤ d.y * d.L0 * 100000) &&
   (consPairs d.es).all (fun p => decide (PairOK d.y p)) &&
-  (segSpecs d.hg d.y d.es).all (fun s => decide (SpecOK d.L0 d.L1 d.hg s) && decide (12 % s.f = 0)) &&
-  decide (((segSpecs d.hg d.y d.es).map fun s => (12 / s.f) * specValX d.L0 d.L1 d.hg s).sum ≤ 12 * d.MN)
+  (segSpecs d.hg d.y d.es).all (fun s => decide (SpecOK d.L0 d.L1 d.hg s) && decide (12 % s.f = 0))
+
+/-- The mass sum: `Σ_s (12/f_s) · specVal s ≤ 12 · MN`. -/
+def SumOK (d : SegData) : Prop :=
+  ((segSpecs d.hg d.y d.es).map fun s => (12 / s.f) * specVal d.L0 d.L1 d.hg s).sum ≤ 12 * d.MN
+
+def segCheck (d : SegData) : Bool :=
+  segSide d && decide (((segSpecs d.hg d.y d.es).map fun s => (12 / s.f) * specValX d.L0 d.L1 d.hg s).sum ≤ 12 * d.MN)
+
+lemma sumOK_of_segCheck {d : SegData} (hd : segCheck d = true) : segSide d = true ∧ SumOK d := by
+  simp only [segCheck, Bool.and_eq_true, decide_eq_true_eq] at hd
+  refine ⟨hd.1, ?_⟩
+  unfold SumOK; simpa only [specValX_eq] using hd.2
+
+lemma sum_le_zip {L0 L1 hg : ℕ} : ∀ (specs : List WSpec) (vs : List ℕ),
+    List.Forall₂ (fun s v => specValX L0 L1 hg s ≤ v) specs vs →
+    (specs.map fun s => (12 / s.f) * specVal L0 L1 hg s).sum ≤
+      (List.zipWith (fun s v => (12 / s.f) * v) specs vs).sum
+  | [], [], _ => le_rfl
+  | s :: ss, v :: vs, .cons h hr => by
+    simp only [List.map_cons, List.sum_cons, List.zipWith_cons_cons]
+    rw [← specValX_eq]
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ h) (sum_le_zip ss vs hr)
+
+/-- The sum from per-specification values `vs` (each checked in its own declaration). -/
+lemma sumOK_of_vals {d : SegData} (vs : List ℕ)
+    (hvs : List.Forall₂ (fun s v => specValX d.L0 d.L1 d.hg s ≤ v) (segSpecs d.hg d.y d.es) vs)
+    (h : (List.zipWith (fun s v => (12 / s.f) * v) (segSpecs d.hg d.y d.es) vs).sum ≤ 12 * d.MN) :
+    SumOK d :=
+  (sum_le_zip _ _ hvs).trans h
+
+/-- Window-side conditions of a certificate whose edge list is `e₀ :: rest`. -/
+def winCheck (d : SegData) (e0 : ℕ) (rest : List ℕ) : Bool :=
+  decide (d.es = e0 :: rest) && decide ((e0 :: rest).getLast (List.cons_ne_nil _ _) = d.y) &&
+  decide (19 * F * F ≤ e0 * d.L0) && decide (16011 * F * F ≤ d.y * d.L0 * 1000) && decide (e0 ≤ d.y) &&
+  (consPairs d.es).all fun p => decide (p.1 + 2 * d.y ≤ F ∧ 2 * F * F ≤ (F - p.1 - 2 * d.y) * d.L0 * 100000)
 
 lemma specTot_eq {L0 L1 hg : ℕ} : ∀ (specs : List WSpec), (∀ s ∈ specs, 0 < s.f ∧ 12 % s.f = 0) →
     specTot L0 L1 hg specs =
@@ -91,12 +126,13 @@ lemma top_ok {y L0 : ℕ} (h : 3 * F * F ≤ (F - 3 * y) * L0 * 100000) (h3 : 3 
   exact_mod_cast this.le
 
 theorem seg_mass_le (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hL : PSumLow)
-    {d : SegData} (hd : segCheck d = true) {N : ℕ} (hN : 0 < N)
+    {d : SegData} (hside : segSide d = true) (hsum : SumOK d) {N : ℕ} (hN : 0 < N)
     (h0 : (d.L0 : ℝ) / F ≤ Real.log N) (h1 : Real.log N ≤ (d.L1 : ℝ) / F) :
     Real.log N * coarseWindowMass N (segWins d.y d.es (Real.log N)) ≤
       (d.MN : ℝ) / (F : ℝ) ^ 3 * ((N : ℝ) / 2) := by
-  simp only [segCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hd
-  obtain ⟨⟨⟨⟨⟨⟨⟨hhg, hy2⟩, h3y⟩, htop⟩, hyL0⟩, hps⟩, hsp⟩, hsum⟩ := hd
+  simp only [segSide, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hside
+  obtain ⟨⟨⟨⟨⟨⟨hhg, hy2⟩, h3y⟩, htop⟩, hyL0⟩, hps⟩, hsp⟩ := hside
+  unfold SumOK at hsum
   have hF := F_pos
   have hlog : 0 ≤ Real.log N := le_trans (by positivity) h0
   have hyL : 1 / 100000 ≤ (d.y : ℝ) / F * Real.log N := by
@@ -109,7 +145,6 @@ theorem seg_mass_le (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hL 
   have hmain := coarseWindowMass_le_spec hGRH hU hL hN _ hok h0 h1 _ hrel
   refine hmain.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
   rw [specTot_eq _ fun s hs => ⟨(hsp s hs).1.2.2.2.2.2.1, (hsp s hs).2⟩]
-  simp only [specValX_eq] at hsum
   have hs' : (((segSpecs d.hg d.y d.es).map fun s => (12 / s.f) * specVal d.L0 d.L1 d.hg s).sum : ℝ) ≤
       12 * d.MN := by exact_mod_cast hsum
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
