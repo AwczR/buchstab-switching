@@ -253,3 +253,74 @@ if __name__ == '__main__':
         print(json.dumps(dict(seg=nn, ordLo=float(S['ordLo']), T1=mx['T1'], T2=mx['T2'], T3a=r0['T3'], T3max=mx['T3'],
                               swHi_max=mx['swHi'], net=float(S['ordLo']) - mx['swHi'],
                               Tg=float(D['Tg']), K=D['K'])), flush=True)
+
+
+# ---- the box majorant over a piece L ∈ [a', b'] (what the Lean certificate bounds) ----
+def cdivU(e, L): return math.ceil(e / F * L * 100000)
+
+
+def win_boxes(d, a, b):
+    """For each window, the intervals of its 6 U-fields over L ∈ [a, b]."""
+    es = d['es']
+    eu = [(cdivU(e, a), cdivU(e, b)) for e in es]
+    yU = (cdivU(d['y'], a), cdivU(d['y'], b))
+    bU = (math.ceil(a * 1e5) + 1, math.ceil(b * 1e5) + 1)
+    assert 3 * yU[1] + 1 <= bU[0]
+    hb = lambda l: ((bU[0] - l[1]) // 2, (bU[1] - l[0]) // 2)
+    out = []
+    for (l, r) in zip(eu, eu[1:]):
+        h = hb(l)
+        out.append((4, l, r, yU, h, yU, h))
+        out.append((2, l, r, yU, h, h, (bU[0] - l[1] - yU[1], bU[1] - l[0] - yU[0])))
+    hD = ((bU[0] - yU[1]) // 2, (bU[1] - yU[0]) // 2)
+    out.append((6, yU, hD, yU, hD, yU, hD))
+    out.append((2, yU, hD, yU, hD, hD, (bU[0] - 2 * yU[1], bU[1] - 2 * yU[0])))
+    return out
+
+
+def winH_box(uI, vI):
+    uL = uI[0] / 1e5; vH = vI[1] / 1e5
+    return math.log(vH / uL) + 6 / 25 * uL * math.exp(-uL / 2)
+
+
+def env_box(AI, BI, bCell, r, l, nb, w=0.01, al=0.7):
+    AL = AI[0] / 1e5; BL = BI[0] / 1e5; BH = BI[1] / 1e5
+    W0 = math.log((BH + w) / (AL - w))
+    K2 = (1 / (AL - w) + 1 / AL) / w + (1 / BL + 1 / (BL + w)) / w + 2 / ((AL - w) * AL) + 1 / AL ** 2 + 2 / BL ** 2
+    c1 = 2 * cfac(al, l / 2)
+    sA = sB = 0.0
+    for n in range(nb):
+        xi = r + n * l
+        m = min(W0, 2 / (AL * xi), K2 / xi ** 2)
+        sA += c1 * m; sB += c1 * m * math.log(1 + (r + (n + 0.5) * l) / 4)
+    X = r + (nb - 1) * l
+    A = W0 * cfac(al, r) + sA + (c1 / l) * K2 / X
+    B = sB + (c1 / l) * K2 * ((math.log(X) + 1) / X + (1 + l / 2) / (2 * X ** 2))
+    lo = AL - w
+    ext = W0 * math.exp(-lo / 2) / (1 - math.exp(-2 * lo)) + bCell * math.exp(-lo / 2) / lo + \
+        0.5 * (math.log(((BH + w) / 2) / (lo / 2)) + 6 / 25 * (lo / 2) * math.exp(-lo / 4)) + 1e-6
+    return max(0.0, A * G07 + B + ext), max(0.0, A)
+
+
+def swHi_box(D, a, b, nbf=lambda l: math.ceil(256 / l), params=None):
+    S = D['S']; d = D['d']; v = float(S['v'])
+    Zo = S['Z']; Zw = D['Zw']; bS = float(S['Lam'] * S['L1'])
+    lsU = Zw * b / 4536 - 1e-3
+    T1 = (2 * b / v) * math.exp(lsU - a)
+    lzL = Zo * a / 4536 - 1e-6
+    hErr = 199 / 5000 * (3 * lzL + 6) * math.exp(-lzL / 2) + 6 * math.exp(-lzL) / lzL + 0.148 * math.exp(-lzL / 2) + \
+        2 * (10 + lsU / 3) * math.exp(-lzL)
+    RV = (Zo * a / (Zw * a - 4.536)) * math.exp(hErr) * math.exp((b / lzL) * math.exp(-lzL) / (1 - 2 * math.exp(-lzL)))
+    El = math.exp(cdivU(d['es'][0], a) / 1e5)
+    T2 = (1 + float(D['Tg'])) * (1 + 1 / (El - 2)) * RV * (d['MN'] / F ** 3)
+    tot = 0.0; ch = []
+    for i, (fd, qI, qH, rI, rH, sI, sH) in enumerate(win_boxes(d, a, b)):
+        HQ = winH_box(qI, qH); HR = winH_box(rI, rH)
+        best = None
+        for (r, l) in ([params[i]] if params else GRID):
+            cE, sE = env_box(sI, sH, b, r, l, nbf(l))
+            val = winE(HQ, math.exp(qH[1] / 1e5), HR, math.exp(rH[1] / 1e5), cE, sE, sE, D['M0'], D['MH'], D['M1'], D['INFL'])
+            if best is None or val < best[0]: best = (val, (r, l))
+        tot += best[0] / fd; ch.append(best[1])
+    T3 = (2 * a * math.exp(-a / 2) / v) * tot
+    return dict(T1=T1, T2=T2, T3=T3, swHi=T1 + T2 + T3, params=ch)
