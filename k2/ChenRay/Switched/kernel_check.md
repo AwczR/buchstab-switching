@@ -193,5 +193,75 @@ uses the premises `PSumUp`/`PSumLow` (Premises.lean, `60 ≤ t ≤ 250`) and the
 
 Windows fixed at `a` do not hold at `b`, so the windows (and zU/yU/bU) are per-N fractions of
 `log N` (decision (A)). Without the `Plow` lower cut the ratio is 1.0165, so the `PSumLow` premise is
-needed. `massTot(a,b)` must be a rational bound on `sup_{L∈[a,b]} massL`. It is to be certified by a
-cell-wise interval cover. This is not yet done.
+needed. (The premises now hold for all `t ≥ 60`; see `scripts/psum_check.py`.)
+
+### The certified `massTot` (`SegMass/S<NN>.lean`, all 45 segments, 200 – 4260.06)
+
+`seg_mass_le` (MassCheck.lean): for every `N` with `log N ∈ [L0/F, L1/F]`,
+`log N · coarseWindowMass N (segWins …) ≤ (MN/F³) · N/2`. The proof is an interval envelope over the whole
+segment, not sampling. Cells lie on a lattice in units of `log N` (cell `i` is `(i h L, (i+1) h L + 2·10⁻⁵]`,
+`h = hg/F`). Each pair cell is bounded by `gN` (MassCert: affine sup/inf in `L`, fixed point `F = 2⁶⁴`,
+`exp` by 16 squarings). The harmonic factor `winH` is bounded by `hN`. The double sum is a Kronecker
+convolution (`tri_eq_dotx`, divide-and-conquer `Kron.lean`). Each certificate proves `segSide d` and `SumOK d`
+by `decide +kernel`. A step `hg = F/8192` takes about 40–100 s per segment. For `hg ≤ F/16384`, one evaluation of
+the whole sum peaked above 13 GB, so each specification is checked in its own declaration (`sumOK_of_vals`).
+That peaks at 6.3 GB for S36.
+
+Columns:
+- `py`: `switched.py`'s `mass + extras + rep` at `L = a`, in the chain's mode (raynet `F2=0`, `J=0`,
+  `η = 1/100`, `δ = 1/1000`; `SegMass/pymass.py`).
+- `Δsw`: `sw · (massTot/py - 1)`, the change of `main_sw`.
+- `frac`: `Δsw / net`.
+
+The `y` edge sits just below `Y/1512` (`y = ⌊Y F/1512⌋ - 2⁴¹`), so `yU/10⁵ < Y log N/1512`, as the ordinary side's `Y < exp(Yc log N/1512)` needs. `hg` is the smallest power-of-two step with `frac ≤ 8%`. A coarse step costs first order in `h L`, because
+the factor `e^{2 min(δ, x_s)}` varies on the absolute scale.
+
+ 0 [200.000,200.500] hg=F/4096 massTot=0.300084 py=0.301560 dsw=-1.19e-03 net=4.56e-04 frac=-2.610  
+ 1 [200.500,201.001] hg=F/4096 massTot=0.300066 py=0.301518 dsw=-1.17e-03 net=5.43e-04 frac=-2.160  
+ 2 [201.001,202.006] hg=F/4096 massTot=0.302726 py=0.303767 dsw=-8.35e-04 net=3.37e-05 frac=-24.821  
+ 3 [202.006,203.016] hg=F/4096 massTot=0.304268 py=0.305993 dsw=-1.38e-03 net=5.78e-04 frac=-2.380  
+ 4 [203.016,204.031] hg=F/4096 massTot=0.304231 py=0.305909 dsw=-1.34e-03 net=1.13e-03 frac=-1.181  
+ 5 [204.031,205.052] hg=F/4096 massTot=0.306716 py=0.308152 dsw=-1.14e-03 net=1.70e-03 frac=-0.670  
+ 6 [205.052,206.077] hg=F/4096 massTot=0.309317 py=0.310413 dsw=-8.62e-04 net=2.19e-03 frac=-0.393  
+ 7 [206.077,208.138] hg=F/4096 massTot=0.311917 py=0.312692 dsw=-6.06e-04 net=7.18e-05 frac=-8.439  
+ 8 [208.138,210.219] hg=F/4096 massTot=0.313554 py=0.314908 dsw=-1.05e-03 net=1.05e-03 frac=-0.999  
+ 9 [210.219,212.321] hg=F/4096 massTot=0.316102 py=0.317144 dsw=-8.04e-04 net=1.93e-03 frac=-0.417  
+10 [212.321,214.444] hg=F/4096 massTot=0.318547 py=0.319401 dsw=-6.55e-04 net=2.42e-03 frac=-0.270  
+11 [214.444,216.589] hg=F/4096 massTot=0.318483 py=0.319253 dsw=-5.91e-04 net=2.80e-03 frac=-0.211  
+12 [216.589,218.755] hg=F/4096 massTot=0.318427 py=0.319118 dsw=-5.30e-04 net=3.51e-03 frac=-0.151  
+13 [218.755,220.942] hg=F/4096 massTot=0.318377 py=0.318993 dsw=-4.72e-04 net=4.10e-03 frac=-0.115  
+14 [220.942,223.152] hg=F/4096 massTot=0.318334 py=0.318877 dsw=-4.17e-04 net=4.58e-03 frac=-0.091  
+15 [223.152,225.383] hg=F/4096 massTot=0.318297 py=0.318770 dsw=-3.63e-04 net=5.40e-03 frac=-0.067  
+16 [225.383,227.637] hg=F/4096 massTot=0.318266 py=0.318672 dsw=-3.12e-04 net=5.45e-03 frac=-0.057  
+17 [227.637,229.913] hg=F/4096 massTot=0.318239 py=0.318581 dsw=-2.63e-04 net=6.19e-03 frac=-0.042  
+18 [229.913,232.212] hg=F/4096 massTot=0.318217 py=0.318497 dsw=-2.15e-04 net=6.51e-03 frac=-0.033  
+19 [232.212,234.535] hg=F/4096 massTot=0.318199 py=0.318419 dsw=-1.70e-04 net=6.61e-03 frac=-0.026  
+20 [234.535,236.880] hg=F/4096 massTot=0.318184 py=0.318347 dsw=-1.25e-04 net=7.02e-03 frac=-0.018  
+21 [236.880,239.249] hg=F/4096 massTot=0.318173 py=0.318281 dsw=-8.27e-05 net=7.11e-03 frac=-0.012  
+22 [239.249,241.641] hg=F/4096 massTot=0.318165 py=0.318219 dsw=-4.15e-05 net=7.80e-03 frac=-0.005  
+23 [241.641,246.474] hg=F/4096 massTot=0.318319 py=0.318162 dsw=+1.21e-04 net=3.63e-03 frac=+0.033  
+24 [246.474,251.404] hg=F/4096 massTot=0.318312 py=0.318059 dsw=+1.95e-04 net=4.38e-03 frac=+0.045  
+25 [251.404,261.460] hg=F/8192 massTot=0.316723 py=0.317970 dsw=-9.42e-04 net=5.60e-04 frac=-1.683  
+26 [261.460,271.918] hg=F/8192 massTot=0.316676 py=0.317824 dsw=-8.69e-04 net=2.51e-03 frac=-0.346  
+27 [271.918,282.795] hg=F/8192 massTot=0.316664 py=0.317709 dsw=-7.91e-04 net=4.04e-03 frac=-0.196  
+28 [282.795,294.107] hg=F/8192 massTot=0.316674 py=0.317615 dsw=-7.12e-04 net=5.56e-03 frac=-0.128  
+29 [294.107,305.871] hg=F/8192 massTot=0.316699 py=0.317534 dsw=-6.32e-04 net=6.81e-03 frac=-0.093  
+30 [305.871,318.106] hg=F/8192 massTot=0.316731 py=0.317463 dsw=-5.54e-04 net=7.70e-03 frac=-0.072  
+31 [318.106,330.830] hg=F/8192 massTot=0.316768 py=0.317400 dsw=-4.78e-04 net=8.99e-03 frac=-0.053  
+32 [330.830,344.063] hg=F/8192 massTot=0.316808 py=0.317341 dsw=-4.04e-04 net=9.37e-03 frac=-0.043  
+33 [344.063,357.826] hg=F/8192 massTot=0.316845 py=0.317286 dsw=-3.34e-04 net=1.02e-02 frac=-0.033  
+34 [357.826,390.030] hg=F/8192 massTot=0.359419 py=0.359243 dsw=+1.29e-04 net=3.45e-03 frac=+0.037  
+35 [390.030,429.033] hg=F/8192 massTot=0.359536 py=0.359126 dsw=+3.03e-04 net=5.26e-03 frac=+0.058  
+36 [429.033,480.517] hg=F/16384 massTot=0.358401 py=0.359008 dsw=-4.45e-04 net=3.33e-03 frac=-0.133  
+37 [480.517,547.789] hg=F/16384 massTot=0.358500 py=0.358882 dsw=-2.80e-04 net=4.70e-03 frac=-0.060  
+38 [547.789,646.391] hg=F/16384 massTot=0.358666 py=0.358753 dsw=-6.36e-05 net=2.15e-03 frac=-0.030  
+39 [646.391,795.061] hg=F/32768 massTot=0.358605 py=0.358613 dsw=-5.62e-06 net=5.56e-04 frac=-0.010  
+40 [795.061,1001.777] hg=F/16384 massTot=0.358763 py=0.358467 dsw=+2.16e-04 net=5.54e-03 frac=+0.039  
+41 [1001.777,1352.399] hg=F/16384 massTot=0.358829 py=0.358337 dsw=+3.57e-04 net=4.98e-03 frac=+0.072  
+42 [1352.399,1893.359] hg=F/16384 massTot=0.358748 py=0.358207 dsw=+3.88e-04 net=8.89e-03 frac=+0.044  
+43 [1893.359,2840.038] hg=F/16384 massTot=0.358688 py=0.358102 dsw=+4.22e-04 net=1.51e-02 frac=+0.028  
+44 [2840.038,4260.058] hg=F/8192 massTot=0.360079 py=0.358014 dsw=+1.47e-03 net=2.61e-02 frac=+0.056  
+
+Every segment has `Δsw ≤ 0.08 · net`, and 36 of the 45 improve the net. The python mass is valid only at
+`L = a`; `massTot` holds on the whole segment.
+
