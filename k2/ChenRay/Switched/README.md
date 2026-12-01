@@ -24,8 +24,8 @@ theorem switched_segment_bound (hGRH : CitedPremises.UpstreamGRHPremise) (data h
 |---|---|---|
 | S1 `DivSieve` | the expanded Rosser weight of a `PItem` list is a k2 `FinDivSieve N` (`toSieve`): upper sieve property, primes, squarefree support; `Σ|wt d| d^{-k/2} ≤ M true k (L.map (scale (uw k)))`; `mainNotDvd q = W true k (L.map (scale (gq q)))`, `main = W true k (L.map (scale g1))`; `M_sublist` | done |
 | S2 `Cover` | `switched_le_sieveSum`: `switchedTripleSum ≤ endSw·XV + sieveTripleSum N Z Y S` for any `UpperFor N z_s S`; `toSieve_upperFor` | done |
-| S3 `Split` | `sieveTripleSum ≤ principal + Σ_fam ‖nonprincipal‖`: majorant `W_*` per family, characters mod `d` (pattern of k2 `coarseWindowTotalWeight_le_principal_add_nonprincipal`, generic in `FinDivSieve`) | open |
-| S4 `Principal` | `principal ≤ mass_tot · V_N(z_s)·(q-1)/(q-2) factors · (1+T_s)` from `toSieve_mainNotDvd` and the mass data; the mass `mass_tot` needs prime-sum bounds (`Pup`, harmonic tables; k2 `SwTripleMassSound*` / `CoarseSwitchedPrincipal` cover other ranges) | open |
+| S3 `Split` | `weighted_split` (exact, any triple set and weight `φ`), `sieveTripleSum_le_split`: for majorants `φ₁ ≥ w` on one-medium triples and `φ₀ ≥ w` on zero-medium triples, `sieveTripleSum ≤ ½(Σ φ₁·mainNotDvd q + ‖npSum φ₁‖) + (Σ φ₀·mainNotDvd q + ‖npSum φ₀‖)` | done |
+| S4 `Principal` (choose `φ = W_*` family majorants) | `principal ≤ mass_tot · V_N(z_s)·(q-1)/(q-2) factors · (1+T_s)` from `toSieve_mainNotDvd` and the mass data; the mass `mass_tot` needs prime-sum bounds (`Pup`, harmonic tables; k2 `SwTripleMassSound*` / `CoarseSwitchedPrincipal` cover other ranges) | open |
 | S5 `Remainder` | Mellin separation (`MellinSpectral.trilinear_mellin_factorization_crit`), `mixed_char_l2_bound` for the `q`, `r` sums, GRH trapezoid explicit formula (`norm_trapezoidPsiSum_le_of_grh`) for the `s` sum, times the moments of S1 | open |
 | S6 `Segment` | assembly with the data hypotheses | open |
 
