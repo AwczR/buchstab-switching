@@ -53,7 +53,9 @@ def lit(v):
 
 
 def stepd(s):
-    return "⟨%d, %d, [%s], %d⟩" % (s['j'], s['N'], ", ".join(str(int(e)) for e in s['E']), int(s['IP']))
+    E = [int(e) for e in s['E']]
+    while E and E[-1] == 0: E.pop()
+    return "⟨%d, %d, [%s], %d⟩" % (s['j'], s['N'], ", ".join(map(str, E)), int(s['IP']))
 
 
 def metad(s):
@@ -103,8 +105,8 @@ def main():
             Yt, Yf = step(st, Yt, Yf, n)
         L = ["import %s.%s" % (ns, "I" if c == 0 else "C%d" % (c - 1)), ""] + hdr("steps %d–%d" % (a, b - 1)) + [
              "namespace %s" % ns, "", "open ChenRay.Rosser.Packed", "",
-             "def steps%d : List StepData := [\n  %s]" % (c, ",\n  ".join(stepd(s) for s in steps[a:b])), "",
-             "def meta%d : List MSMeta := [\n  %s]" % (c, ",\n  ".join(metad(s) for s in steps[a:b])), "",
+             "set_option maxRecDepth 100000 in", "def steps%d : List StepData := [\n  %s]" % (c, ",\n  ".join(stepd(s) for s in steps[a:b])), "",
+             "set_option maxRecDepth 100000 in", "def meta%d : List MSMeta := [\n  %s]" % (c, ",\n  ".join(metad(s) for s in steps[a:b])), "",
              "def Y%d : ℕ × ℕ :=\n  (%s,\n   %s)" % (c + 1, lit(pk(Yt)), lit(pk(Yf))), "",
              "theorem meta%d_ok : msMetaOk n 40 steps%d meta%d = true := by decide +kernel" % (c, c, c), "",
              "set_option maxRecDepth 100000 in",
