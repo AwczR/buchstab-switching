@@ -29,13 +29,13 @@ def step(st, Yt, Yf, n):
         out = [0] * n
         for k in range(n):
             if (not eps) and k < j and N >= 2:
-                num = E[0] * Yf[k] + IP * Yt[0]
+                num = (E[0] if E else 0) * Yf[k] + IP * Yt[0]
             else:
                 num = 0
                 for r in range(N):
                     if thr(eps, r, j) > k: break
                     src = Yt if (r % 2 == 0) == eps else Yf
-                    num += E[r] * src[k - r * j]
+                    num += (E[r] if r < len(E) else 0) * src[k - r * j]
             out[k] = cdiv(num, 2 ** S)
             assert out[k] < 2 ** B
         res.append(out)
@@ -88,6 +88,7 @@ def main():
         "def y0 : ℕ := %s" % lit(pk(y)), "",
         "theorem init_ok : initOk (n - 1) 40 qn qd (slot 128 y0) = true := by decide +kernel", "",
         "theorem y0_eq : pk 128 (tab (slot 128 y0) n) = y0 := by decide +kernel", "",
+        "theorem fit_ok : fitsB 128 n 66 y0 = true := by decide +kernel", "",
         "def Y0 : ℕ × ℕ := (y0, y0)", "",
         "end %s" % ns]
     open(os.path.join(out, "I.lean"), "w").write("\n".join(L) + "\n")
@@ -118,8 +119,14 @@ def main():
     proof = "meta0_ok"
     for c in range(1, m):
         proof = "(msMetaOk_append _ _ _ _ _ _ %s meta%d_ok)" % (proof, c)
-    L = ["import %s.C%d" % (ns, m - 1), ""] + hdr("the chunks composed") + [
-         "namespace %s" % ns, "", "open ChenRay.Rosser.Packed", "",
+    from fractions import Fraction as Fr
+    al = Fr(*d['alpha']); rr = Fr(*d['r']); t0 = Fr(*d['t0']); Z = d['Z']; a = d['a']; nS = d['nS']
+    zl = Z * Fr(d['L1']) * Fr(d['Lam']) / 4536
+    js = [(t['j'], t['p']) for t in steps[:nS]]
+    assert all(t['kind'] == 'single' for t in steps[:nS]) and all(t['kind'] == 'cell' for t in steps[nS:])
+    fr = lambda x: "%d / %d" % (x.numerator, x.denominator)
+    L = ["import %s.C%d" % (ns, m - 1), "import ChenRay.Rosser.RealiseMom", "import ChenRay.Labels.PrimeWindows", ""] + hdr("the chunks composed, and the segment moment theorem") + [
+         "namespace %s" % ns, "", "open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels ChenRay.Support", "",
          "def steps : List StepData := %s" % cat("steps"), "",
          "def metas : List MSMeta := %s" % cat("meta"), "",
          "def Yfin : ℕ × ℕ := Y%d" % m, "",
@@ -132,7 +139,29 @@ def main():
               "  rw [run0, %s]" % ", ".join("Option.bind_some, run%d" % c for c in range(1, m))]
     else:
         L += ["  exact run0"]
-    L += ["", "end %s" % ns]
+    L += ["",
+          "def alpha : ℚ := %s" % fr(al), "", "def rr : ℚ := %s" % fr(rr), "",
+          "def t0 : ℚ := %s" % fr(t0), "", "def Z : ℕ := %d" % Z, "", "def zl : ℚ := %s" % fr(zl), "",
+          "/-- The small primes `(j, p)`, ascending. -/",
+          "def js : List (ℕ × ℕ) := [%s]" % ", ".join("(%d, %d)" % jp for jp in js), "",
+          "theorem smalls_ok : msSmallsChk %d ((qn : ℚ) / qd) js (steps.take %d) (metas.take %d) = true := by\n  decide +kernel" % (d['k2s'], nS, nS), "",
+          "theorem cells_ok : msCellsChk Z t0 rr %d (steps.drop %d) (metas.drop %d) = true := by\n  decide +kernel" % (a + 1, nS, nS), "",
+          "theorem q_ok : expLowChk alpha 8 ((qd : ℚ) / qn) = true := by decide +kernel", "",
+          "theorem r_ok : expUpChk alpha 64 rr = true := by decide +kernel", "",
+          "theorem t0_ok : t0Chk (634 / 100000) t0 zl = true := by decide +kernel", "",
+          "/-- Support moments (`σ = %s`) of the real items for `3000 < p < z`, `e^20 ≤ z`, `log z ≤ zl`. -/" % d['sigma'],
+          "theorem mom_bound_z (hP : T0Premise) {z : ℝ} (hz1 : Real.exp 20 ≤ z) (hz2 : Real.log z ≤ zl) :",
+          "    ∀ ε (kk : ℤ), kk.toNat < n →",
+          "      M ε kk (segMItems (endpoint (gOf (primesDesc z))) Z (primesDesc z).length (alpha : ℝ) %d js) ≤" % d['k2s'],
+          "        Real.exp ((alpha : ℝ) * kk.toNat) *",
+          "          ((slot 128 (if ε then Yfin.1 else Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=",
+          "  seg_mom_bound_chk n (by decide)",
+          "    (winHyp_primes _ (by decide) fun p hp => by have := primesDesc_ge z p hp; unfold Z; omega)",
+          "    t0 (t0_ge_chk hP t0_ok hz1 hz2) alpha (by unfold alpha; norm_num) qn qd (by decide) (by decide)",
+          "    q_ok rr r_ok %d js _ _ _ _ %d smalls_ok cells_ok (by unfold t0 Z; norm_num)" % (d['k2s'], a),
+          "    (by rw [List.take_append_drop, List.take_append_drop]; exact metas_ok) y0 y0_eq fit_ok init_ok",
+          "    Yfin (by rw [List.take_append_drop]; exact run_all)",
+          "", "end %s" % ns]
     open(os.path.join(root, "%s.lean" % name), "w").write("\n".join(L) + "\n")
     print(name, "chunks", m, cuts, "final logM", d['logMt'], d['logMf'])
 
