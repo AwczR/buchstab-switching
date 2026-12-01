@@ -69,10 +69,10 @@ structure SwSegN where
   zl : ℚ
   t0 : ℚ
   K : ℤ
-  Tg : ℝ
-  m0 : ℝ
-  mh : ℝ
-  m1 : ℝ
+  Tg : ℚ
+  m0 : ℚ
+  mh : ℚ
+  m1 : ℚ
 
 namespace SwSegN
 
@@ -90,15 +90,15 @@ structure Valid : Prop where
   K_ge : (W.Z : ℤ) + 1 ≤ W.K
   slack : ∀ a : ℝ, (W.zb : ℝ) / (W.Z * (1 - 1 / 2000)) ≤ a → smallSlack a W.js ≤ 0
   Tg_nonneg : 0 ≤ W.Tg
-  tab : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl → tabs (realPItems z W.Z W.js) true W.K.toNat ≤ W.Tg
+  tab : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl → tabs (realPItems z W.Z W.js) true W.K.toNat ≤ (W.Tg : ℝ)
   mom0 : ∀ z y : ℝ, Real.exp 20 ≤ z → Real.log z ≤ y → (W.zb : ℝ) ≤ y → y ≤ W.zl →
     M true W.K ((realPItems z W.Z W.js).map (scale (uw 0))) ≤
-      Real.exp (y / (W.Z * (1 - 1 / 2000)) * W.K) * W.m0
+      Real.exp (y / (W.Z * (1 - 1 / 2000)) * W.K) * (W.m0 : ℝ)
   momH : ∀ z y : ℝ, Real.exp 20 ≤ z → Real.log z ≤ y → (W.zb : ℝ) ≤ y → y ≤ W.zl →
     M true W.K ((realPItems z W.Z W.js).map (scale (uw 1))) ≤
-      Real.exp (1 / 2 * y / (W.Z * (1 - 1 / 2000)) * W.K) * W.mh
+      Real.exp (1 / 2 * y / (W.Z * (1 - 1 / 2000)) * W.K) * (W.mh : ℝ)
   mom1 : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl →
-    M true W.K ((realPItems z W.Z W.js).map (scale (uw 2))) ≤ W.m1
+    M true W.K ((realPItems z W.Z W.js).map (scale (uw 2))) ≤ (W.m1 : ℝ)
   m0_nonneg : 0 ≤ W.m0
   mh_nonneg : 0 ≤ W.mh
 
@@ -111,7 +111,7 @@ noncomputable def alphaN (b : ℝ) : ℝ := b / (4536 * (1 - 1 / 2000))
 noncomputable def swHiN (S : OrdSeg) (W : SwSegN) (d : SegData) (e0 N : ℕ) (a' b' : ℝ)
     (rS ℓS : CoarseWindowU → ℝ) (nbS : CoarseWindowU → ℕ) : ℝ :=
   ((2 * b' / S.v) * Real.exp (W.Z * Real.log N / 4536 - 1 / 1000 - a') +
-      (1 + W.Tg) * ((Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000) - 1) /
+      (1 + (W.Tg : ℝ)) * ((Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000) - 1) /
         (Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000) - 2)) *
         RVexpr (Real.log (S.Zs N)) (W.Z * Real.log N / 4536 - 1 / 1000) b' * ((d.MN : ℝ) / (F : ℝ) ^ 3) +
       (2 * a' * Real.exp (-a' / 2) / S.v) *
@@ -122,7 +122,8 @@ noncomputable def swHiN (S : OrdSeg) (W : SwSegN) (d : SegData) (e0 N : ℕ) (a'
             (Real.exp ((w.rHiU : ℝ) / 100000))
             (envC w b' (rS w) (ℓS w) (nbS w)) (envS w (rS w) (ℓS w) (nbS w))
             (envS w (rS w) (ℓS w) (nbS w))
-            (Real.exp (alphaN b' * W.K) * W.m0) (Real.exp (1 / 2 * alphaN b' * W.K) * W.mh) W.m1
+            (Real.exp (alphaN b' * W.K) * (W.m0 : ℝ)) (Real.exp (1 / 2 * alphaN b' * W.K) * (W.mh : ℝ))
+            (W.m1 : ℝ)
             (alphaN b' * W.K)).sum)
 
 lemma y_div (Z : ℕ) (hZ : (0 : ℝ) < Z) (L : ℝ) :
@@ -221,17 +222,18 @@ theorem switched_N (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hLow
   rw [hay] at hm0
   rw [mul_div_assoc, hay] at hmh
   have hm0' : M true W.K ((realPItems z W.Z W.js).map (scale (uw 0))) ≤
-      Real.exp (alphaN b' * W.K) * W.m0 :=
+      Real.exp (alphaN b' * W.K) * (W.m0 : ℝ) :=
     hm0.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hab hK0))
-      hW.m0_nonneg)
+      (by exact_mod_cast hW.m0_nonneg))
   have hmh' : M true W.K ((realPItems z W.Z W.js).map (scale (uw 1))) ≤
-      Real.exp (1 / 2 * alphaN b' * W.K) * W.mh :=
+      Real.exp (1 / 2 * alphaN b' * W.K) * (W.mh : ℝ) :=
     hmh.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right
-      (by linarith) hK0)) hW.mh_nonneg)
+      (by linarith) hK0)) (by exact_mod_cast hW.mh_nonneg))
   have hb := switched_segment_common hGRH hU hLow hside hsum hw heven hN0 h0 h1
     (a := a') (b := b') (v := S.v) (logZs := logZs) hZc0 hzc (by linarith) hN1 hN2
     (OrdSeg.v_pos hS) (OrdSeg.v_le hS heven C) hzs' hzls (primeList_delN H) (prob_delN H) W.K
-    (hset_delN H (Real.exp_pos _).le) (hz_delN H) (by linarith [hW.Tg_nonneg])
+    (hset_delN H (Real.exp_pos _).le) (hz_delN H) (by have : (0:ℝ) ≤ W.Tg := by exact_mod_cast hW.Tg_nonneg
+                                                      linarith)
     (delMass_delN H (hW.tab z hz1 hz2)) rS ℓS nbS hbins
     ((mom_delN H 0 true W.K).trans hm0') ((mom_delN H 1 true W.K).trans hmh')
     ((mom_delN H 2 true W.K).trans (hW.mom1 z hz1 hz2))
