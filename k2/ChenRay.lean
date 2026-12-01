@@ -29,3 +29,4 @@ import ChenRay.Rosser.RealiseMass
 import ChenRay.Labels.PrimeWindows
 import ChenRay.Rosser.RealiseMom
 import ChenRay.Support.MCompare
+import ChenRay.Support.RealMoments
