@@ -17,3 +17,4 @@ import ChenRay.Rosser.PackedData
 import ChenRay.Support.Moments
 import ChenRay.Rosser.Expand
 import ChenRay.Rosser.Refine
+import ChenRay.Rosser.Cells
