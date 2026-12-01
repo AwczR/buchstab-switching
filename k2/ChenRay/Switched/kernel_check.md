@@ -203,9 +203,9 @@ segment, not sampling. Cells lie on a lattice in units of `log N` (cell `i` is `
 `h = hg/F`). Each pair cell is bounded by `gN` (MassCert: affine sup/inf in `L`, fixed point `F = 2⁶⁴`,
 `exp` by 16 squarings). The harmonic factor `winH` is bounded by `hN`. The double sum is a Kronecker
 convolution (`tri_eq_dotx`, divide-and-conquer `Kron.lean`). Each certificate proves `segSide d` and `SumOK d`
-by `decide +kernel`. A step `hg = F/8192` takes about 40–100 s per segment. For `hg ≤ F/16384`, one evaluation of
-the whole sum peaked above 13 GB, so each specification is checked in its own declaration (`sumOK_of_vals`).
-That peaks at 6.3 GB for S36.
+by `decide +kernel`. A step `hg = F/8192` takes about 40–100 s per segment. One evaluation of the whole sum peaked above 13 GB
+for `hg ≤ F/16384`, so every certificate checks each specification in its own declaration (`sumOK_of_vals`).
+The build keeps every process under 6.5 GB.
 
 Columns:
 - `py`: `switched.py`'s `mass + extras + rep` at `L = a`, in the chain's mode (raynet `F2=0`, `J=0`,
@@ -213,17 +213,17 @@ Columns:
 - `Δsw`: `sw · (massTot/py - 1)`, the change of `main_sw`.
 - `frac`: `Δsw / net`.
 
-The `y` edge sits just below `Y/1512` (`y = ⌊Y F/1512⌋ - 2⁴¹`), so `yU/10⁵ < Y log N/1512`, as the ordinary side's `Y < exp(Yc log N/1512)` needs. `hg` is the smallest power-of-two step with `frac ≤ 8%`. A coarse step costs first order in `h L`, because
+The `y` edge sits just below `Y/1512` (`y = ⌊Y F/1512⌋ - 2⁴¹`), so `yU/10⁵ < Y log N/1512`, as the ordinary side's `Y < exp(Yc log N/1512)` needs. The `z` edge sits below `Z/1512` (`⌊Z F/1512⌋ - 2⁴²`), so `zU/10⁵ ≤ log(⌈exp(3Z log N/4536)⌉₊ - 1)`, the ordinary sieve level (`ordCheck`, `SegmentCommon`). Neither shift changes `massTot` in its sixth digit. `hg` is the smallest power-of-two step with `frac ≤ 8%`. A coarse step costs first order in `h L`, because
 the factor `e^{2 min(δ, x_s)}` varies on the absolute scale.
 
- 0 [200.000,200.500] hg=F/4096 massTot=0.300084 py=0.301560 dsw=-1.19e-03 net=4.56e-04 frac=-2.610  
+ 0 [200.000,200.500] hg=F/4096 massTot=0.300084 py=0.301560 dsw=-1.19e-03 net=4.56e-04 frac=-2.611  
  1 [200.500,201.001] hg=F/4096 massTot=0.300066 py=0.301518 dsw=-1.17e-03 net=5.43e-04 frac=-2.160  
- 2 [201.001,202.006] hg=F/4096 massTot=0.302726 py=0.303767 dsw=-8.35e-04 net=3.37e-05 frac=-24.821  
- 3 [202.006,203.016] hg=F/4096 massTot=0.304268 py=0.305993 dsw=-1.38e-03 net=5.78e-04 frac=-2.380  
+ 2 [201.001,202.006] hg=F/4096 massTot=0.302726 py=0.303767 dsw=-8.35e-04 net=3.37e-05 frac=-24.822  
+ 3 [202.006,203.016] hg=F/4096 massTot=0.304267 py=0.305993 dsw=-1.38e-03 net=5.78e-04 frac=-2.380  
  4 [203.016,204.031] hg=F/4096 massTot=0.304231 py=0.305909 dsw=-1.34e-03 net=1.13e-03 frac=-1.181  
  5 [204.031,205.052] hg=F/4096 massTot=0.306716 py=0.308152 dsw=-1.14e-03 net=1.70e-03 frac=-0.670  
  6 [205.052,206.077] hg=F/4096 massTot=0.309317 py=0.310413 dsw=-8.62e-04 net=2.19e-03 frac=-0.393  
- 7 [206.077,208.138] hg=F/4096 massTot=0.311917 py=0.312692 dsw=-6.06e-04 net=7.18e-05 frac=-8.439  
+ 7 [206.077,208.138] hg=F/4096 massTot=0.311917 py=0.312692 dsw=-6.06e-04 net=7.18e-05 frac=-8.440  
  8 [208.138,210.219] hg=F/4096 massTot=0.313554 py=0.314908 dsw=-1.05e-03 net=1.05e-03 frac=-0.999  
  9 [210.219,212.321] hg=F/4096 massTot=0.316102 py=0.317144 dsw=-8.04e-04 net=1.93e-03 frac=-0.417  
 10 [212.321,214.444] hg=F/4096 massTot=0.318547 py=0.319401 dsw=-6.55e-04 net=2.42e-03 frac=-0.270  
@@ -237,13 +237,13 @@ the factor `e^{2 min(δ, x_s)}` varies on the absolute scale.
 18 [229.913,232.212] hg=F/4096 massTot=0.318217 py=0.318497 dsw=-2.15e-04 net=6.51e-03 frac=-0.033  
 19 [232.212,234.535] hg=F/4096 massTot=0.318199 py=0.318419 dsw=-1.70e-04 net=6.61e-03 frac=-0.026  
 20 [234.535,236.880] hg=F/4096 massTot=0.318184 py=0.318347 dsw=-1.25e-04 net=7.02e-03 frac=-0.018  
-21 [236.880,239.249] hg=F/4096 massTot=0.318173 py=0.318281 dsw=-8.27e-05 net=7.11e-03 frac=-0.012  
+21 [236.880,239.249] hg=F/4096 massTot=0.318173 py=0.318281 dsw=-8.28e-05 net=7.11e-03 frac=-0.012  
 22 [239.249,241.641] hg=F/4096 massTot=0.318165 py=0.318219 dsw=-4.15e-05 net=7.80e-03 frac=-0.005  
 23 [241.641,246.474] hg=F/4096 massTot=0.318319 py=0.318162 dsw=+1.21e-04 net=3.63e-03 frac=+0.033  
 24 [246.474,251.404] hg=F/4096 massTot=0.318312 py=0.318059 dsw=+1.95e-04 net=4.38e-03 frac=+0.045  
 25 [251.404,261.460] hg=F/8192 massTot=0.316723 py=0.317970 dsw=-9.42e-04 net=5.60e-04 frac=-1.683  
 26 [261.460,271.918] hg=F/8192 massTot=0.316676 py=0.317824 dsw=-8.69e-04 net=2.51e-03 frac=-0.346  
-27 [271.918,282.795] hg=F/8192 massTot=0.316664 py=0.317709 dsw=-7.91e-04 net=4.04e-03 frac=-0.196  
+27 [271.918,282.795] hg=F/8192 massTot=0.316663 py=0.317709 dsw=-7.91e-04 net=4.04e-03 frac=-0.196  
 28 [282.795,294.107] hg=F/8192 massTot=0.316674 py=0.317615 dsw=-7.12e-04 net=5.56e-03 frac=-0.128  
 29 [294.107,305.871] hg=F/8192 massTot=0.316699 py=0.317534 dsw=-6.32e-04 net=6.81e-03 frac=-0.093  
 30 [305.871,318.106] hg=F/8192 massTot=0.316731 py=0.317463 dsw=-5.54e-04 net=7.70e-03 frac=-0.072  
@@ -255,7 +255,7 @@ the factor `e^{2 min(δ, x_s)}` varies on the absolute scale.
 36 [429.033,480.517] hg=F/16384 massTot=0.358401 py=0.359008 dsw=-4.45e-04 net=3.33e-03 frac=-0.133  
 37 [480.517,547.789] hg=F/16384 massTot=0.358500 py=0.358882 dsw=-2.80e-04 net=4.70e-03 frac=-0.060  
 38 [547.789,646.391] hg=F/16384 massTot=0.358666 py=0.358753 dsw=-6.36e-05 net=2.15e-03 frac=-0.030  
-39 [646.391,795.061] hg=F/32768 massTot=0.358605 py=0.358613 dsw=-5.62e-06 net=5.56e-04 frac=-0.010  
+39 [646.391,795.061] hg=F/32768 massTot=0.358605 py=0.358613 dsw=-5.64e-06 net=5.56e-04 frac=-0.010  
 40 [795.061,1001.777] hg=F/16384 massTot=0.358763 py=0.358467 dsw=+2.16e-04 net=5.54e-03 frac=+0.039  
 41 [1001.777,1352.399] hg=F/16384 massTot=0.358829 py=0.358337 dsw=+3.57e-04 net=4.98e-03 frac=+0.072  
 42 [1352.399,1893.359] hg=F/16384 massTot=0.358748 py=0.358207 dsw=+3.88e-04 net=8.89e-03 frac=+0.044  

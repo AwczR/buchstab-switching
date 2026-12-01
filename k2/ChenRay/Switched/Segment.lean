@@ -23,13 +23,13 @@ namespace ChenRay.Switched
 
 open ChenRay.Rosser BuchstabSwitchingK2.FiniteSlabs Finset
 
-theorem switched_segment_bound {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ}
+theorem switched_segment_bound {N : ℕ} (hN_pos : 0 < N) {Z Zv Y logZs a b v : ℝ}
     (ha2 : 2 ≤ a) (hlo : a ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ b)
-    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N Z) (hZ3 : 3 ≤ Z)
+    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N Zv) (hZ3 : 3 ≤ Z)
     {L : List PItem} (h : PrimeList N L) (hP : Prob L) (k : ℤ)
     (hz : ∀ y ∈ L, (y.p : ℝ) ≤ Real.exp logZs)
     {Tg : ℝ} (hT : 0 ≤ 1 + Tg) (hD : DelMass L k Tg)
-    {RV : ℝ} (hRV : Vall L ≤ RV * sieveVolume N Z)
+    {RV : ℝ} (hRV : Vall L ≤ RV * sieveVolume N Zv)
     (wins : List CoarseWindowU)
     (hcov : WinCover N Z Y (Real.exp logZs) wins)
     (hqZ : ∀ w ∈ wins, ∀ q ∈ coarseWinQ N w, Z ≤ (q : ℝ))
@@ -42,13 +42,13 @@ theorem switched_segment_bound {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ
       ((2 * b / v) * Real.exp (logZs - a) +
         (1 + Tg) * ((Z - 1) / (Z - 2)) * RV * massTot +
         (2 * a * Real.exp (-a / 2) / v) * (wins.map fun w => (1 / (w.facDen : ℝ)) * E w).sum) *
-      (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) := by
+      (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) := by
   set S := toSieve h k
   set zs := Real.exp logZs
   have hNR : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN_pos
   have hlogN_nn : 0 ≤ Real.log (N : ℝ) := by linarith
-  have hVZ_pos : 0 < sieveVolume N Z := lt_of_lt_of_le hv_pos hv
-  have hXV : modeVolumeX .linear (N : ℝ) * sieveVolume N Z = (N : ℝ) / 2 * sieveVolume N Z := by
+  have hVZ_pos : 0 < sieveVolume N Zv := lt_of_lt_of_le hv_pos hv
+  have hXV : modeVolumeX .linear (N : ℝ) * sieveVolume N Zv = (N : ℝ) / 2 * sieveVolume N Zv := by
     unfold modeVolumeX modeNormConst; rfl
   -- the sieve
   have hup : UpperFor N zs S := toSieve_upperFor h hP k hz
@@ -72,7 +72,7 @@ theorem switched_segment_bound {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ
     exact nonneg_of_mul_nonneg_left this (by positivity)
   have hprin : Real.log (N : ℝ) * coarseWindowPrincipalSum N wins S ≤
       ((1 + Tg) * ((Z - 1) / (Z - 2)) * RV * massTot) *
-        (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) := by
+        (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) := by
     have hA : 0 ≤ (1 + Tg) * ((Z - 1) / (Z - 2)) := mul_nonneg hT hcZ
     calc Real.log (N : ℝ) * coarseWindowPrincipalSum N wins S
         ≤ Real.log (N : ℝ) * ((1 + Tg) * Vall L * ((Z - 1) / (Z - 2)) * coarseWindowMass N wins) :=
@@ -81,7 +81,7 @@ theorem switched_segment_bound {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ
           ring
       _ ≤ ((1 + Tg) * ((Z - 1) / (Z - 2))) * Vall L * (massTot * ((N : ℝ) / 2)) :=
           mul_le_mul_of_nonneg_left hmass (mul_nonneg hA hVall)
-      _ ≤ ((1 + Tg) * ((Z - 1) / (Z - 2))) * (RV * sieveVolume N Z) * (massTot * ((N : ℝ) / 2)) :=
+      _ ≤ ((1 + Tg) * ((Z - 1) / (Z - 2))) * (RV * sieveVolume N Zv) * (massTot * ((N : ℝ) / 2)) :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hRV hA) (by positivity)
       _ = _ := by rw [hXV]; ring
   -- remainder
@@ -107,12 +107,12 @@ theorem switched_segment_bound {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ
   have hanti := log_mul_exp_neg_half_antitone ha2 hlo
   have hrem : Real.log (N : ℝ) *
       (wins.map fun w => (1 / (w.facDen : ℝ)) * ‖coarseWinNonPrincipalSum N w S‖).sum ≤
-      ((2 * a * Real.exp (-a / 2) / v) * R) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) := by
+      ((2 * a * Real.exp (-a / 2) / v) * R) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) := by
     calc _ ≤ Real.log (N : ℝ) * (Real.sqrt (N : ℝ) * R) := mul_le_mul_of_nonneg_left hnp_sum hlogN_nn
       _ = (N : ℝ) * R * (Real.log (N : ℝ) * Real.exp (-Real.log (N : ℝ) / 2)) := by rw [hsqrt]; ring
       _ ≤ (N : ℝ) * R * (a * Real.exp (-a / 2)) := mul_le_mul_of_nonneg_left hanti (by positivity)
       _ = ((2 * a * Real.exp (-a / 2) / v) * R) * ((N : ℝ) / 2 * v) := by field_simp
-      _ ≤ ((2 * a * Real.exp (-a / 2) / v) * R) * ((N : ℝ) / 2 * sieveVolume N Z) := by
+      _ ≤ ((2 * a * Real.exp (-a / 2) / v) * R) * ((N : ℝ) / 2 * sieveVolume N Zv) := by
           refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hv (by positivity)) ?_
           have : 0 ≤ a := by linarith
           positivity
@@ -122,10 +122,10 @@ theorem switched_segment_bound {N : ℕ} (hN_pos : 0 < N) {Z Y logZs a b v : ℝ
         (wins.map fun w => (1 / (w.facDen : ℝ)) * ‖coarseWinNonPrincipalSum N w S‖).sum := by
     rw [← mul_add]; exact mul_le_mul_of_nonneg_left h2 hlogN_nn
   have : ((2 * b / v) * Real.exp (logZs - a) + (1 + Tg) * ((Z - 1) / (Z - 2)) * RV * massTot +
-      (2 * a * Real.exp (-a / 2) / v) * R) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) =
-      ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) +
-      ((1 + Tg) * ((Z - 1) / (Z - 2)) * RV * massTot) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) +
-      ((2 * a * Real.exp (-a / 2) / v) * R) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Z) := by ring
+      (2 * a * Real.exp (-a / 2) / v) * R) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) =
+      ((2 * b / v) * Real.exp (logZs - a)) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) +
+      ((1 + Tg) * ((Z - 1) / (Z - 2)) * RV * massTot) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) +
+      ((2 * a * Real.exp (-a / 2) / v) * R) * (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) := by ring
   rw [this]
   linarith
 

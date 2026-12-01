@@ -52,11 +52,11 @@ lemma consPairs_ge : ∀ (es : List ℕ) (m : ℕ), (∀ x ∈ es.head?, m ≤ x
 theorem switched_segment_scaled (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hLow : PSumLow)
     {d : SegData} (hside : segSide d = true) (hsum : SumOK d) {e0 : ℕ} {rest : List ℕ} (hw : winCheck d e0 rest = true)
     {N : ℕ} (heven : Even N) (hN_pos : 0 < N)
-    (h0 : (d.L0 : ℝ) / F ≤ Real.log N) (h1 : Real.log N ≤ (d.L1 : ℝ) / F) {logZs a b v : ℝ}
+    (h0 : (d.L0 : ℝ) / F ≤ Real.log N) (h1 : Real.log N ≤ (d.L1 : ℝ) / F) {lzv logZs a b v : ℝ}
     (ha2 : 2 ≤ a) (hlo : a ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ b)
-    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N (Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000)))
+    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N (Real.exp lzv))
     (hzs : logZs ≤ (edgeU d.y (Real.log N) : ℝ) / 100000 - 1 / 100)
-    (hzls : (edgeU e0 (Real.log N) : ℝ) / 100000 ≤ logZs)
+    (hzv : (edgeU e0 (Real.log N) : ℝ) / 100000 ≤ lzv) (hzls : lzv ≤ logZs)
     {L : List PItem} (h : PrimeList N L) (hP : Prob L) (k : ℤ)
     (hset : (L.map PItem.p).toFinset =
       (Finset.range (Nat.floor (Real.exp logZs) + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ N))
@@ -73,7 +73,7 @@ theorem switched_segment_scaled (hGRH : CitedPremises.UpstreamGRHPremise) (hU : 
       ((2 * b / v) * Real.exp (logZs - a) +
         (1 + Tg) * ((Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000) - 1) /
           (Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000) - 2)) *
-          RVexpr ((edgeU e0 (Real.log N) : ℝ) / 100000) logZs b * ((d.MN : ℝ) / (F : ℝ) ^ 3) +
+          RVexpr lzv logZs b * ((d.MN : ℝ) / (F : ℝ) ^ 3) +
         (2 * a * Real.exp (-a / 2) / v) *
           ((segWins d.y d.es (Real.log N)).map fun w => (1 / (w.facDen : ℝ)) *
             winE (winH ((w.qLoU : ℝ) / 100000) ((w.qHiU : ℝ) / 100000))
@@ -82,7 +82,7 @@ theorem switched_segment_scaled (hGRH : CitedPremises.UpstreamGRHPremise) (hU : 
               (Real.exp ((w.rHiU : ℝ) / 100000))
               (envC w b (rS w) (ℓS w) (nbS w)) (envS w (rS w) (ℓS w) (nbS w))
               (envS w (rS w) (ℓS w) (nbS w)) M0 MH M1 INFL).sum) *
-      (modeVolumeX .linear (N : ℝ) * sieveVolume N (Real.exp ((edgeU e0 (Real.log N) : ℝ) / 100000))) := by
+      (modeVolumeX .linear (N : ℝ) * sieveVolume N (Real.exp lzv)) := by
   have hF := F_pos
   have hd' := hside
   simp only [segSide, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hd'
@@ -147,7 +147,7 @@ theorem switched_segment_scaled (hGRH : CitedPremises.UpstreamGRHPremise) (hU : 
     refine chain_hpairs _ (Or.inl (le_of_eq ?_))
     have : (edgeU e0 Lg :: rest.map fun e => edgeU e Lg) = (e0 :: rest).map fun e => edgeU e Lg := rfl
     simp only [this, List.getLast_map, hlast]
-  exact switched_segment_grh hGRH heven hN_pos ha2 hlo hhi bU_lo hv_pos hv hz19' hy' hzs hzls h hP k hset hz
+  exact switched_segment_grh hGRH heven hN_pos ha2 hlo hhi bU_lo hv_pos hv hz19' hy' hzs hzv hzls h hP k hset hz
     hT hD (segPairs d.es Lg) hpairs hpz hpb' hzy' hmass rS ℓS nbS hbins hM0 hMH hM1 hINFL hsupp
 
 end ChenRay.Switched

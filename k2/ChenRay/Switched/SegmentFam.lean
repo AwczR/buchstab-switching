@@ -54,16 +54,16 @@ lemma exp_le_of_mem_win {N : ℕ} {loU hiU p : ℕ}
       (Nat.floor (Real.exp ((hiU : ℝ) / 100000)))).filter (fun p => p.Prime ∧ ¬ p ∣ N)) :
     Real.exp ((loU : ℝ) / 100000) ≤ (p : ℝ) := (mem_win_gt hp).le
 
-theorem switched_segment_fam {N : ℕ} (hN_pos : 0 < N) {zU yU bU : ℕ} {logZs a b v : ℝ}
+theorem switched_segment_fam {N : ℕ} (hN_pos : 0 < N) {zU yU bU : ℕ} {Zv logZs a b v : ℝ}
     (ha2 : 2 ≤ a) (hlo : a ≤ Real.log (N : ℝ)) (hhi : Real.log (N : ℝ) ≤ b)
     (hbU : Real.log (N : ℝ) + 1 / 100000 ≤ (bU : ℝ) / 100000)
-    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N (Real.exp ((zU : ℝ) / 100000)))
+    (hv_pos : 0 < v) (hv : v ≤ sieveVolume N Zv)
     (hz1 : 100000 ≤ zU) (hZ3 : 3 ≤ Real.exp ((zU : ℝ) / 100000))
     (hzs : logZs ≤ (yU : ℝ) / 100000 - 1 / 100)
     {L : List PItem} (h : PrimeList N L) (hP : Prob L) (k : ℤ)
     (hz : ∀ y ∈ L, (y.p : ℝ) ≤ Real.exp logZs)
     {Tg : ℝ} (hT : 0 ≤ 1 + Tg) (hD : DelMass L k Tg)
-    {RV : ℝ} (hRV : Vall L ≤ RV * sieveVolume N (Real.exp ((zU : ℝ) / 100000)))
+    {RV : ℝ} (hRV : Vall L ≤ RV * sieveVolume N Zv)
     (pairs : List (ℕ × ℕ))
     (hpairs : ∀ u : ℝ, (zU : ℝ) / 100000 < u → u ≤ (yU : ℝ) / 100000 →
       u + 2 * ((yU : ℝ) / 100000) < (bU : ℝ) / 100000 →
@@ -90,7 +90,7 @@ theorem switched_segment_fam {N : ℕ} (hN_pos : 0 < N) {zU yU bU : ℕ} {logZs 
           ((famWindows pairs yU bU).map fun w => (1 / (w.facDen : ℝ)) *
             winE (HQ w) (Real.exp ((w.qHiU : ℝ) / 100000)) (HR w) (Real.exp ((w.rHiU : ℝ) / 100000))
               (cE w) (sE w) (fE w) M0 MH M1 INFL).sum) *
-      (modeVolumeX .linear (N : ℝ) * sieveVolume N (Real.exp ((zU : ℝ) / 100000))) := by
+      (modeVolumeX .linear (N : ℝ) * sieveVolume N Zv) := by
   set wins := famWindows pairs yU bU
   have hprops := famWindows_props hpb
   have hcov := famWindows_cover (N := N) (zU := zU) pairs hbU hpairs (Real.exp logZs)
