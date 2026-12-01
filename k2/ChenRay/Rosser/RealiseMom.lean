@@ -384,17 +384,17 @@ theorem seg_mom_bound (W n s b : ℕ) (hW : 1 ≤ W) (hn : 1 ≤ n) (hs : s ≤ 
   cases ε <;> simpa using this
 
 /-- `seg_mom_bound` with the exponential, initial-row and fit conditions as data checks
-(any `W ≥ 66`, `s = 40`, `b = 66`). -/
-theorem seg_mom_bound_chk (W : ℕ) (hW : 66 ≤ W) (n : ℕ) (hn : 1 ≤ n) {N : ℕ} (H : WinHyp e Z N) (t0 : ℚ)
+(slot width `W`, `s = 40`, table bound `2^b`, `40 ≤ b ≤ W`). -/
+theorem seg_mom_bound_chk (W b : ℕ) (hW : 40 ≤ b ∧ b ≤ W) (n : ℕ) (hn : 1 ≤ n) {N : ℕ} (H : WinHyp e Z N) (t0 : ℚ)
     (ht0 : (t0 : ℝ) ≤ e N) (α : ℚ) (hα : 0 ≤ α) (qn qd : ℕ) (hqd : 0 < qd) (hqn : 0 < qn)
     (hqc : expLowChk α 8 ((qd : ℚ) / qn) = true) (r : ℚ) (hrc : expUpChk α 64 r = true)
     (k : ℕ) (js : List (ℕ × ℕ)) (dsS dsC : List StepData) (msS msC : List MSMeta) (a : ℕ)
     (hS : msSmallsChk k ((qn : ℚ) / qd) js dsS msS = true)
     (hC : msCellsChk Z t0 r (a + 1) dsC msC = true)
     (ha : (a : ℚ) / Z ≤ t0) (hmeta : msMetaOk n 40 (dsS ++ dsC) (msS ++ msC) = true)
-    (y0 : ℕ) (hy0 : pk W (tab (slot W y0) n) = y0) (hfit : fitsB W n 66 y0 = true)
+    (y0 : ℕ) (hy0 : pk W (tab (slot W y0) n) = y0) (hfit : fitsB W n b y0 = true)
     (hinit : initOk (n - 1) 40 qn qd (slot W y0) = true)
-    (Y : ℕ × ℕ) (hrun : runMS W n 40 66 (dsS ++ dsC) (y0, y0) = some Y) :
+    (Y : ℕ × ℕ) (hrun : runMS W n 40 b (dsS ++ dsC) (y0, y0) = some Y) :
     ∀ ε (kk : ℤ), kk.toNat < n → M ε kk (segMItems e Z N (α : ℝ) k js) ≤
       exp ((α : ℝ) * kk.toNat) * ((slot W (if ε then Y.1 else Y.2) kk.toNat : ℝ) / 2 ^ 40) := by
   have hqR : exp (-(α : ℝ)) ≤ (((qn : ℚ) / qd : ℚ) : ℝ) := by
@@ -404,14 +404,14 @@ theorem seg_mom_bound_chk (W : ℕ) (hW : 66 ≤ W) (n : ℕ) (hn : 1 ≤ n) {N 
     push_cast at h ⊢
     rw [exp_neg, inv_le_comm₀ (exp_pos _) (by positivity), inv_div]; exact h
   have hrR := exp_le_of_chk hrc
-  have hyb : ∀ kk < n, slot W y0 kk < 2 ^ 66 :=
-    fitsB_spec W n 66 (by omega) (by omega) (slot W y0)
+  have hyb : ∀ kk < n, slot W y0 kk < 2 ^ b :=
+    fitsB_spec W n b (by omega) hW.2 (slot W y0)
       (fun kk _ => Nat.mod_lt _ (by positivity)) (by rw [hy0]; exact hfit)
   have hinit' : ∀ kk < n, exp (-(α : ℝ) * kk) ≤ (slot W y0 kk : ℝ) / 2 ^ 40 := by
     intro kk hk
     refine init_scaled (n - 1) 40 qn qd (slot W y0) α hinit ?_ hqd kk (by omega)
     push_cast at hqR; exact hqR
-  exact seg_mom_bound W n 40 66 (by omega) hn (by omega) hW H t0 ht0 α (by exact_mod_cast hα)
+  exact seg_mom_bound W n 40 b (by omega) hn (by omega) hW.2 H t0 ht0 α (by exact_mod_cast hα)
     _ r hqR hrR k js dsS dsC msS msC a hS hC ha hmeta y0 hy0 hyb hinit' Y hrun
 
 end ChenRay.Rosser.Packed

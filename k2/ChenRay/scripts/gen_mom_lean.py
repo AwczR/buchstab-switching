@@ -22,6 +22,9 @@ def thr(e, r, j):
 def cdiv(a, b): return -(-a // b)
 
 
+MAXB = [0]
+
+
 def step(st, Yt, Yf, n):
     j, N, E, IP = st['j'], st['N'], st['E'], st['IP']
     res = []
@@ -37,7 +40,7 @@ def step(st, Yt, Yf, n):
                     src = Yt if (r % 2 == 0) == eps else Yf
                     num += (E[r] if r < len(E) else 0) * src[k - r * j]
             out[k] = cdiv(num, 2 ** S)
-            assert out[k] < 2 ** B
+            MAXB[0] = max(MAXB[0], out[k].bit_length())
         res.append(out)
     return res
 
@@ -70,8 +73,14 @@ def main():
     d = json.load(open(seg))
     assert d['s'] == S
     eb = max((sum(t['E']) + t['IP']).bit_length() for t in d['steps'])
-    global W
-    W = next(w for w in (128, 160, 192, 224, 256) if eb + B < w)
+    global W, B
+    steps0 = d['steps']; n0 = d['K'] + 1; qn0, qd0 = d['q']
+    y0l = [2 ** S]
+    for k in range(1, n0): y0l.append(cdiv(y0l[-1] * qn0, qd0))
+    Yt0, Yf0 = y0l[:], y0l[:]
+    for st in steps0: Yt0, Yf0 = step(st, Yt0, Yf0, n0)
+    B = max(66, MAXB[0] + 1)
+    W = next(w for w in range(128, 1025, 32) if eb + B < w)
     steps = d['steps']; n = d['K'] + 1
     qn, qd = d['q']
     y = [2 ** S]
@@ -89,7 +98,7 @@ def main():
         "def y0 : ℕ := %s" % lit(pk(y)), "",
         "theorem init_ok : initOk (n - 1) 40 qn qd (slot " + str(W) + " y0) = true := by decide +kernel", "",
         "theorem y0_eq : pk " + str(W) + " (tab (slot " + str(W) + " y0) n) = y0 := by decide +kernel", "",
-        "theorem fit_ok : fitsB " + str(W) + " n 66 y0 = true := by decide +kernel", "",
+        "theorem fit_ok : fitsB " + str(W) + " n " + str(B) + " y0 = true := by decide +kernel", "",
         "def Y0 : ℕ × ℕ := (y0, y0)", "",
         "end %s" % ns]
     open(os.path.join(out, "I.lean"), "w").write("\n".join(L) + "\n")
@@ -112,7 +121,7 @@ def main():
              "def Y%d : ℕ × ℕ :=\n  (%s,\n   %s)" % (c + 1, lit(pk(Yt)), lit(pk(Yf))), "",
              "theorem meta%d_ok : msMetaOk n 40 steps%d meta%d = true := by decide +kernel" % (c, c, c), "",
              "set_option maxRecDepth 100000 in",
-             ("theorem run%d : runMS " + str(W) + " n 40 66 steps%d Y%d = some Y%d := by decide +kernel") % (c, c, c, c + 1), "",
+             ("theorem run%d : runMS " + str(W) + " n 40 " + str(B) + " steps%d Y%d = some Y%d := by decide +kernel") % (c, c, c, c + 1), "",
              "end %s" % ns]
         open(os.path.join(out, "C%d.lean" % c), "w").write("\n".join(L) + "\n")
     m = len(cuts) - 1
@@ -133,7 +142,7 @@ def main():
          "def Yfin : ℕ × ℕ := Y%d" % m, "",
          "theorem metas_ok : msMetaOk n 40 steps metas = true := by",
          "  unfold steps metas", "  exact %s" % proof, "",
-         "theorem run_all : runMS " + str(W) + " n 40 66 steps Y0 = some Yfin := by",
+         "theorem run_all : runMS " + str(W) + " n 40 " + str(B) + " steps Y0 = some Yfin := by",
          "  unfold steps Yfin"]
     if m > 1:
         L += ["  rw [%s]" % ", ".join(["runMS_append"] * (m - 1)),
@@ -156,7 +165,7 @@ def main():
           "      M ε kk (segMItems (endpoint (gOf (primesDesc z))) Z (primesDesc z).length (alpha : ℝ) %d js) ≤" % d['k2s'],
           "        Real.exp ((alpha : ℝ) * kk.toNat) *",
           "          ((slot " + str(W) + " (if ε then Yfin.1 else Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=",
-          "  seg_mom_bound_chk " + str(W) + " (by norm_num) n (by decide)",
+          "  seg_mom_bound_chk " + str(W) + " " + str(B) + " ⟨by norm_num, by norm_num⟩ n (by decide)",
           "    (winHyp_primes _ (by decide) fun p hp => by have := primesDesc_ge z p hp; unfold Z; omega)",
           "    t0 (t0_ge_chk hP t0_ok hz1 hz2) alpha (by unfold alpha; norm_num) qn qd (by decide) (by decide)",
           "    q_ok rr r_ok %d js _ _ _ _ %d smalls_ok cells_ok (by unfold t0 Z; norm_num)" % (d['k2s'], a),
