@@ -179,3 +179,19 @@ certificate chooses `(r0, ℓ)` per window by the same score. Δnet is the chang
 | 344.063 | 0.000032 | 0.000030 | +1.72e-06 |
 
 Δnet ranges over [+1.72e-06, +3.11e-04].
+
+## Mass (`hmass`): Lean cell decomposition vs `mass_tot`
+
+`mass_le` (MassWin.lean) bounds `log N · coarseWindowMass` by `massL wins cq cr (log N) · N/2`. It
+uses the premises `PSumUp`/`PSumLow` (Premises.lean, `60 ≤ t ≤ 250`) and the GRH harmonic bounds
+`winH`. Prototype: `/home/claude/scratch/sw_kernel/mass_proto.py`, with cell width `a/6000`.
+
+| windows built at | evaluated at | `massL / py mass_tot` |
+|---|---|---|
+| `L₁ = L` (per-N windows), 18 grid points on [200, 227.6] | `L` | 0.9843 – 0.9864 |
+| `L₁ = a` (fixed windows) | `L = b` of the next grid step | 0.9978 – 1.0388 |
+
+Windows fixed at `a` do not hold at `b`, so the windows (and zU/yU/bU) are per-N fractions of
+`log N` (decision (A)). Without the `Plow` lower cut the ratio is 1.0165, so the `PSumLow` premise is
+needed. `massTot(a,b)` must be a rational bound on `sup_{L∈[a,b]} massL`. It is to be certified by a
+cell-wise interval cover. This is not yet done.

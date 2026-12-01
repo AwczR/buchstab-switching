@@ -1,0 +1,55 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Algebra.Order.Floor.Semiring
+
+/-!
+# Prime-distribution premises of the switched side (explicit `Prop`s, not axioms)
+
+`P(x) = Σ_{p ≤ x} p`. The two premises are `primes.py`'s `Pup`, `Plow`, for `60 ≤ t ≤ 250`, with `x = e^t`.
+
+* `PSumUp`:  `P(e^t) ≤ e^{2t} · Pup t`,
+  `Pup t = (1 + 1/(2t) + 0.65/t²)/(2t) + t e^{-t/2}/15 + 8·10⁶ e^{-2t}`;
+* `PSumLow`: `e^{2t} · Plow t ≤ P(e^t)`,
+  `Plow t = (1 + 1/(2t) + 0.5/t²)/(2t) - t e^{-t/2}/15 - 8·10⁶ e^{-2t}`.
+
+Range used: `t = log s` with `s` a switched-window prime. The lower end is `log y - 1/100`
+(`yf·L ≥ 0.31·200`), so `t ≥ 60`. The upper end is `log s ≤ log B - 2 log y < L`, so
+`t ≤ 250` for `L ≤ 358`.
+
+**Justification.** The premises rest on Schoenfeld (1976), *Sharper bounds for the Chebyshev
+functions θ(x) and ψ(x). II*, Math. Comp. 30, Corollary 1. Under RH it states
+`|θ(x) - x| < √x log² x/(8π)` for `x ≥ 599`. Partial summation from `x₀ = 599` gives:
+- `P(x) = P(x₀) + ∫_{x₀}^x u/log u du + [u E(u)/log u]_{x₀}^x - ∫_{x₀}^x E(u) d(u/log u)`,
+  with `E = θ - u`.
+- The boundary term at `x` is at most `e^{2t}·t e^{-t/2}/(8π)`.
+- The last integral is at most `(1/(8π))∫√u log u du ≤ e^{2t}·(2/3) t e^{-t/2}/(8π)`.
+  Together with the boundary term this is `(5/3)/(8π) = 0.06632 < 1/15`.
+- The main term is `li(x²) - li(x₀²)`. On `[60, 250]`,
+  `e^{2t}(1 + 1/(2t) + 0.5/t²)/(2t) ≤ li(e^{2t}) ≤ e^{2t}(1 + 1/(2t) + 0.65/t²)/(2t)`.
+- The constants at `x₀` (`P(599) = 29296`, `li(599²)`, the boundary term at `x₀`) total at most
+  `8.9·10³ ≤ 8·10⁶`.
+
+`ChenRay/scripts/psum_check.py` checks these constants with mpmath at step 1/4 on `[60, 250]`.
+-/
+
+namespace ChenRay.Switched
+
+/-- `P(x) = Σ_{p ≤ x} p`. -/
+noncomputable def psum (x : ℝ) : ℝ :=
+  ∑ p ∈ (Finset.range (Nat.floor x + 1)).filter Nat.Prime, (p : ℝ)
+
+noncomputable def Pup (t : ℝ) : ℝ :=
+  (1 + 1 / (2 * t) + (13 / 20) / t ^ 2) / (2 * t) + t * Real.exp (-t / 2) / 15 +
+    8000000 * Real.exp (-2 * t)
+
+noncomputable def Plow (t : ℝ) : ℝ :=
+  (1 + 1 / (2 * t) + (1 / 2) / t ^ 2) / (2 * t) - t * Real.exp (-t / 2) / 15 -
+    8000000 * Real.exp (-2 * t)
+
+/-- Upper bound for `Σ_{p ≤ e^t} p`, `60 ≤ t ≤ 250`. -/
+def PSumUp : Prop := ∀ t : ℝ, 60 ≤ t → t ≤ 250 → psum (Real.exp t) ≤ Real.exp (2 * t) * Pup t
+
+/-- Lower bound for `Σ_{p ≤ e^t} p`, `60 ≤ t ≤ 250`. -/
+def PSumLow : Prop := ∀ t : ℝ, 60 ≤ t → t ≤ 250 → Real.exp (2 * t) * Plow t ≤ psum (Real.exp t)
+
+end ChenRay.Switched
