@@ -54,7 +54,7 @@ theorem mom_bound_z (hP : T0Premise) {z : ℝ} (hz1 : Real.exp 20 ≤ z) (hz2 : 
       M ε kk (segMItems (endpoint (gOf (primesDesc z))) Z (primesDesc z).length (alpha : ℝ) 1 js) ≤
         Real.exp ((alpha : ℝ) * kk.toNat) *
           ((slot 128 (if ε then Yfin.1 else Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=
-  seg_mom_bound_chk n (by decide)
+  seg_mom_bound_chk 128 66 ⟨by norm_num, by norm_num⟩ n (by decide)
     (winHyp_primes _ (by decide) fun p hp => by have := primesDesc_ge z p hp; unfold Z; omega)
     t0 (t0_ge_chk hP t0_ok hz1 hz2) alpha (by unfold alpha; norm_num) qn qd (by decide) (by decide)
     q_ok rr r_ok 1 js _ _ _ _ 174 smalls_ok cells_ok (by unfold t0 Z; norm_num)
