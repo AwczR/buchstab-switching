@@ -317,7 +317,7 @@ private lemma swSquareLo_bounds : ∀ (k : ℕ) (m e : ℤ) (B : ℝ),
     exact ⟨hm1, hm2, (mul_le_of_le_one_right hB0 (by norm_num)).trans hBle⟩
   | succ k' ih =>
     intro m e B hm1 hm2 hB0 hBle
-    unfold swSquareLo
+    unfold swSquareLo; rw [swDownFloorF_eq]
     have hmm1 : (SW_PREC : ℤ) ≤ m * m := by
       have : (1 : ℤ) ≤ m := le_trans (by unfold SW_PREC; decide) hm1
       nlinarith only [hm1, this]

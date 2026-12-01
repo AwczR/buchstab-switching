@@ -1,0 +1,48 @@
+import BuchstabSwitchingK2.FiniteSlabs.SwAuditChunks.SwF1RoundedCore
+import BuchstabSwitchingK2.FiniteSlabs.Certs.Chunk02
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option Elab.async false
+set_option maxRecDepth 200000
+
+namespace BuchstabSwitchingK2.FiniteSlabs.SwAuditChunks
+open BuchstabSwitchingK2.FiniteSlabs
+
+private theorem t_102 : (checkCellSlice inv128Val 2 32 32 ((chunk02.certs.drop 102).take 1) ((missIds_02.drop 102).take 1) && checkCellF1RoundedSlice inv128Val 2 32 32 ((chunk02.certs.drop 102).take 1)) = true := by decide +kernel
+theorem swCC_02_102 : ∀ c ∈ ((chunk02.certs.drop 102).take 1), CellCheckValid inv128Val 2 c :=
+  checkCellSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_102).1
+theorem swF1R_02_102 : ∀ c ∈ ((chunk02.certs.drop 102).take 1), CellSmoothedF1RoundedValid inv128Val 2 c :=
+  checkCellF1RoundedSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_102).2
+
+private theorem t_103 : (checkCellSlice inv128Val 2 32 32 ((chunk02.certs.drop 103).take 1) ((missIds_02.drop 103).take 1) && checkCellF1RoundedSlice inv128Val 2 32 32 ((chunk02.certs.drop 103).take 1)) = true := by decide +kernel
+theorem swCC_02_103 : ∀ c ∈ ((chunk02.certs.drop 103).take 1), CellCheckValid inv128Val 2 c :=
+  checkCellSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_103).1
+theorem swF1R_02_103 : ∀ c ∈ ((chunk02.certs.drop 103).take 1), CellSmoothedF1RoundedValid inv128Val 2 c :=
+  checkCellF1RoundedSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_103).2
+
+private theorem t_104 : (checkCellSlice inv128Val 2 32 32 ((chunk02.certs.drop 104).take 1) ((missIds_02.drop 104).take 1) && checkCellF1RoundedSlice inv128Val 2 32 32 ((chunk02.certs.drop 104).take 1)) = true := by decide +kernel
+theorem swCC_02_104 : ∀ c ∈ ((chunk02.certs.drop 104).take 1), CellCheckValid inv128Val 2 c :=
+  checkCellSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_104).1
+theorem swF1R_02_104 : ∀ c ∈ ((chunk02.certs.drop 104).take 1), CellSmoothedF1RoundedValid inv128Val 2 c :=
+  checkCellF1RoundedSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_104).2
+
+private theorem t_105 : (checkCellSlice inv128Val 2 64 32 ((chunk02.certs.drop 105).take 1) ((missIds_02.drop 105).take 1) && checkCellF1RoundedSlice inv128Val 2 64 32 ((chunk02.certs.drop 105).take 1)) = true := by decide +kernel
+theorem swCC_02_105 : ∀ c ∈ ((chunk02.certs.drop 105).take 1), CellCheckValid inv128Val 2 c :=
+  checkCellSlice_mem_valid (Nat.zero_lt_succ 63) (Nat.zero_lt_succ 31) ⟨2, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_105).1
+theorem swF1R_02_105 : ∀ c ∈ ((chunk02.certs.drop 105).take 1), CellSmoothedF1RoundedValid inv128Val 2 c :=
+  checkCellF1RoundedSlice_mem_valid (Nat.zero_lt_succ 63) (Nat.zero_lt_succ 31) ⟨2, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_105).2
+
+private theorem t_106 : (checkCellSlice inv128Val 2 64 32 ((chunk02.certs.drop 106).take 1) ((missIds_02.drop 106).take 1) && checkCellF1RoundedSlice inv128Val 2 64 32 ((chunk02.certs.drop 106).take 1)) = true := by decide +kernel
+theorem swCC_02_106 : ∀ c ∈ ((chunk02.certs.drop 106).take 1), CellCheckValid inv128Val 2 c :=
+  checkCellSlice_mem_valid (Nat.zero_lt_succ 63) (Nat.zero_lt_succ 31) ⟨2, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_106).1
+theorem swF1R_02_106 : ∀ c ∈ ((chunk02.certs.drop 106).take 1), CellSmoothedF1RoundedValid inv128Val 2 c :=
+  checkCellF1RoundedSlice_mem_valid (Nat.zero_lt_succ 63) (Nat.zero_lt_succ 31) ⟨2, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_106).2
+
+private theorem t_107 : (checkCellSlice inv128Val 2 32 32 ((chunk02.certs.drop 107).take 1) ((missIds_02.drop 107).take 1) && checkCellF1RoundedSlice inv128Val 2 32 32 ((chunk02.certs.drop 107).take 1)) = true := by decide +kernel
+theorem swCC_02_107 : ∀ c ∈ ((chunk02.certs.drop 107).take 1), CellCheckValid inv128Val 2 c :=
+  checkCellSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_107).1
+theorem swF1R_02_107 : ∀ c ∈ ((chunk02.certs.drop 107).take 1), CellSmoothedF1RoundedValid inv128Val 2 c :=
+  checkCellF1RoundedSlice_mem_valid (Nat.zero_lt_succ 31) (Nat.zero_lt_succ 31) ⟨4, rfl⟩ ⟨4, rfl⟩ ((Bool.and_eq_true _ _).mp t_107).2
+
+end BuchstabSwitchingK2.FiniteSlabs.SwAuditChunks

@@ -542,7 +542,7 @@ private theorem swSquareHi_lt : ∀ (k : ℕ) (m e : ℤ), 0 ≤ m → m < (10 :
     (swSquareHi k m e).1 < (10 : ℤ) ^ 40
   | 0, _, _, _, hm1 => hm1
   | k + 1, m, e, hm0, hm1 => by
-    unfold swSquareHi
+    unfold swSquareHi; rw [swDownCeilF_eq]
     have hsq0 : 0 ≤ m * m := Int.mul_nonneg hm0 hm0
     have hsq1 : m * m ≤ (SW_NORM_HI - 1) * (10 : ℤ) ^ 64 := by
       have h1 : m * m < (10 : ℤ) ^ 40 * (10 : ℤ) ^ 40 := by nlinarith
@@ -717,7 +717,7 @@ private theorem swSquareLo_ge : ∀ (k : ℕ) (m e : ℤ),
     SW_PREC ≤ m → -22 ≤ e → SW_PREC ≤ (swSquareLo k m e).1 ∧ -22 ≤ (swSquareLo k m e).2
   | 0, _, _, hm, he => ⟨hm, he⟩
   | k + 1, m, e, hm, he => by
-    unfold swSquareLo; dsimp only
+    unfold swSquareLo; rw [swDownFloorF_eq]; dsimp only
     have hsq : (SW_PREC : ℤ) * (10 : ℤ) ^ 22 ≤ m * m := by
       have h1 : (SW_PREC : ℤ) = (10 : ℤ) ^ 22 := by decide
       rw [← h1]; nlinarith
