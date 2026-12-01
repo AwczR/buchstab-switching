@@ -71,6 +71,10 @@ inductive Good (Z δ η : ℝ) : ℝ → ℝ → List Item → Prop
       (2 - e' / et) * E' + (1 - e' / et) * η ≤ e' / et * E →
       Good Z δ η et E (⟨chainParts e' ss⟩ :: L)
 
+lemma Good.top_pos {Z δ η et E : ℝ} {L : List Item} : Good Z δ η et E L → 0 < et
+  | .nil h _ => h
+  | .cons _ he' hlt _ _ _ _ => by linarith
+
 lemma chain_le : ∀ {ss : List Seg} {l e : ℝ}, Chain l e ss →
     l ≤ e ∧ ∀ s ∈ ss, l ≤ s.lo ∧ s.lo ≤ s.hi ∧ s.hi ≤ e
   | [], l, e, h => by simp only [Chain] at h; subst h; simp
