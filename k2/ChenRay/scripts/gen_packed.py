@@ -9,6 +9,7 @@ usage: python3 gen_packed.py SEG.json NN OUTROOT [budget]
 import json, sys, os
 
 W, S, B = 96, 40, 48
+PFX = os.environ.get("SEGPFX", "Seg")
 CB = 8192
 
 
@@ -88,8 +89,8 @@ def main():
         acc += w
     cuts.append(len(steps))
     P = Packed(n); Y = (0, 0)
-    ns = "ChenRay.Ray.Packed.Seg%02d" % nn
-    out = os.path.join(root, "Seg%02d" % nn); os.makedirs(out, exist_ok=True)
+    ns = "ChenRay.Ray.Packed.%s%02d" % (PFX, nn)
+    out = os.path.join(root, "%s%02d" % (PFX, nn)); os.makedirs(out, exist_ok=True)
     for c in range(len(cuts) - 1):
         a, b = cuts[c], cuts[c + 1]
         for st in steps[a:b]:
@@ -130,7 +131,7 @@ def main():
           "  rw [show ((0, 0) : ℕ × ℕ) = Y0 from rfl, run0, %s]" % ", ".join(
               "Option.bind_some, run%d" % c for c in range(1, m)), "",
           "end %s" % ns]
-    open(os.path.join(root, "Seg%02d.lean" % nn), "w").write("\n".join(L) + "\n")
+    open(os.path.join(root, "%s%02d.lean" % (PFX, nn)), "w").write("\n".join(L) + "\n")
     print("seg", nn, "chunks", m, cuts)
 
 

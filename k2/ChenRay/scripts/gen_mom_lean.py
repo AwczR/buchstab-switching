@@ -163,7 +163,7 @@ def main():
           "    Yfin (by rw [List.take_append_drop]; exact run_all)", "",
           "/-- Support moments (`σ = %s`) of the real weights `p^(-σ)` on the real items. -/" % d['sigma'],
           "theorem real_mom_bound (hP : T0Premise) (hL : LabelPremise) {z : ℝ} (hz1 : Real.exp 20 ≤ z)",
-          "    (hz2 : Real.log z ≤ zl) (hz3 : z ≤ Real.exp 36) :",
+          "    (hz2 : Real.log z ≤ zl) (hz3 : z ≤ Real.exp 54) :",
           "    ∀ ε (kk : ℤ), kk.toNat < n →",
           "      M ε kk ((realPItems z Z js).map (scale (uw %d))) ≤" % d['k2s'],
           "        Real.exp ((alpha : ℝ) * kk.toNat) *",

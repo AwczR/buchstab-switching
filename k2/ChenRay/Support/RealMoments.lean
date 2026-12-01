@@ -25,7 +25,7 @@ open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels Real
 
 /-- The numerical label inequality, `η = 1/2000`. -/
 def LabelPremise : Prop :=
-  ∀ z : ℝ, exp 20 ≤ z → z ≤ exp 36 → ∀ i (hi : i < (primesDesc z).length),
+  ∀ z : ℝ, exp 20 ≤ z → z ≤ exp 54 → ∀ i (hi : i < (primesDesc z).length),
     (1 - 1 / 2000) * Real.log ((primesDesc z)[i] : ℝ) ≤
       Real.log z * endpoint (gOf (primesDesc z)) (i + 1)
 
@@ -181,7 +181,7 @@ lemma mdom_smalls (k : ℕ) : ∀ l : List (ℕ × ℕ),
     simpa using this
 
 /-- The real support moment of a segment is at most the DP moment of `segMItems`. -/
-theorem real_mom_le (hP : LabelPremise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 36)
+theorem real_mom_le (hP : LabelPremise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 54)
     {Z : ℕ} (hZ : 0 < Z) (hZp : Z + 2 ≤ 3001) {zl : ℝ} (hzl : Real.log z ≤ zl) {k : ℕ}
     (hk : k ≤ 2) {α : ℝ} (hα : α = (1 - (k : ℝ) / 2) * zl / (Z * (1 - 1 / 2000)))
     (hα0 : 0 ≤ α) (js : List (ℕ × ℕ)) :
