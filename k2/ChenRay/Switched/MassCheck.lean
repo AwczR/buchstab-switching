@@ -1,4 +1,5 @@
 import ChenRay.Switched.MassSeg
+import ChenRay.Switched.Kron
 
 /-!
 # The per-segment mass certificate
@@ -28,15 +29,16 @@ structure SegData where
   MN : ℕ
   deriving Repr
 
-/-- `specVal` through the Kronecker substitution. -/
+/-- `specVal` through the Kronecker substitution, with divide-and-conquer packing and extraction. -/
 def specValX (L0 L1 hg : ℕ) (s : WSpec) : ℕ :=
   let A := Alist L0 L1 hg s
   let B := Blist L0 L1 hg s
   let X := A.sum * B.sum + 1
-  dotx X (pack X A * pack X B) (Glist L0 L1 hg s)
+  dotD X 40 (packD X 40 A * packD X 40 B) (Glist L0 L1 hg s)
 
 lemma specValX_eq (L0 L1 hg : ℕ) (s : WSpec) : specValX L0 L1 hg s = specVal L0 L1 hg s := by
   unfold specValX specVal
+  simp only [dotD_eq, packD_eq]
   exact (tri_eq_dotx _ _ _ _ (Nat.lt_succ_self _)).symm
 
 def segCheck (d : SegData) : Bool :=
