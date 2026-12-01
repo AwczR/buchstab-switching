@@ -124,3 +124,58 @@ branches of `harm_analytic`, so `winH ≤ harm(u,v).hi`. The change is therefore
 | 344.063 | 32.995 | 51.427 | 2.709e-07 | 2.804e-07 | 2.960e-07 | -6.02e-09 | 1.02e-02 | 0.000 |
 
 max Δnet/net = 0.105
+
+## s-envelope (item 3)
+
+`env_bound` (`Env.lean`) and `win_hEnv` (`EnvWin.lean`) give
+`cE = A·G₀.₇ + B + Ext` and `sE = fE = A`. `A` and `B` use `explicit.py`'s uniform zero bins
+(`r0`, `ℓ`, `nb = 4096`) with `α = 0.7`:
+- `G₀.₇ = 7.3212 ≥ clampedGAlpha(0.7)`, from k2's `clampedGAlphaHi18_sound`, evaluated by `decide +kernel`. explicit.py's `GC` is `8.516`.
+- The bin terms use k2's `trapezoidFourierEnvelope`. It is `≤ min(m0, tv/x, K2/x²)`, and its `K2` equals explicit.py's.
+- `Ext` is made of four terms:
+  - the trivial zeros;
+  - the omitted `p ∣ N` term, `bCell e^{-lo/2}/lo`;
+  - the prime squares, `½ sqH(lo/2, hi/2)`, which are `harm.py`'s two branches;
+  - `ppTail lo`, the `k ≥ 3` series of `ext_terms` with the 4/2⁵⁰ tail.
+
+The table below reruns `hyb_rc_k.py` with the Lean envelope in place of `best_zero_sum`. The
+certificate chooses `(r0, ℓ)` per window by the same score. Δnet is the change against the k2-kernel rerun (`k2.jsonl`).
+
+| L1 | rem (explicit.py env) | rem (Lean env) | Δnet |
+|---|---|---|---|
+| 200 | 0.004346 | 0.004040 | +3.06e-04 |
+| 200.5 | 0.004237 | 0.003939 | +2.98e-04 |
+| 201.001 | 0.004425 | 0.004113 | +3.11e-04 |
+| 202.006 | 0.004267 | 0.003967 | +3.00e-04 |
+| 203.016 | 0.004046 | 0.003762 | +2.84e-04 |
+| 204.031 | 0.003939 | 0.003663 | +2.76e-04 |
+| 205.052 | 0.003832 | 0.003564 | +2.69e-04 |
+| 206.077 | 0.004061 | 0.003777 | +2.84e-04 |
+| 208.138 | 0.003721 | 0.003461 | +2.60e-04 |
+| 210.219 | 0.003439 | 0.003199 | +2.39e-04 |
+| 212.321 | 0.003159 | 0.002939 | +2.19e-04 |
+| 214.444 | 0.002803 | 0.002609 | +1.94e-04 |
+| 216.589 | 0.002504 | 0.002331 | +1.72e-04 |
+| 218.755 | 0.002224 | 0.002071 | +1.53e-04 |
+| 220.942 | 0.001964 | 0.001830 | +1.34e-04 |
+| 223.152 | 0.001745 | 0.001627 | +1.19e-04 |
+| 225.383 | 0.001561 | 0.001455 | +1.06e-04 |
+| 227.637 | 0.001371 | 0.001279 | +9.26e-05 |
+| 229.913 | 0.001212 | 0.001131 | +8.15e-05 |
+| 232.212 | 0.001078 | 0.001006 | +7.22e-05 |
+| 234.535 | 0.000953 | 0.000889 | +6.35e-05 |
+| 236.88 | 0.000837 | 0.000781 | +5.56e-05 |
+| 239.249 | 0.000739 | 0.000691 | +4.89e-05 |
+| 241.641 | 0.000764 | 0.000714 | +5.02e-05 |
+| 246.474 | 0.000589 | 0.000550 | +3.84e-05 |
+| 251.404 | 0.002789 | 0.002615 | +1.74e-04 |
+| 261.46 | 0.001719 | 0.001614 | +1.06e-04 |
+| 271.918 | 0.001036 | 0.000974 | +6.25e-05 |
+| 282.795 | 0.000617 | 0.000580 | +3.65e-05 |
+| 294.107 | 0.000355 | 0.000334 | +2.06e-05 |
+| 305.871 | 0.000202 | 0.000191 | +1.15e-05 |
+| 318.106 | 0.000112 | 0.000106 | +6.27e-06 |
+| 330.83 | 0.000061 | 0.000057 | +3.33e-06 |
+| 344.063 | 0.000032 | 0.000030 | +1.72e-06 |
+
+Δnet ranges over [+1.72e-06, +3.11e-04].
