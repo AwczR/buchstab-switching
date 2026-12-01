@@ -20,3 +20,4 @@ import ChenRay.Rosser.Refine
 import ChenRay.Rosser.Cells
 import ChenRay.Support.CellsM
 import ChenRay.Rosser.PackedM
+import ChenRay.Support.Scaled
