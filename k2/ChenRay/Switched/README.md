@@ -37,7 +37,8 @@ theorem switched_segment_bound … :
 | `WinL2` | **S5a.** `win_char_l2`: k2's character `L²` window bound from a hypothesis `Σ 1/p ≤ H` (no `log p ≥ 60`). | done |
 | `WinRem` | **S5b.** `win_np_bound`: k2's `window_nonprincipal_bound` with the `q`/`r` `L²` inputs and the `s`-envelope `hEnv` as hypotheses. | done |
 | `WinNP` | **S5c.** `win_np_toSieve`: `‖np_w‖ ≤ √N · winE HQ e^{qHi} HR e^{rHi} cE sE fE M0 MH M1 INFL`. | done |
-| `Segment` | **S6.** `switched_segment_bound`. | done |
+| `Segment` | **S6.** `switched_segment_bound`, for any windows. | done |
+| `SegmentFam` | **S6.** `switched_segment_fam`, with `famWindows` and `win_np_toSieve` filled in. Its remaining hypotheses are the premises listed below. | done |
 
 ### Open analytic premises (explicit hypotheses, no axioms)
 
@@ -65,3 +66,9 @@ The switched sieve is not the ordinary sieve. It uses `h = L1/1512`, `ks = ⌊15
   deletion-monotone version of `seg_mass_bound` is needed: zeroed items are identity steps, dominated by the packed step.
 * **D5 support**: `log d ≤ INFL` on `{d : wt d ≠ 0}` (PLAN L3b "support log bound"). This is needed for the `T1·M` terms
   (k2's log-weighted moments).
+
+## Build note
+
+`Windows` imports k2's `CoarseSwitchedMass`; `WinRem` and `WinL2` import k2's `CoarseSwitchedRem`, which imports
+`CoarseSwitchedPrep`. The `bs-main` build tree had no oleans for these three modules, so they were built from
+`bs-main` source into `/tmp/claude-0/cr-sw`. A `lake build` of k2 builds them as usual.
