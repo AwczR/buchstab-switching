@@ -13,6 +13,8 @@ with costs at the bottom of the windows; the cells of the grid give the random-l
 
 `Good Z δ η et E L`: the items of `L` (largest prime first) have consecutive windows, the top
 one ending at `et`, every window bottom `e'` has `Z e' δ ≥ 1`, and `E` is an error budget.
+Windows of deleted primes (`p ∣ N`) may be skipped (`Good.skip`): `Fu` is antitone and `fl`
+monotone, so the bounds pass to a higher top endpoint.
 Floor costs let the test pass in a few cells where the continuous label would fail; there
 `W⁻` is read at an argument in `(2 - δ, 2)`, where `fl ≥ -ε` is slightly negative. That loss
 (at most `g ε` per prime) is carried as the additive error `E`, which grows by
@@ -70,10 +72,14 @@ inductive Good (Z δ η : ℝ) : ℝ → ℝ → List Item → Prop
       e' < et → 1 ≤ Z * e' * δ → Chain e' et ss → (∀ s ∈ ss, SegOK Z e' s) →
       (2 - e' / et) * E' + (1 - e' / et) * η ≤ e' / et * E →
       Good Z δ η et E (⟨chainParts e' ss⟩ :: L)
+  /-- A deleted prime (`p ∣ N`): its window is skipped. -/
+  | skip {et e' E E' : ℝ} {L : List Item} : Good Z δ η e' E' L → e' ≤ et → E' ≤ E →
+      Good Z δ η et E L
 
 lemma Good.top_pos {Z δ η et E : ℝ} {L : List Item} : Good Z δ η et E L → 0 < et
   | .nil h _ => h
   | .cons _ he' hlt _ _ _ _ => by linarith
+  | .skip h hle _ => lt_of_lt_of_le h.top_pos hle
 
 lemma chain_le : ∀ {ss : List Seg} {l e : ℝ}, Chain l e ss →
     l ≤ e ∧ ∀ s ∈ ss, l ≤ s.lo ∧ s.lo ≤ s.hi ∧ s.hi ≤ e
@@ -291,6 +297,26 @@ theorem mass_bound (hP : MassPair δ ε Fu fl) (hZ : 0 < Z) {η : ℝ} (hη : ε
       have := hP.one_le ((k : ℝ) / (Z * et)) (by positivity)
       linarith
     · simp only [W_nil, V, one_mul]; linarith [hP.le_one _ ha]
+  | et, E, L, .skip (e' := e') (E' := E') hL hle hEE => by
+    obtain ⟨hV, hE', ih⟩ := mass_bound hP hZ hη hL
+    have he' : 0 < e' := hL.top_pos
+    have het : 0 < et := lt_of_lt_of_le he' hle
+    refine ⟨hV, by linarith, fun k => ⟨fun hk => ?_, fun ha => ?_⟩⟩
+    · have hkR : (0 : ℝ) < k := by exact_mod_cast hk
+      have hab : (k : ℝ) / (Z * et) ≤ k / (Z * e') :=
+        div_le_div_of_nonneg_left hkR.le (by positivity) (mul_le_mul_of_nonneg_left hle hZ.le)
+      have h1 := hP.anti _ _ (by positivity) hab
+      have := (ih k).1 hk
+      nlinarith
+    · have hd1 := hP.delta_lt
+      have hkR : (0 : ℝ) < k := by
+        have : 0 < (k : ℝ) / (Z * et) := by linarith
+        rwa [div_pos_iff_of_pos_right (by positivity)] at this
+      have hab : (k : ℝ) / (Z * et) ≤ k / (Z * e') :=
+        div_le_div_of_nonneg_left hkR.le (by positivity) (mul_le_mul_of_nonneg_left hle hZ.le)
+      have h1 := hP.mono _ _ ha hab
+      have := (ih k).2 (by linarith)
+      nlinarith
   | et, E, _, .cons (e' := e') (E' := E') (ss := ss) (L := L) hL he' hlt hd hch hok hErr => by
     obtain ⟨hV, hE', ih⟩ := mass_bound hP hZ hη hL
     have hε := hP.eps_nonneg

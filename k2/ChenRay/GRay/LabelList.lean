@@ -16,6 +16,8 @@ primes below the sifting limit, largest first, normalised so that `e 0 = 1`) and
   `W(true, k) ≤ V (F(s) + ε ((e 0/e n)^2 - 1))` (`s ≥ 1`) and
   `V (f(s) - ε ((e 0/e n)^2 - 1)) ≤ W(false, k)` (`s ≥ 2`), `ε = A δ / ((1-δ)(2-δ))`.
   Choosing `Z ≥ (e 0/e n)^3 · 10^k / e n` makes the error as small as wanted.
+* `labsN_good`, `labsN_mass`: the same with the items of deleted primes (`p ∣ N`) removed, `V`
+  the product over the kept items.
 -/
 
 namespace ChenRay.GRay
@@ -132,5 +134,65 @@ theorem labs_mass {A δ : ℝ} {F f : ℝ → ℝ} (hF : LinearSieveFns A F f)
   simp only [zero_add] at hV
   rw [hV] at h
   exact h
+
+/-! ## Deleting primes (`p ∣ N`) -/
+
+/-- Items of indices `i, …, i + m - 1` except the deleted ones. -/
+noncomputable def labsN (Z : ℝ) (e : ℕ → ℝ) (del : ℕ → Prop) [DecidablePred del] :
+    ℕ → ℕ → List Item
+  | _, 0 => []
+  | i, m + 1 => if del i then labsN Z e del (i + 1) m
+      else labItem Z (e (i + 1)) (e i) :: labsN Z e del (i + 1) m
+
+lemma labsN_good {Z δ η : ℝ} (hZ : 0 < Z) (hη : 0 ≤ η) {e : ℕ → ℝ} (he : StrictAnti e)
+    (hpos : ∀ i, 0 < e i) (del : ℕ → Prop) [DecidablePred del] : ∀ (m i : ℕ),
+    1 ≤ Z * e (i + m) * δ →
+    Good Z δ η (e i) (η * ((e i / e (i + m)) ^ 2 - 1)) (labsN Z e del i m)
+  | 0, i, _ => by
+    simp only [labsN, add_zero, div_self (hpos i).ne', one_pow, sub_self, mul_zero]
+    exact .nil (hpos i) le_rfl
+  | m + 1, i, hd => by
+    have hlt : e (i + 1) < e i := he (Nat.lt_succ_self i)
+    have hb : e (i + (m + 1)) ≤ e (i + 1) := he.antitone (by omega)
+    have hd' : 1 ≤ Z * e (i + 1 + m) * δ := by
+      rw [show i + 1 + m = i + (m + 1) by ring]; exact hd
+    have ih := labsN_good hZ hη he hpos del m (i + 1) hd'
+    rw [show i + 1 + m = i + (m + 1) by ring] at ih
+    unfold labsN
+    split_ifs with hdel
+    · refine .skip ih hlt.le (mul_le_mul_of_nonneg_left ?_ hη)
+      have h0 := hpos (i + (m + 1))
+      have : e (i + 1) / e (i + (m + 1)) ≤ e i / e (i + (m + 1)) :=
+        div_le_div_of_nonneg_right hlt.le h0.le
+      have : 0 ≤ e (i + 1) / e (i + (m + 1)) := div_nonneg (hpos _).le h0.le
+      nlinarith
+    · have hδ : 0 ≤ δ := by
+        by_contra h; push Not at h
+        have : Z * e (i + (m + 1)) * δ < 0 :=
+          mul_neg_of_pos_of_neg (mul_pos hZ (hpos _)) h
+        linarith
+      have hd1 : 1 ≤ Z * e (i + 1) * δ := by
+        have : Z * e (i + (m + 1)) * δ ≤ Z * e (i + 1) * δ :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb hZ.le) hδ
+        linarith
+      obtain ⟨hch, hok⟩ := labItem_chain hZ (hpos (i + 1)) hlt
+      exact .cons ih (hpos _) hlt hd1 hch hok (good_err hη (hpos _) hb hlt)
+
+/-- The mass bounds with deleted primes: `V` is the product over the kept items. -/
+theorem labsN_mass {A δ : ℝ} {F f : ℝ → ℝ} (hF : LinearSieveFns A F f)
+    (hB : ClassicalBounds F f) (hA : 3 ≤ A) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 2)
+    {e : ℕ → ℝ} (he : StrictAnti e) (hpos : ∀ i, 0 < e i) {Z : ℝ} (hZ : 0 < Z) (n : ℕ)
+    (hZn : 1 ≤ Z * e n * δ) (del : ℕ → Prop) [DecidablePred del] (k : ℤ) :
+    let ε := A / (1 - δ) * δ / (2 - δ)
+    let s := (k : ℝ) / (Z * e 0)
+    let L := labsN Z e del 0 n
+    (1 ≤ s → W true k L ≤ V L * (F s + ε * ((e 0 / e n) ^ 2 - 1))) ∧
+    (2 ≤ s → V L * (f s - ε * ((e 0 / e n) ^ 2 - 1)) ≤ W false k L) := by
+  intro ε s L
+  have hε : 0 ≤ ε := div_nonneg (mul_nonneg (div_nonneg (by linarith) (by linarith))
+    hδ0.le) (by linarith)
+  have hG := labsN_good hZ hε he hpos del n 0 (by simpa using hZn)
+  simp only [zero_add] at hG
+  exact mass_bound_classical hF hB hA hδ0 hδ hZ le_rfl hG k
 
 end ChenRay.GRay
