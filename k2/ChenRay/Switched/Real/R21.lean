@@ -103,7 +103,7 @@ theorem switched (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hLow :
         (modeVolumeX .linear (N : ℝ) * sieveVolume N (ChenRay.Ray.OrdCert.OC21.D.toSeg.Zs N)) ∧
     Real.exp ((edgeU ChenRay.Switched.SegMass.S21.d.y (Real.log N) : ℝ) / 100000) <
       Real.exp (ChenRay.Ray.OrdCert.OC21.D.Yc * Real.log N / 1512) :=
-  switched_cert hGRH hU hLow hL hP (ChenRay.Ray.OrdCert.OC21.valid hP hL) (valid hP hL) ChenRay.Switched.SegMass.S21.side_ok ChenRay.Switched.SegMass.S21.sum_ok
+  switched_cert hGRH hU hLow hL hP (ChenRay.Ray.OrdCert.OC21.valid hP hL).toBase (valid hP hL) ChenRay.Switched.SegMass.S21.side_ok ChenRay.Switched.SegMass.S21.sum_ok
     ChenRay.Switched.SegMass.S21.win_ok ChenRay.Switched.SegMass.S21.ord_ok num_ok heven hN1 hN2 rS ℓS nbS hbins
 
 end ChenRay.Switched.Real.R21

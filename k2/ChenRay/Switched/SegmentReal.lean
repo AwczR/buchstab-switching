@@ -117,7 +117,7 @@ noncomputable def swHi (S : OrdSeg) (W : SwSeg) (d : SegData) (e0 N : ℕ)
 /-- **The switched bound of a segment, every item hypothesis closed.** -/
 theorem switched_real (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hLow : PSumLow)
     (hL : LabelPremise) (hP : T0Premise)
-    {S : OrdSeg} (hS : S.Valid) {W : SwSeg} (hW : W.Valid)
+    {S : OrdSeg} (hS : S.Base) {W : SwSeg} (hW : W.Valid)
     {d : SegData} (hside : segSide d = true) (hsum : SumOK d) {e0 : ℕ} {rest : List ℕ}
     (hw : winCheck d e0 rest = true) (hord : ordCheck d e0 S.Z S.Yc = true)
     (hL0 : (d.L0 : ℝ) / F ≤ S.L1) (hL1 : S.Λ * S.L1 ≤ (d.L1 : ℝ) / F)

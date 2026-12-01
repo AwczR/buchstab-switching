@@ -48,7 +48,7 @@ def swNumChk (D : OSegQ) (Z : ℕ) (zl : ℚ) (d : SegData) : Bool :=
 level `Zc = D.toSeg.Zs N`. -/
 theorem switched_cert (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (hLow : PSumLow)
     (hL : LabelPremise) (hP : T0Premise)
-    {D : OSegQ} (hS : D.toSeg.Valid) {W : SwSeg} (hW : W.Valid)
+    {D : OSegQ} (hS : D.toSeg.Base) {W : SwSeg} (hW : W.Valid)
     {d : SegData} (hside : segSide d = true) (hsum : SumOK d) {e0 : ℕ} {rest : List ℕ}
     (hw : winCheck d e0 rest = true) (hord : ordCheck d e0 D.Z D.Yc = true)
     (hnum : swNumChk D W.Z W.zl d = true)
