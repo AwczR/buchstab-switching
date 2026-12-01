@@ -7,7 +7,8 @@ import ChenRay.Switched.WinHarm
 The `q`- and `r`-ranges of a window are covered by cells `c = (c₁, c₂)` (`e^{c₁} < q ≤ e^{c₂}`). For
 `L = log N`:
 
-`cellG L w c d = max 0 (G(s') - e^{2tp + 2(c₁+d₁) - 2L} Plow⁺ tp)`,
+`cellG L w c d = max 0 (G(s') - e^{2tp + 2(c₁+d₁) - 2L} Plow⁺ tp)`, and `0` when
+`c₁ + d₁ ≥ Δ + L - tp` (the `s`-range is then empty),
 `s' = min(c₂ + d₂, Δ + L - tp)`, `G = Gfun L th`.
 
 `window_mass_le`: `Σ_{q,r,s} τ(s) K(qrs/N) ≤ N · Σ_{c,d} winH(c)·winH(d)·cellG L w c d`.
@@ -21,10 +22,14 @@ open BuchstabSwitchingK2 BuchstabSwitchingK2.FiniteSlabs Finset
 open scoped Classical
 
 noncomputable def cellG (L : ℝ) (w : CoarseWindowU) (c d : ℝ × ℝ) : ℝ :=
+  if 1 / 1000 + L - wTp w ≤ c.1 + d.1 then 0 else
   max 0 (Gfun L (wTh w) (min (c.2 + d.2) (1 / 1000 + L - wTp w)) -
     Real.exp (2 * wTp w + 2 * (c.1 + d.1) - 2 * L) * max 0 (Plow (wTp w)))
 
-lemma cellG_nonneg (L : ℝ) (w : CoarseWindowU) (c d : ℝ × ℝ) : 0 ≤ cellG L w c d := le_max_left _ _
+lemma cellG_nonneg (L : ℝ) (w : CoarseWindowU) (c d : ℝ × ℝ) : 0 ≤ cellG L w c d := by
+  unfold cellG; split_ifs
+  · exact le_rfl
+  · exact le_max_left _ _
 
 /-- `q` lies in cell `c`. -/
 def InCell (c : ℝ × ℝ) (q : ℕ) : Prop := Real.exp c.1 < (q : ℝ) ∧ (q : ℝ) ≤ Real.exp c.2
@@ -97,7 +102,13 @@ theorem pair_le (hU : PSumUp) (hL : PSumLow) {N : ℕ} (hN : 0 < N) (w : CoarseW
           rw [mul_sub, mul_sub, ← mul_assoc, ← mul_assoc, hid, hid]; ring
       _ ≤ (N : ℝ) / ((q : ℝ) * r) * cellG L w c d := by
           refine mul_le_mul_of_nonneg_left ?_ hcoef
+          have hkeep : ¬ (1 / 1000 + L - tp ≤ c.1 + d.1) := by
+            have h1 : c.1 < Real.log q := (Real.lt_log_iff_exp_lt hqR).mpr hq.1
+            have h2 : d.1 < Real.log r := (Real.lt_log_iff_exp_lt hrR).mpr hr.1
+            have := htt.trans (min_le_right _ _); simp only [L] at *; linarith
           unfold cellG
+          split_ifs with hk
+          · exact absurd hk hkeep
           refine le_trans ?_ (le_max_right _ _)
           rw [← hGt]; linarith
   · rw [primeIocSum_eq_zero (not_le.mp htt).le, mul_zero]
