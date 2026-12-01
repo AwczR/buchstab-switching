@@ -1,0 +1,136 @@
+import ChenRay.GRay.MassPair
+import Mathlib.Algebra.Order.Floor.Semiring
+
+/-!
+# The random-label item lists of the G ray
+
+For strictly decreasing positive endpoints `e` (in the ray, `e = endpoint (gOf ps)` for the
+primes below the sifting limit, largest first, normalised so that `e 0 = 1`) and a grid `Z`,
+`labs Z e i m` lists the items of indices `i, …, i + m - 1`. Item `j` has window
+`(e (j+1), e j]`, cut at the grid points `c/Z` (`fchain`): costs `⌊Z t⌋` of the label `t`.
+
+* `labs_good`: `Good Z δ η (e i) (η ((e i / e (i+m))^2 - 1)) (labs Z e i m)` when
+  `Z e(i+m) δ ≥ 1`.
+* `V_labs`: `V (labs Z e i m) = e (i+m) / e i`.
+* `labs_mass`: with the classical `F`, `f` and `s = k/(Z e 0)`,
+  `W(true, k) ≤ V (F(s) + ε ((e 0/e n)^2 - 1))` (`s ≥ 1`) and
+  `V (f(s) - ε ((e 0/e n)^2 - 1)) ≤ W(false, k)` (`s ≥ 2`), `ε = A δ / ((1-δ)(2-δ))`.
+  Choosing `Z ≥ (e 0/e n)^3 · 10^k / e n` makes the error as small as wanted.
+-/
+
+namespace ChenRay.GRay
+
+open ChenRay.Rosser ChenRay.SieveFunctions
+
+/-- The floor-cost cells of a window, from `lo` with current cost `c`, `n` more grid points. -/
+noncomputable def fchain (Z et : ℝ) : ℕ → ℕ → ℝ → List Seg
+  | 0, c, lo => [⟨c, lo, et⟩]
+  | n + 1, c, lo => ⟨c, lo, ((c + 1 : ℕ) : ℝ) / Z⟩ :: fchain Z et n (c + 1) (((c + 1 : ℕ) : ℝ) / Z)
+
+lemma fchain_chain {Z et : ℝ} (hZ : 0 < Z) : ∀ (n c : ℕ) (lo : ℝ), ((c + n : ℕ) : ℝ) ≤ Z * et →
+    lo ≤ et → (0 < n → lo ≤ ((c + 1 : ℕ) : ℝ) / Z) → Chain lo et (fchain Z et n c lo)
+  | 0, c, lo, _, h2, _ => ⟨rfl, h2, rfl⟩
+  | n + 1, c, lo, h1, _, h3 => by
+    refine ⟨rfl, h3 (Nat.succ_pos n), fchain_chain hZ n (c + 1) _ (by
+      rw [show c + 1 + n = c + (n + 1) by ring]; exact h1) ?_ ?_⟩
+    · rw [div_le_iff₀ hZ]
+      have : ((c + 1 : ℕ) : ℝ) ≤ ((c + (n + 1) : ℕ) : ℝ) := by exact_mod_cast (by omega)
+      linarith
+    · intro _
+      apply div_le_div_of_nonneg_right _ hZ.le
+      exact_mod_cast (by omega)
+
+lemma fchain_ok {Z et e' : ℝ} (hZ : 0 < Z) : ∀ (n c : ℕ) (lo : ℝ), (c : ℝ) ≤ Z * lo →
+    Z * e' - 1 < c → ∀ s ∈ fchain Z et n c lo, SegOK Z e' s
+  | 0, c, lo, h1, h2, s, hs => by
+    simp only [fchain, List.mem_singleton] at hs; subst hs; exact ⟨h1, h2⟩
+  | n + 1, c, lo, h1, h2, s, hs => by
+    simp only [fchain, List.mem_cons] at hs
+    rcases hs with rfl | hs
+    · exact ⟨h1, h2⟩
+    · refine fchain_ok hZ n (c + 1) _ ?_ ?_ s hs
+      · rw [mul_div_cancel₀ _ hZ.ne']
+      · push_cast; linarith
+
+/-- The item of window `(e', et]`. -/
+noncomputable def labItem (Z e' et : ℝ) : Item :=
+  ⟨chainParts e' (fchain Z et (⌊Z * et⌋₊ - ⌊Z * e'⌋₊) ⌊Z * e'⌋₊ e')⟩
+
+/-- Items of indices `i, …, i + m - 1`. -/
+noncomputable def labs (Z : ℝ) (e : ℕ → ℝ) : ℕ → ℕ → List Item
+  | _, 0 => []
+  | i, m + 1 => labItem Z (e (i + 1)) (e i) :: labs Z e (i + 1) m
+
+lemma labItem_chain {Z e' et : ℝ} (hZ : 0 < Z) (he' : 0 < e') (hlt : e' < et) :
+    Chain e' et (fchain Z et (⌊Z * et⌋₊ - ⌊Z * e'⌋₊) ⌊Z * e'⌋₊ e') ∧
+    ∀ s ∈ fchain Z et (⌊Z * et⌋₊ - ⌊Z * e'⌋₊) ⌊Z * e'⌋₊ e', SegOK Z e' s := by
+  have h0 : 0 ≤ Z * e' := by positivity
+  have hmono : ⌊Z * e'⌋₊ ≤ ⌊Z * et⌋₊ :=
+    Nat.floor_mono (mul_le_mul_of_nonneg_left hlt.le hZ.le)
+  have hfl := Nat.floor_le h0
+  have hlt1 := Nat.lt_floor_add_one (Z * e')
+  refine ⟨fchain_chain hZ _ _ _ ?_ hlt.le ?_, fchain_ok hZ _ _ _ hfl (by linarith)⟩
+  · rw [Nat.add_sub_cancel' hmono]; exact Nat.floor_le (by nlinarith)
+  · intro _
+    rw [le_div_iff₀ hZ]; push_cast; linarith
+
+lemma labs_good {Z δ η : ℝ} (hZ : 0 < Z) (hη : 0 ≤ η) {e : ℕ → ℝ} (he : StrictAnti e)
+    (hpos : ∀ i, 0 < e i) : ∀ (m i : ℕ), 1 ≤ Z * e (i + m) * δ →
+    Good Z δ η (e i) (η * ((e i / e (i + m)) ^ 2 - 1)) (labs Z e i m)
+  | 0, i, _ => by
+    simp only [labs, add_zero, div_self (hpos i).ne', one_pow, sub_self, mul_zero]
+    exact .nil (hpos i) le_rfl
+  | m + 1, i, hd => by
+    have hlt : e (i + 1) < e i := he (Nat.lt_succ_self i)
+    have hb : e (i + (m + 1)) ≤ e (i + 1) := he.antitone (by omega)
+    have hd' : 1 ≤ Z * e (i + 1 + m) * δ := by
+      rw [show i + 1 + m = i + (m + 1) by ring]; exact hd
+    have ih := labs_good hZ hη he hpos m (i + 1) hd'
+    rw [show i + 1 + m = i + (m + 1) by ring] at ih
+    have hδ : 0 ≤ δ := by
+      by_contra h; push Not at h
+      have : Z * e (i + (m + 1)) * δ < 0 :=
+        mul_neg_of_pos_of_neg (mul_pos hZ (hpos _)) h
+      linarith
+    have hd1 : 1 ≤ Z * e (i + 1) * δ := by
+      have : Z * e (i + (m + 1)) * δ ≤ Z * e (i + 1) * δ :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb hZ.le) hδ
+      linarith
+    obtain ⟨hch, hok⟩ := labItem_chain hZ (hpos (i + 1)) hlt
+    exact .cons ih (hpos _) hlt hd1 hch hok (good_err hη (hpos _) hb hlt)
+
+lemma V_labs {Z : ℝ} (hZ : 0 < Z) {e : ℕ → ℝ} (he : StrictAnti e) (hpos : ∀ i, 0 < e i) :
+    ∀ (m i : ℕ), V (labs Z e i m) = e (i + m) / e i
+  | 0, i => by simp [labs, V, div_self (hpos i).ne']
+  | m + 1, i => by
+    have hlt : e (i + 1) < e i := he (Nat.lt_succ_self i)
+    have ih := V_labs hZ he hpos m (i + 1)
+    have hg : Item.g (labItem Z (e (i + 1)) (e i)) = 1 - e (i + 1) / e i := by
+      unfold Item.g labItem
+      rw [chain_g (labItem_chain hZ (hpos (i + 1)) hlt).1]
+      field_simp [(hpos (i + 1)).ne', (hpos i).ne']
+    simp only [labs, V, hg, ih, show i + 1 + m = i + (m + 1) by ring]
+    field_simp [(hpos (i + 1)).ne', (hpos i).ne']
+    ring
+
+/-- The mass bounds of the G-ray label weights with the classical `F`, `f`. -/
+theorem labs_mass {A δ : ℝ} {F f : ℝ → ℝ} (hF : LinearSieveFns A F f)
+    (hB : ClassicalBounds F f) (hA : 3 ≤ A) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 2)
+    {e : ℕ → ℝ} (he : StrictAnti e) (hpos : ∀ i, 0 < e i) {Z : ℝ} (hZ : 0 < Z) (n : ℕ)
+    (hZn : 1 ≤ Z * e n * δ) (k : ℤ) :
+    let ε := A / (1 - δ) * δ / (2 - δ)
+    let s := (k : ℝ) / (Z * e 0)
+    (1 ≤ s → W true k (labs Z e 0 n) ≤ e n / e 0 * (F s + ε * ((e 0 / e n) ^ 2 - 1))) ∧
+    (2 ≤ s → e n / e 0 * (f s - ε * ((e 0 / e n) ^ 2 - 1)) ≤ W false k (labs Z e 0 n)) := by
+  intro ε s
+  have hε : 0 ≤ ε := div_nonneg (mul_nonneg (div_nonneg (by linarith) (by linarith))
+    hδ0.le) (by linarith)
+  have hG := labs_good hZ hε he hpos n 0 (by simpa using hZn)
+  simp only [zero_add] at hG
+  have h := mass_bound_classical hF hB hA hδ0 hδ hZ le_rfl hG k
+  have hV := V_labs hZ he hpos n 0
+  simp only [zero_add] at hV
+  rw [hV] at h
+  exact h
+
+end ChenRay.GRay
