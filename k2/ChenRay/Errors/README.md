@@ -31,18 +31,32 @@ reached by the expansion with capacity `K` has total cost `≤ K` (both signs). 
 `log d ≤ a K + Σ b =: R`. Hence on every reached configuration
 `|progressionRem N (q d)| ≤ √N (max(3127/500, (43/80)(log q + R)) + log N/800)`.
 
-## Final statements (`Errors/Ordinary.lean`)
+## Final statements (namespace `ChenRay.Errors`)
 
-With `L = realPItems z Z js`, `G := (L.map (scale g)).foldr Step 0` (exact tables),
-`Mom ε K := M ε K (L.map (scale (uw 0)))` (the σ = 0 count moment, `real_mom_bound` shape),
-`E(ℓ) := √N (max (3127/500) ((43/80) ℓ) + log N / 800)`:
+Files: `Generic` (expansion facts), `Sieve` (generic item lists: `ItemHyp`, `CostHyp`,
+`ord_lower_gen`, `ord_upper_gen`, `ord_upper_sum_gen`), `RealItems` (`itemHyp_real`,
+`scale_real`, `costHyp_real`), `Ordinary` (segment form below).
 
-1. `ord_lower`: `X · V_N · (1 - G false K) - E(R) · Mom false K ≤ sievedVonMangoldt .linear N Zs`.
-2. `ord_upper`: for a prime `q ∤ N`, `Zs < q`, `log q ≤ lq`:
-   `sievedVonMangoldtDvd .linear N Zs q ≤ X/φ(q) · V_N · (1 + G true K) + E(lq + R) · Mom true K`,
-   and the sum over a finite set of such `q` (`ord_upper_sum`).
-3. `seg_tab_bound`: `G ε K ≤ slot/2^s` from the packed run (same hypotheses as `seg_mass_bound`).
+Notation: `X = modeVolumeX .linear N = N/2`, `V_N = sieveVolume N Zs`,
+`E(ℓ) = errC N ℓ = √N (max (3127/500) ((43/80) ℓ) + log N / 800)`,
+`Mom ε = M ε K ((realPItems z Z js).map (scale (uw 0)))` (σ = 0 count moment, the left side of the
+segment's `S..s0.real_mom_bound`), `Tab ε = (segItems (endpoint (gOf (primesDesc z))) Z
+(primesDesc z).length js).foldr Step 0 ε K.toNat`.
 
-`X = modeVolumeX .linear N = N/2`, `V_N = sieveVolume N Zs`. GRH enters as
-`CitedPremises.UpstreamGRHPremise`; the numerical side conditions are `4283/100 ≤ log N`,
-`lq + R ≤ log N`.
+`SegHyp z Z js zl t K R`: `e^20 ≤ z ≤ e^54`, `0 < Z`, `Z + 2 ≤ 3001`, `log z ≤ zl`,
+`SmallJs js` (second components = odd primes `≤ 3000`, nodup), `List.IsChain (·.1 ≤ ·.1) js`,
+`t ≤ endpoint … (primesDesc z).length` (from `t0_ge_chk`), `∀ jp ∈ js, (jp.1 - 1 : ℕ) ≤ t Z`,
+`Z + 1 ≤ K`, `a K + smallSlack a js ≤ R` with `a = zl / (Z (1 - 1/2000))`,
+`smallSlack a js = Σ_{(j,p) ∈ js} max 0 (log p - a j)`.
+
+Common premises: `hGRH : UpstreamGRHPremise`, `hL : LabelPremise`, `Even N`,
+`hZs : ∀ r : ℕ, (r : ℝ) ≤ Zs ↔ (r : ℝ) < z` (`Zs_ceil`: `Zs = ⌈z⌉₊ - 1` works),
+`4283/100 ≤ log N`.
+
+1. `ord_lower_real` (`R ≤ log N`, `Tab false ≤ Tm`):
+   `X · V_N · (1 - Tm) - E(R) · Mom false ≤ sievedVonMangoldt .linear N Zs`.
+2. `ord_upper_real` (`q` prime, `q ∤ N`, `Zs < q`, `log q ≤ lq`, `lq + R ≤ log N`, `Tab true ≤ Tp`):
+   `sievedVonMangoldtDvd .linear N Zs q ≤ X/φ(q) · V_N · (1 + Tp) + E(lq + R) · Mom true`.
+3. `ord_upper_sum_real`: for a finite set `Q` of such `q` with a common `lq`,
+   `Σ_Q sievedVonMangoldtDvd ≤ (Σ_Q 1/φ q) · X · V_N · (1 + Tp) + |Q| · E(lq + R) · Mom true`.
+4. `seg_tab_bound` (same hypotheses as `seg_mass_bound`): `Tab ε k ≤ slot/2^s` for `k < n`.
