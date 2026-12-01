@@ -1,4 +1,5 @@
 import ChenRay.Switched.SegmentN
+import ChenRay.Switched.SwDefs
 
 /-!
 # The windows of a segment over a piece, in boxes
@@ -13,38 +14,11 @@ namespace ChenRay.Switched
 
 open BuchstabSwitchingK2 BuchstabSwitchingK2.FiniteSlabs Fx
 
-/-- `x ∈ [I.1, I.2]`. -/
-def inI (x : ℕ) (I : ℕ × ℕ) : Prop := I.1 ≤ x ∧ x ≤ I.2
-
-/-- A box of windows: the factor denominator and an interval for each `U`-field. -/
-structure WBox where
-  fd : ℕ
-  qL : ℕ × ℕ
-  qH : ℕ × ℕ
-  rL : ℕ × ℕ
-  rH : ℕ × ℕ
-  sL : ℕ × ℕ
-  sH : ℕ × ℕ
-  deriving DecidableEq, Repr
-
 def InBox (w : CoarseWindowU) (B : WBox) : Prop :=
   w.facDen = B.fd ∧ inI w.qLoU B.qL ∧ inI w.qHiU B.qH ∧ inI w.rLoU B.rL ∧ inI w.rHiU B.rH ∧
     inI w.sLoU B.sL ∧ inI w.sHiU B.sH
 
-/-- The interval of `(b - l)/2`. -/
-def halfI (b l : ℕ × ℕ) : ℕ × ℕ := ((b.1 - l.2) / 2, (b.2 - l.1) / 2)
 
-/-- The boxes of `famWindows` (in the case `3 yU + 1 ≤ bU`). -/
-def famBoxes (pairs : List ((ℕ × ℕ) × (ℕ × ℕ))) (yI bI : ℕ × ℕ) : List WBox :=
-  pairs.flatMap (fun pr => [⟨4, pr.1, pr.2, yI, halfI bI pr.1, yI, halfI bI pr.1⟩,
-      ⟨2, pr.1, pr.2, yI, halfI bI pr.1, halfI bI pr.1, (bI.1 - pr.1.2 - yI.2, bI.2 - pr.1.1 - yI.1)⟩]) ++
-    [⟨6, yI, halfI bI yI, yI, halfI bI yI, yI, halfI bI yI⟩,
-     ⟨2, yI, halfI bI yI, yI, halfI bI yI, halfI bI yI, (bI.1 - 2 * yI.2, bI.2 - 2 * yI.1)⟩]
-
-/-- Consecutive pairs of a list of intervals. -/
-def consP : List (ℕ × ℕ) → List ((ℕ × ℕ) × (ℕ × ℕ))
-  | a :: b :: t => (a, b) :: consP (b :: t)
-  | _ => []
 
 lemma forall₂_append {α β : Type*} {R : α → β → Prop} :
     ∀ {l1 : List α} {l2 : List β} {l3 : List α} {l4 : List β},

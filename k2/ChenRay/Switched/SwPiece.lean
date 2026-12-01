@@ -1,11 +1,10 @@
 import ChenRay.Switched.SwBoxSound
 
 /-!
-# The rational switched constant of a piece
+# Real lemmas for the rational switched constant of a piece
 
-For a piece `[aq, bq]` of a segment, `pieceVal` is a rational upper bound for `swHiN` at every `N` with
-`aq ≤ log N ≤ bq` (`piece_sound`), once `pieceChk` passes: the window boxes and their log witnesses
-(`box_sound`), the edge intervals (`edgeU_mem`, `bUof_mem`), and the `T1`, `T2` terms (`rv_le`).
+`log_ceil_sub_ge` (the level `Zc = ⌈e^x⌉ - 1` has `log Zc ≥ x - 10⁻⁶`) and `rv_le` (the ratio factor
+`RVexpr` by box ends), used by `piece_sound` for the piece constant `SwPieceQ.val` of `SwDefs`.
 -/
 
 namespace ChenRay.Switched
@@ -90,78 +89,5 @@ lemma rv_le {lz ls b uL uH vH R eu h1 h2 : ℝ} (huL : 0 < uL) (hu1 : uL ≤ lz)
   calc lz / ls * exp (harmErrLo lz ls) * exp (b / lz * (exp (-lz) / (1 - 2 * exp (-lz))))
       ≤ R * exp h1 * exp h2 := mul_le_mul (mul_le_mul hR (exp_le_exp.2 hH) (exp_pos _).le hR0)
         (exp_le_exp.2 hG) (exp_pos _).le (by positivity)
-
-/-- The rational data of a segment used by the switched certificate. -/
-structure SwCertQ where
-  SZ : ℕ
-  v : ℚ
-  Zw : ℕ
-  K : ℕ
-  Tg : ℚ
-  m0 : ℚ
-  mh : ℚ
-  m1 : ℚ
-  MN : ℕ
-  y : ℕ
-  es : List ℕ
-  e0 : ℕ
-
-/-- A piece `[aq, bq]`: edge intervals and per-box log witnesses. -/
-structure SwPieceQ where
-  aq : ℚ
-  bq : ℚ
-  eI : List (ℕ × ℕ)
-  e0lo : ℕ
-  yI : ℕ × ℕ
-  bI : ℕ × ℕ
-  wts : List (ℚ × ℚ × ℚ)
-
-def alphaNQ (b : ℚ) : ℚ := b / (4536 * (1 - 1 / 2000))
-
-namespace SwPieceQ
-
-variable (C : SwCertQ) (P : SwPieceQ)
-
-def Iq : ℚ := alphaNQ P.bq * C.K
-def M0q : ℚ := eUp (P.Iq C) * C.m0
-def MHq : ℚ := eUp (P.Iq C / 2) * C.mh
-def boxes : List WBox := famBoxes (consP P.eI) P.yI P.bI
-def T3 : ℚ :=
-  ((P.boxes.zip P.wts).map fun Bw => boxQ Bw.1 Bw.2 (P.M0q C) (P.MHq C) C.m1 (P.Iq C) P.bq).sum
-def pre : ℚ := 2 * P.aq / (C.v * eLo (P.aq / 2))
-def T1 : ℚ := 2 * P.bq / C.v * (1 / eLo (P.aq - C.Zw * P.bq / 4536))
-def uL : ℚ := C.SZ * P.aq / 4536 - 1 / 1000000
-def uH : ℚ := C.SZ * P.bq / 4536
-def vH : ℚ := C.Zw * P.bq / 4536
-def eu : ℚ := eNeg (P.uL C / 2)
-def R : ℚ := C.SZ * P.aq / (C.Zw * P.aq - 4536 / 1000)
-def h1 : ℚ := 199 / 5000 * (3 * P.uH C + 6) * P.eu C + 6 * P.eu C ^ 2 / P.uL C + 148 / 1000 * P.eu C +
-  2 * (10 + P.vH C / 3) * P.eu C ^ 2
-def h2 : ℚ := P.bq / P.uL C * (P.eu C ^ 2 / (1 - 2 * P.eu C ^ 2))
-def El : ℚ := eLo (U P.e0lo)
-def T2 : ℚ := (1 + C.Tg) * (1 + 1 / (P.El - 2)) * P.R C * eUp (P.h1 C) * eUp (P.h2 C) * (C.MN / (F : ℚ) ^ 3)
-
-/-- **The rational switched constant of a piece.** -/
-def val : ℚ := P.T1 C + P.T2 C + P.pre C * P.T3 C
-
-/-- The edge conditions of an interval `I` for the edge fraction `e/F` over `[aq, bq]`. -/
-def edgeOK (e : ℕ) (I : ℕ × ℕ) : Bool :=
-  decide (1 ≤ I.1 ∧ ((I.1 - 1 : ℕ) : ℚ) < (e : ℚ) / F * P.aq * 100000 ∧
-    (e : ℚ) / F * P.bq * 100000 ≤ I.2)
-
-/-- The conditions of `piece_sound`. -/
-def chk : Bool :=
-  decide (0 < P.aq ∧ P.aq ≤ P.bq ∧ P.wts.length = P.boxes.length ∧ P.eI.length = C.es.length ∧
-    3 * P.yI.2 + 1 ≤ P.bI.1 ∧ 2 ≤ P.bI.1 ∧ 1 ≤ P.bI.2 ∧ ((P.bI.1 - 2 : ℕ) : ℚ) < P.aq * 100000 ∧
-    P.bq * 100000 + 1 ≤ P.bI.2 ∧
-    1 ≤ P.e0lo ∧ ((P.e0lo - 1 : ℕ) : ℚ) < (C.e0 : ℚ) / F * P.aq * 100000 ∧
-    0 < C.v ∧ 0 < eLo (P.aq / 2) ∧ 0 ≤ P.aq - C.Zw * P.bq / 4536 ∧
-    0 < eLo (P.aq - C.Zw * P.bq / 4536) ∧ 2 < P.El ∧ 20 ≤ P.uL C ∧ 0 < eLo (P.uL C / 2) ∧
-    2 * P.eu C ^ 2 < 1 ∧ 4536 / 1000 < C.Zw * P.aq ∧ 0 ≤ P.h1 C ∧ P.h1 C ≤ 256 ∧ 0 ≤ P.h2 C ∧
-    P.h2 C ≤ 256 ∧ P.Iq C ≤ 256 ∧ 0 ≤ C.m0 ∧ 0 ≤ C.mh ∧ 0 ≤ C.m1 ∧ 0 ≤ C.Tg ∧ 0 ≤ P.T3 C) &&
-  P.edgeOK C.y P.yI && (C.es.zip P.eI).all (fun eI => P.edgeOK eI.1 eI.2) &&
-  (P.boxes.zip P.wts).all (fun Bw => boxChk Bw.1 Bw.2 P.bq)
-
-end SwPieceQ
 
 end ChenRay.Switched

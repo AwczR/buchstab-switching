@@ -68,7 +68,7 @@ theorem piece_sound {S : OrdSeg} {W : SwSegN} {d : SegData} {e0 N : ℕ} {C : Sw
     swHiN S W d e0 N P.aq P.bq (fun _ => 1 / 2) (fun _ => 1) (fun _ => 256) ≤ (P.val C : ℝ) := by
   simp only [SwPieceQ.chk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
   obtain ⟨⟨⟨⟨ha0, hab, hwl, hel, h3, hb1, hb2, hb3, hb4, he1, he2, hv0, hpre0, hT1a, hT1b, hEl, huL,
-    heuL, heu1, hR0, hh10, hh1, hh20, hh2, hIq, hm00, hmh0, hm10, hTg0, hT30⟩, hyE⟩, hesE⟩, hbox⟩ := hc
+    heuL, heu1, hR0, hh10, hh1, hh20, hh2, hIq, hm00, hmh0, hm10, hTg0, hT3t, hT30⟩, hyE⟩, hesE⟩, hbox⟩ := hc
   set L := Real.log N with hLdef
   have hvR : S.v = (C.v : ℝ) := by unfold OrdSeg.v; rw [← Rat.cast_mul, hv]
   have haR : (0 : ℝ) < P.aq := by exact_mod_cast ha0
@@ -189,7 +189,8 @@ theorem piece_sound {S : OrdSeg} {W : SwSegN} {d : SegData} {e0 N : ℕ} {C : Sw
       refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by linarith)) hvR0.le
       calc exp (-(P.aq : ℝ) / 2) = exp (-(((P.aq / 2 : ℚ)) : ℝ)) := by congr 1; push_cast; ring
         _ ≤ _ := hE
-    have hT3R : (0 : ℝ) ≤ (P.T3 C : ℝ) := by exact_mod_cast hT30
+    have hT3R : (0 : ℝ) ≤ (P.t3 : ℝ) := by exact_mod_cast hT30
+    have hT3t' : (P.T3 C : ℝ) ≤ (P.t3 : ℝ) := by exact_mod_cast hT3t
     have hIeq : alphaN (P.bq : ℝ) * (C.K : ℝ) = ((P.Iq C : ℚ) : ℝ) := by
       unfold SwPieceQ.Iq alphaNQ alphaN; push_cast; ring
     have hIq0 : 0 ≤ P.Iq C := by
@@ -223,8 +224,8 @@ theorem piece_sound {S : OrdSeg} {W : SwSegN} {d : SegData} {e0 N : ℕ} {C : Sw
       (fun w Bw hw hB => box_sound hB hw (by linarith) le_rfl (mul_nonneg (exp_pos _).le hm0R) hM0'
         (mul_nonneg (exp_pos _).le hmhR) hMH' (by exact_mod_cast hm10) le_rfl hI0 hIeq.le) hF hbox
     rw [hy, hes, hm0, hmh, hm1, hKR]
-    calc _ ≤ 2 * (P.aq : ℝ) * exp (-(P.aq : ℝ) / 2) / S.v * (P.T3 C : ℝ) :=
-          mul_le_mul_of_nonneg_left hS (div_nonneg (by positivity) (by rw [hvR]; exact hvR0.le))
+    calc _ ≤ 2 * (P.aq : ℝ) * exp (-(P.aq : ℝ) / 2) / S.v * (P.t3 : ℝ) :=
+          mul_le_mul_of_nonneg_left (hS.trans hT3t') (div_nonneg (by positivity) (by rw [hvR]; exact hvR0.le))
       _ ≤ _ := mul_le_mul_of_nonneg_right hpre hT3R
 
 end ChenRay.Switched

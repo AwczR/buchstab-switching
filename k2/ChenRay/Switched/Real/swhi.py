@@ -66,12 +66,26 @@ def yfin(mod_path, sub):
 def slot(W, x, k): return (x >> (W * k)) % (2 ** W)
 
 
+def oc_t0(oc):
+    """The ordinary certificate's `t0` (a literal, or a `def t0` of a packed data namespace)."""
+    t = fld(oc, 't0')
+    if re.fullmatch(r'[\d /]+', t):
+        return ratlit(t)
+    ns, name = t.rsplit('.', 1)
+    import glob
+    for p in glob.glob(ROOT + 'Ray/Packed/*.lean'):
+        src = open(p).read()
+        if f'namespace {ns}\n' in src and re.search(r'^def ' + name + r' : ℚ', src, re.M):
+            return qdef(src, name)
+    raise ValueError(t)
+
+
 def seg(nn):
     oc = rd(f'Ray/OrdCert/OC{nn}.lean')
     S = dict(L1=ratlit(fld(oc, 'L1')), Lam=ratlit(fld(oc, 'Λ')), Z=int(fld(oc, 'Z')), Yc=int(fld(oc, 'Yc')),
              vs=ratlit(fld(oc, 'vs')), ordLo=qdef(oc, 'ordLo'))
     pk = rd(f'Ray/Packed/RealSegW{nn}.lean')
-    S['t0'] = qdef(pk, 't0')
+    S['t0'] = oc_t0(oc)
     S['v'] = S['t0'] * S['vs']
     Zw = int(re.search(r'^def Z : ℕ := (\d+)', pk, re.M).group(1)); zl = qdef(pk, 'zl')
     R = rd(f'Switched/Real/R{nn}.lean')
