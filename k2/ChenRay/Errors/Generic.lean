@@ -6,7 +6,7 @@ import Mathlib.Data.Nat.Totient
 # Generic facts on the expansions for the ordinary side
 
 * `Ex_congr_sub`: `Ex F` only reads `F` on the reversed sublists of the item primes.
-* `Ea_le_const`: if the costs are nonincreasing along the list and at most the capacity, every
+* `Ea_le_const`: if the costs are (almost, `CostAnti`) nonincreasing along the list and at most the capacity, every
   configuration reached has total cost at most the capacity; with a potential `P` (e.g. `log` of
   the modulus) growing by at most `a c + b(y)` per chosen part, `P ≤ R` on every reached
   configuration, so `Ea F ≤ C · Ea 1` when `F ≤ C` wherever `P ≤ R`.
@@ -36,9 +36,10 @@ theorem Ex_congr_sub {F G : List ℕ → ℝ} : ∀ (L : List PItem) (ε : Bool)
 
 /-! ## Reached configurations: total cost and potential -/
 
-/-- Costs nonincreasing along the list. -/
+/-- Costs along the list: a later cost is at most `2c + 1` for every earlier cost `c` (in particular
+when the costs are nonincreasing). This is what the Rosser condition `3c < k` needs. -/
 def CostAnti (L : List PItem) : Prop :=
-  L.Pairwise fun y y' => ∀ c ∈ y.x.parts, ∀ c' ∈ y'.x.parts, c'.1 ≤ c.1
+  L.Pairwise fun y y' => ∀ c ∈ y.x.parts, ∀ c' ∈ y'.x.parts, c'.1 ≤ 2 * c.1 + 1
 
 theorem Ea_le_const (F : List ℕ → ℝ) (C R a : ℝ) (ha : 0 ≤ a) (P : List ℕ → ℝ)
     (b : PItem → ℝ) :
@@ -94,7 +95,7 @@ theorem Ea_le_const (F : List ℕ → ℝ) (C R a : ℝ) (ha : 0 ≤ a) (P : Lis
       split_ifs with h3
       · refine hchoose c hc false (by omega) fun _ y' hy c' hc' => ?_
         have := hAy y' hy c hc c' hc'
-        have : (c'.1 : ℤ) ≤ c.1 := by exact_mod_cast this
+        have : (c'.1 : ℤ) ≤ 2 * c.1 + 1 := by exact_mod_cast this
         omega
       · simp
 

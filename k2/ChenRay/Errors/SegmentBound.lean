@@ -66,7 +66,7 @@ theorem ctx (hP : T0Premise) (hS : S.Valid) {N : ℕ} (hN1 : S.L1 ≤ Real.log N
 theorem segHyp (hS : S.Valid) {N : ℕ} (C : S.Ctx N) {K : ℤ} {R : ℝ} (hK : (S.Z : ℤ) + 1 ≤ K)
     (hR : S.a * K + smallSlack S.a S.js ≤ R) :
     SegHyp (exp (S.Z * Real.log N / 4536)) S.Z S.js S.zl S.t0 K R :=
-  ⟨C.z_ge, C.z_le, hS.Z_pos, hS.Z_le, C.zl_ge, hS.js_small, hS.js_sorted, C.t_le, hS.js_le,
+  ⟨C.z_ge, C.z_le, hS.Z_pos, hS.Z_le, C.zl_ge, hS.js_small, hS.js_sorted, C.t_le, hS.js_le, hS.js_Z,
     hK, hR⟩
 
 lemma v_pos (hS : S.Valid) : 0 < S.v := by
