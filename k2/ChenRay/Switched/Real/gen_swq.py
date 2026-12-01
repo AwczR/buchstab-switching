@@ -166,7 +166,9 @@ def emit_files(nn, C, Ps, vals, chunk):
              f'namespace ChenRay.Switched.SwQ.Q{nn}', '', 'open ChenRay.Switched', '']
         for i in range(k, min(k + chunk, len(Ps))):
             o += pdef(i, Ps[i])
-            o += [f'theorem P{i}_ok : P{i}.chk C = true := by decide +kernel', '',
+            o += [f'theorem P{i}_T : P{i}.chkT C = true := by decide +kernel', '',
+                  f'theorem P{i}_ok : P{i}.chk C = true := by',
+                  f'  rw [SwPieceQ.chk, P{i}_T, Bool.and_true]', '  decide +kernel', '',
                   f'theorem P{i}_val : P{i}.val C ≤ hi := by decide +kernel', '']
         o += [f'end ChenRay.Switched.SwQ.Q{nn}', '']
         files[f'Q{nn}_{k // chunk}'] = '\n'.join(o)

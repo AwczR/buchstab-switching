@@ -94,7 +94,7 @@ theorem switched_pieces (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) 
   have hab : ∀ P ∈ Ps, P.aq ≤ P.bq := fun P hP => by
     have := (hPs P hP).1
     simp only [SwPieceQ.chk, Bool.and_eq_true, decide_eq_true_eq] at this
-    exact this.1.1.1.2.1
+    exact this.1.1.1.1.2.1
   obtain ⟨P, hPm, ha, hb, hL1, hL2⟩ := chain_cover hch hab (L := Real.log N) (by exact_mod_cast hN1)
     (by push_cast; exact hN2)
   have hsw := switched_N hGRH hU hLow hL hP hS hW hside hsum hw hord c1 c2 c3 c4 c5 c6 c7

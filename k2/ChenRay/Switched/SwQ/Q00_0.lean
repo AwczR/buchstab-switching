@@ -31,7 +31,11 @@ def P0 : SwPieceQ where
     (2031701846526169 / 31250000000000000, 2031701846526169 / 31250000000000000, 31875668657847553 / 500000000000000000)]
   t3 := 158096300882390671441057260318936222261501032149756480023 / 18446744073709551616
 
-theorem P0_ok : P0.chk C = true := by decide +kernel
+theorem P0_T : P0.chkT C = true := by decide +kernel
+
+theorem P0_ok : P0.chk C = true := by
+  rw [SwPieceQ.chk, P0_T, Bool.and_true]
+  decide +kernel
 
 theorem P0_val : P0.val C ≤ hi := by decide +kernel
 
@@ -60,7 +64,11 @@ def P1 : SwPieceQ where
     (65012195112804521 / 1000000000000000000, 65012195112804521 / 1000000000000000000, 63745964343639537 / 1000000000000000000)]
   t3 := 176663783742091395813415479201380730823693836313225126417 / 18446744073709551616
 
-theorem P1_ok : P1.chk C = true := by decide +kernel
+theorem P1_T : P1.chkT C = true := by decide +kernel
+
+theorem P1_ok : P1.chk C = true := by
+  rw [SwPieceQ.chk, P1_T, Bool.and_true]
+  decide +kernel
 
 theorem P1_val : P1.val C ≤ hi := by decide +kernel
 

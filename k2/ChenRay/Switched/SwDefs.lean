@@ -270,6 +270,9 @@ def edgeOK (e : ℕ) (I : ℕ × ℕ) : Bool :=
   decide (1 ≤ I.1 ∧ ((I.1 - 1 : ℕ) : ℚ) < (e : ℚ) / F * P.aq * 100000 ∧
     (e : ℚ) / F * P.bq * 100000 ≤ I.2)
 
+/-- The claimed `t3` bounds `T3` (checked on its own: the kernel evaluates it in a separate declaration). -/
+def chkT : Bool := decide (P.T3 C ≤ P.t3)
+
 /-- The conditions of `piece_sound`. -/
 def chk : Bool :=
   decide (0 < P.aq ∧ P.aq ≤ P.bq ∧ P.wts.length = P.boxes.length ∧ P.eI.length = C.es.length ∧
@@ -279,9 +282,9 @@ def chk : Bool :=
     0 < C.v ∧ 0 < eLo (P.aq / 2) ∧ 0 ≤ P.aq - C.Zw * P.bq / 4536 ∧
     0 < eLo (P.aq - C.Zw * P.bq / 4536) ∧ 2 < P.El ∧ 20 ≤ P.uL C ∧ 0 < eLo (P.uL C / 2) ∧
     2 * P.eu C ^ 2 < 1 ∧ 4536 / 1000 < C.Zw * P.aq ∧ 0 ≤ P.h1 C ∧ P.h1 C ≤ 256 ∧ 0 ≤ P.h2 C ∧
-    P.h2 C ≤ 256 ∧ P.Iq C ≤ 256 ∧ 0 ≤ C.m0 ∧ 0 ≤ C.mh ∧ 0 ≤ C.m1 ∧ 0 ≤ C.Tg ∧ P.T3 C ≤ P.t3 ∧ 0 ≤ P.t3) &&
+    P.h2 C ≤ 256 ∧ P.Iq C ≤ 256 ∧ 0 ≤ C.m0 ∧ 0 ≤ C.mh ∧ 0 ≤ C.m1 ∧ 0 ≤ C.Tg ∧ 0 ≤ P.t3) &&
   P.edgeOK C.y P.yI && (C.es.zip P.eI).all (fun eI => P.edgeOK eI.1 eI.2) &&
-  (P.boxes.zip P.wts).all (fun Bw => boxChk Bw.1 Bw.2 P.bq)
+  (P.boxes.zip P.wts).all (fun Bw => boxChk Bw.1 Bw.2 P.bq) && P.chkT C
 
 end SwPieceQ
 

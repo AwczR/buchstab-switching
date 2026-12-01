@@ -66,9 +66,9 @@ theorem piece_sound {S : OrdSeg} {W : SwSegN} {d : SegData} {e0 N : ℕ} {C : Sw
     (hMN : d.MN = C.MN) (hy : d.y = C.y) (hes : d.es = C.es) (he0 : e0 = C.e0)
     (hc : P.chk C = true) (hN1 : (P.aq : ℝ) ≤ Real.log N) (hN2 : Real.log N ≤ P.bq) :
     swHiN S W d e0 N P.aq P.bq (fun _ => 1 / 2) (fun _ => 1) (fun _ => 256) ≤ (P.val C : ℝ) := by
-  simp only [SwPieceQ.chk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
-  obtain ⟨⟨⟨⟨ha0, hab, hwl, hel, h3, hb1, hb2, hb3, hb4, he1, he2, hv0, hpre0, hT1a, hT1b, hEl, huL,
-    heuL, heu1, hR0, hh10, hh1, hh20, hh2, hIq, hm00, hmh0, hm10, hTg0, hT3t, hT30⟩, hyE⟩, hesE⟩, hbox⟩ := hc
+  simp only [SwPieceQ.chk, SwPieceQ.chkT, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
+  obtain ⟨⟨⟨⟨⟨ha0, hab, hwl, hel, h3, hb1, hb2, hb3, hb4, he1, he2, hv0, hpre0, hT1a, hT1b, hEl, huL,
+    heuL, heu1, hR0, hh10, hh1, hh20, hh2, hIq, hm00, hmh0, hm10, hTg0, hT30⟩, hyE⟩, hesE⟩, hbox⟩, hT3t⟩ := hc
   set L := Real.log N with hLdef
   have hvR : S.v = (C.v : ℝ) := by unfold OrdSeg.v; rw [← Rat.cast_mul, hv]
   have haR : (0 : ℝ) < P.aq := by exact_mod_cast ha0
