@@ -66,8 +66,8 @@ def gen(nn):
     SM = f'ChenRay.Switched.SegMass.S{nn}'
     mom = lambda s, u, nm: f"""
 theorem {nm} (hP : T0Premise) (hL : LabelPremise) : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ (W.zl : ℝ) →
-    z ≤ Real.exp 54 → M true W.K ((realPItems z W.Z W.js).map (scale (uw {u}))) ≤ W.{ {'s0': 'M0', 'sh': 'MH', 's1': 'M1'}[s] } :=
-  fun _ hz1 hz2 hz3 => {M[s]}.real_mom_bound hP hL hz1 hz2 hz3 true K (by decide)
+    M true W.K ((realPItems z W.Z W.js).map (scale (uw {u}))) ≤ W.{ {'s0': 'M0', 'sh': 'MH', 's1': 'M1'}[s] } :=
+  fun _ hz1 hz2 => {M[s]}.real_mom_bound hP hL hz1 hz2 true K (by decide)
 """
     out = f"""import ChenRay.Switched.SegmentCert
 import ChenRay.Switched.SegMass.S{nn}

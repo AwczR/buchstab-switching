@@ -60,16 +60,16 @@ theorem tab (hP : T0Premise) : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ (W.zl
   rw [e]; exact (h _ (by decide)).1
 
 theorem mom0 (hP : T0Premise) (hL : LabelPremise) : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ (W.zl : ℝ) →
-    z ≤ Real.exp 54 → M true W.K ((realPItems z W.Z W.js).map (scale (uw 0))) ≤ W.M0 :=
-  fun _ hz1 hz2 hz3 => ChenRay.Ray.Mom.W02s0.real_mom_bound hP hL hz1 hz2 hz3 true K (by decide)
+    M true W.K ((realPItems z W.Z W.js).map (scale (uw 0))) ≤ W.M0 :=
+  fun _ hz1 hz2 => ChenRay.Ray.Mom.W02s0.real_mom_bound hP hL hz1 hz2 true K (by decide)
 
 theorem momH (hP : T0Premise) (hL : LabelPremise) : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ (W.zl : ℝ) →
-    z ≤ Real.exp 54 → M true W.K ((realPItems z W.Z W.js).map (scale (uw 1))) ≤ W.MH :=
-  fun _ hz1 hz2 hz3 => ChenRay.Ray.Mom.W02sh.real_mom_bound hP hL hz1 hz2 hz3 true K (by decide)
+    M true W.K ((realPItems z W.Z W.js).map (scale (uw 1))) ≤ W.MH :=
+  fun _ hz1 hz2 => ChenRay.Ray.Mom.W02sh.real_mom_bound hP hL hz1 hz2 true K (by decide)
 
 theorem mom1 (hP : T0Premise) (hL : LabelPremise) : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ (W.zl : ℝ) →
-    z ≤ Real.exp 54 → M true W.K ((realPItems z W.Z W.js).map (scale (uw 2))) ≤ W.M1 :=
-  fun _ hz1 hz2 hz3 => ChenRay.Ray.Mom.W02s1.real_mom_bound hP hL hz1 hz2 hz3 true K (by decide)
+    M true W.K ((realPItems z W.Z W.js).map (scale (uw 2))) ≤ W.M1 :=
+  fun _ hz1 hz2 => ChenRay.Ray.Mom.W02s1.real_mom_bound hP hL hz1 hz2 true K (by decide)
 
 theorem valid (hP : T0Premise) (hL : LabelPremise) : W.Valid where
   Z_pos := by decide

@@ -56,11 +56,11 @@ structure Valid : Prop where
   slack : smallSlack W.a W.js ≤ 0
   Tg_nonneg : 0 ≤ W.Tg
   tab : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl → tabs (realPItems z W.Z W.js) true W.K.toNat ≤ W.Tg
-  mom0 : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl → z ≤ Real.exp 54 →
+  mom0 : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl →
     M true W.K ((realPItems z W.Z W.js).map (scale (uw 0))) ≤ W.M0
-  momH : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl → z ≤ Real.exp 54 →
+  momH : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl →
     M true W.K ((realPItems z W.Z W.js).map (scale (uw 1))) ≤ W.MH
-  mom1 : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl → z ≤ Real.exp 54 →
+  mom1 : ∀ z, Real.exp 20 ≤ z → Real.log z ≤ W.zl →
     M true W.K ((realPItems z W.Z W.js).map (scale (uw 2))) ≤ W.M1
 
 end SwSeg
@@ -169,19 +169,11 @@ theorem switched_real (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (h
   set z : ℝ := (((⌊Real.exp logZs⌋₊ + 1 : ℕ) : ℝ)) with hz
   have hz1 : Real.exp 20 ≤ z := (Real.exp_le_exp.2 hls20).trans (exp_le_floor_succ _)
   have hz2 : Real.log z ≤ W.zl := (log_floor_succ_le hls20).trans hzl
-  have hz3 : z ≤ Real.exp 54 := by
-    have hc := hW.t0_ok
-    unfold t0Chk at hc
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-    obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, -⟩, hzl54⟩, -⟩ := hc
-    have hz0 : 0 < z := lt_of_lt_of_le (Real.exp_pos 20) hz1
-    rw [← Real.exp_log hz0]
-    exact Real.exp_le_exp.2 (hz2.trans (by exact_mod_cast hzl54))
   have hZs : ∀ r : ℕ, (r : ℝ) ≤ Real.exp logZs ↔ (r : ℝ) < z := floor_iff (Real.exp_pos _).le
   have H := itemHyp_real (N := N) heven hz1 hW.Z_pos hW.Z_le hW.js_small hZs
   have ht := t0_ge_chk hP hW.t0_ok hz1 hz2
   have hR : W.a * W.K + smallSlack W.a W.js ≤ W.a * W.K := by linarith [hW.slack]
-  have Cs := costHyp_real hL hz1 hz3 hW.Z_pos hW.Z_le hz2 hW.js_small hW.js_sorted ht hW.js_le hW.js_Z
+  have Cs := costHyp_real hL hz1 hW.Z_pos hW.Z_le hz2 hW.js_small hW.js_sorted ht hW.js_le hW.js_Z
     hW.K_ge hR
   have ha0 : 0 ≤ W.a := Cs.a_nonneg
   have hK0 : (0 : ℝ) ≤ W.K := by
@@ -193,9 +185,9 @@ theorem switched_real (hGRH : CitedPremises.UpstreamGRHPremise) (hU : PSumUp) (h
     (OrdSeg.v_pos hS) (OrdSeg.v_le hS heven C) hzs' hzls (primeList_delN H) (prob_delN H) W.K
     (hset_delN H (Real.exp_pos _).le) (hz_delN H) (by linarith [hW.Tg_nonneg])
     (delMass_delN H (hW.tab z hz1 hz2)) rS ℓS nbS hbins
-    ((mom_delN H 0 true W.K).trans (hW.mom0 z hz1 hz2 hz3))
-    ((mom_delN H 1 true W.K).trans (hW.momH z hz1 hz2 hz3))
-    ((mom_delN H 2 true W.K).trans (hW.mom1 z hz1 hz2 hz3))
+    ((mom_delN H 0 true W.K).trans (hW.mom0 z hz1 hz2))
+    ((mom_delN H 1 true W.K).trans (hW.momH z hz1 hz2))
+    ((mom_delN H 2 true W.K).trans (hW.mom1 z hz1 hz2))
     (mul_nonneg ha0 hK0) (supp_delN H Cs)
   exact hb
 
