@@ -1,4 +1,5 @@
 import ChenRay.Switched.Principal
+import ChenRay.Switched.HarmSharp
 import BuchstabSwitchingK2.FiniteSlabs.PrimeGridSharedValid
 import BuchstabSwitchingK2.FiniteSlabs.SwitchedAnalyticCore
 
@@ -9,11 +10,12 @@ For `Z = e^{lz}`, `z_s = e^{ls}`, `19 ≤ lz ≤ ls`, `log N ≤ b`, under GRH,
 
 `V_N(z_s) ≤ RV(lz, ls, b) · V_N(Z)`, with
 
-`RV = exp(-(log(ls/lz) - (9/2)/(lz·e^{lz/4}))) · exp((b/lz)·(e^{-lz}/(1 - 2e^{-lz})))`.
+`RV = exp(-(log(ls/lz) - harmErrLo lz ls)) · exp((b/lz)·(e^{-lz}/(1 - 2e^{-lz})))`,
 
+where `harmErrLo` (`HarmSharp`) is of order `0.12·lz·e^{-lz/2}` (Schoenfeld-scale GRH `ψ` bound).
 The proof wires k2's `sieveVolume_ratio_split` (all-odd-prime product times the compensation for
-`p ∣ N`), the GRH survival bound `oddPrimeBinSurvival_bounds_sharp_of_grh` on `(Z, z_s]`, and
-`missing_factor_analytic_bound`.
+`p ∣ N`), `∏(1 - 1/(p-1)) ≤ exp(-Σ 1/p)` with `invMass_ge` on `(Z, z_s]`, and
+`missing_factor_analytic_bound`. The second factor is `exp((b/lz)/(Z-2))`, as in `switched.py`.
 -/
 
 namespace ChenRay.Switched
@@ -22,7 +24,7 @@ open ChenRay.Rosser ChenRay.Support BuchstabSwitchingK2 BuchstabSwitchingK2.Fini
 
 /-- The certificate-evaluable ratio factor. -/
 noncomputable def RVexpr (lz ls b : ℝ) : ℝ :=
-  Real.exp (-(Real.log (ls / lz) - (9 / 2 : ℝ) / (lz * Real.exp (lz / 4)))) *
+  Real.exp (-(Real.log (ls / lz) - harmErrLo lz ls)) *
     Real.exp ((b / lz) * (Real.exp (-lz) / (1 - 2 * Real.exp (-lz))))
 
 lemma oddPrimesInBin_eq_filter (lz ls : ℝ) :
@@ -45,7 +47,9 @@ theorem sieveVolume_ratio_le (hGRH : CitedPremises.UpstreamGRHPremise) {N : ℕ}
   have hsplit := sieveVolume_ratio_split heven hZ2 (Real.exp_le_exp.mpr hls)
   rw [oddPrimesInBin_eq_filter] at hsplit
   have hpos := sieveVolume_pos_of_even heven (Real.exp lz)
-  have hsurv := (oddPrimeBinSurvival_bounds_sharp_of_grh hGRH hlz hls).2
+  have hsurv : oddPrimeBinSurvival lz ls ≤ Real.exp (-(Real.log (ls / lz) - harmErrLo lz ls)) :=
+    (oddPrimeBinSurvival_le_exp_neg_mass lz ls).trans (Real.exp_le_exp.mpr (by
+      linarith [invMass_ge hGRH hlz hls, oddPrimeBinInvMass_le_mass lz ls]))
   have hlog2 : Real.log 2 < lz := by
     have : Real.log 2 < 1 := by
       have := Real.log_two_lt_d9; linarith
