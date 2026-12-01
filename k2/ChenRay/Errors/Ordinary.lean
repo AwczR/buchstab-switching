@@ -69,7 +69,6 @@ theorem seg_tab_bound (n s b : ℕ) (hn : 1 ≤ n) (hs : s ≤ 96) (hb : b ≤ 9
 /-- The standing hypotheses on a segment's real items (all but the GRH and `N`-dependent ones). -/
 structure SegHyp (z : ℝ) (Z : ℕ) (js : List (ℕ × ℕ)) (zl t : ℝ) (K : ℤ) (R : ℝ) : Prop where
   z_ge : exp 20 ≤ z
-  z_le : z ≤ exp 54
   Z_pos : 0 < Z
   Z_le : Z + 2 ≤ 3001
   zl_ge : Real.log z ≤ zl
@@ -104,7 +103,7 @@ theorem ord_lower_real (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPrem
         errC N R * M false K ((realPItems z Z js).map (scale (uw 0))) ≤
       sievedVonMangoldt .linear N Zs := by
   have H := itemHyp_real heven S.z_ge S.Z_pos S.Z_le S.js_eq hZs
-  have C := costHyp_real hL S.z_ge S.z_le S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
+  have C := costHyp_real hL S.z_ge S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
     S.js_le S.js_Z S.K_ge S.R_ge
   have h := ord_lower_gen hGRH H C hN42 hRN
   rw [tabs_real S.Z_pos S.Z_le] at h
@@ -124,7 +123,7 @@ theorem ord_upper_real (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPrem
       modeVolumeX .linear (N : ℝ) / (Nat.totient q : ℝ) * sieveVolume N Zs * (1 + Tp) +
         errC N (lq + R) * M true K ((realPItems z Z js).map (scale (uw 0))) := by
   have H := itemHyp_real heven S.z_ge S.Z_pos S.Z_le S.js_eq hZs
-  have C := costHyp_real hL S.z_ge S.z_le S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
+  have C := costHyp_real hL S.z_ge S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
     S.js_le S.js_Z S.K_ge S.R_ge
   have h := ord_upper_gen hGRH heven H C hN42 hq hqN hqZ hlq hRN
   rw [tabs_real S.Z_pos S.Z_le] at h
@@ -146,7 +145,7 @@ theorem ord_upper_sum_real (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRH
           (1 + Tp) +
         (Q.card : ℝ) * errC N (lq + R) * M true K ((realPItems z Z js).map (scale (uw 0))) := by
   have H := itemHyp_real heven S.z_ge S.Z_pos S.Z_le S.js_eq hZs
-  have C := costHyp_real hL S.z_ge S.z_le S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
+  have C := costHyp_real hL S.z_ge S.Z_pos S.Z_le S.zl_ge S.js_eq S.js_sorted S.t_le
     S.js_le S.js_Z S.K_ge S.R_ge
   have h := ord_upper_sum_gen hGRH heven H C hN42 Q hQ hRN
   rw [tabs_real S.Z_pos S.Z_le] at h

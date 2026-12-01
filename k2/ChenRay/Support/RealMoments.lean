@@ -14,7 +14,10 @@ is the deterministic `PItem` of cost `j`.
 The support moment that the AP remainder needs is `Ea (Π p^{-σ})`, that is `M` of the items
 with parts `(c, p^{-σ} q(c))` (`Ea_mul`). By the label inequality
 `(1-η) log p ≤ J_z(p) = log z · e_{i+1}` (`LabelPremise`, numerical: the minimum of
-`J/log p` over `3000 < p < e^20` is `0.9999983`), every such weight is at most the DP weight
+`J/log p` over `3000 < p < e^20` is `0.9999983`; for every `z ≥ e^20`, no upper cap — beyond
+`e^54` it follows under RH (implied by GRH) from Schoenfeld's `|θ(x) - x| ≤ √x log² x / (8π)`:
+`T(p, z) ≤ log(log z / log p) + η'` with worst margin `3.79·10⁻⁴` against `η' = -log(1-η)`, uniform
+in `z`, see `scripts/premise_rh.py` and `ray-analysis/lower200/up/premise_rh.md`), every such weight is at most the DP weight
 `e^{α c} g q(c)` with `α = (1-σ) zl / (Z (1-η))`, so the real moment is at most the moment of
 `segMItems` (`real_mom_le`), which `seg_mom_bound` bounds by the packed data.
 -/
@@ -23,9 +26,10 @@ namespace ChenRay.Support
 
 open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels Real
 
-/-- The numerical label inequality, `η = 1/2000`. -/
+/-- The numerical label inequality, `η = 1/2000`, for all `z ≥ e^20` (RH/Schoenfeld above
+`e^54`, see the module doc). -/
 def LabelPremise : Prop :=
-  ∀ z : ℝ, exp 20 ≤ z → z ≤ exp 54 → ∀ i (hi : i < (primesDesc z).length),
+  ∀ z : ℝ, exp 20 ≤ z → ∀ i (hi : i < (primesDesc z).length),
     (1 - 1 / 2000) * Real.log ((primesDesc z)[i] : ℝ) ≤
       Real.log z * endpoint (gOf (primesDesc z)) (i + 1)
 
@@ -181,7 +185,7 @@ lemma mdom_smalls (k : ℕ) : ∀ l : List (ℕ × ℕ),
     simpa using this
 
 /-- The real support moment of a segment is at most the DP moment of `segMItems`. -/
-theorem real_mom_le (hP : LabelPremise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 54)
+theorem real_mom_le (hP : LabelPremise) {z : ℝ} (hz1 : exp 20 ≤ z)
     {Z : ℕ} (hZ : 0 < Z) (hZp : Z + 2 ≤ 3001) {zl : ℝ} (hzl : Real.log z ≤ zl) {k : ℕ}
     (hk : k ≤ 2) {α : ℝ} (hα : α = (1 - (k : ℝ) / 2) * zl / (Z * (1 - 1 / 2000)))
     (hα0 : 0 ≤ α) (js : List (ℕ × ℕ)) :
@@ -192,7 +196,7 @@ theorem real_mom_le (hP : LabelPremise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z 
   rw [← hps] at hge
   have h3 : ∀ p ∈ ps, 3 ≤ p := fun p hp => by have := hge p hp; omega
   have H := winHyp_primes ps hZ fun p hp => by have := hge p hp; omega
-  have hL := mdom_labels ps hZ H h3 hk (Lz := Real.log z) (hP z hz1 hz2) hzl hα hα0
+  have hL := mdom_labels ps hZ H h3 hk (Lz := Real.log z) (hP z hz1) hzl hα hα0
     (List.range ps.length) (fun i hi => by simpa using hi)
   have hS := mdom_smalls k js.reverse
   have hD := MDom.append hL hS

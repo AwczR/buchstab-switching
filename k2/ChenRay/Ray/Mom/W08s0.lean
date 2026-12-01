@@ -63,12 +63,12 @@ theorem mom_bound_z (hP : T0Premise) {z : ℝ} (hz1 : Real.exp 20 ≤ z) (hz2 : 
 
 /-- Support moments (`σ = 0`) of the real weights `p^(-σ)` on the real items. -/
 theorem real_mom_bound (hP : T0Premise) (hL : LabelPremise) {z : ℝ} (hz1 : Real.exp 20 ≤ z)
-    (hz2 : Real.log z ≤ zl) (hz3 : z ≤ Real.exp 54) :
+    (hz2 : Real.log z ≤ zl) :
     ∀ ε (kk : ℤ), kk.toNat < n →
       M ε kk ((realPItems z Z js).map (scale (uw 0))) ≤
         Real.exp ((alpha : ℝ) * kk.toNat) *
           ((slot 160 (if ε then Yfin.1 else Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=
-  fun ε kk hk => (real_mom_le hL hz1 hz3 (by unfold Z; norm_num) (by unfold Z; norm_num) hz2
+  fun ε kk hk => (real_mom_le hL hz1 (by unfold Z; norm_num) (by unfold Z; norm_num) hz2
     (by norm_num) (by unfold alpha zl Z; push_cast; norm_num) (by unfold alpha; norm_num) js ε kk).trans
     (mom_bound_z hP hz1 hz2 ε kk hk)
 

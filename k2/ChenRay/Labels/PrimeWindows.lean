@@ -13,10 +13,16 @@ The labelled primes of a segment are the primes `3000 < p < z`, in decreasing or
 with `Z + 2 ≤ p` (`winHyp_primes`).
 
 The lowest endpoint `t0 = Π_{3000<p<z} (1 - 1/(p-1))` is bounded below through the numerical
-premise `T0Premise`: for `e^20 ≤ z ≤ e^54`,
+premise `T0Premise`: for all `z ≥ e^20`,
 `Σ_{3000<p<z} -log(1 - 1/(p-1)) ≤ log(log z / log 3000) - 1/500`
-(exact prime table to `e^20`, explicit analytic bound above; see `ray-analysis/code/harm.py`,
-the maximum of the left side minus the main term over this range is `-0.00209`).
+(exact prime table to `e^20`, explicit analytic bound above; see `ray-analysis/code/harm.py`:
+on `e^20 ≤ z ≤ e^54` the maximum of the left side minus the main term is `-0.00209`).
+There is no upper cap on `z`: under RH (implied by the GRH assumed throughout), Schoenfeld's
+`|θ(x) - x| ≤ √x log² x / (8π)` (`x ≥ 599`) and partial summation give, for `e^54 ≤ z`,
+`T(e^54, z) ≤ log(log z / 54) + δ` with `δ ≤ 1.7·10⁻¹¹` uniformly in `z`, while the right side
+grows by exactly `log(log z / 54)`; so the margin at every `z ≥ e^54` is at least the margin at
+`e^54` minus `δ`, worst `1.376·10⁻⁴` against the `1/500` slack (`scripts/premise_rh.py`,
+`ray-analysis/lower200/up/premise_rh.md`).
 `t0_ge` gives `t0 ≥ log 3000 · e^{1/500} / log z`, and `t0Chk` turns it into a rational
 lower bound for all `z ≤ e^{zl}`.
 -/
@@ -35,7 +41,7 @@ noncomputable def gOf (ps : List ℕ) (i : ℕ) : ℝ :=
 
 /-- The numerical premise on the labelled primes. -/
 def T0Premise : Prop :=
-  ∀ z : ℝ, exp 20 ≤ z → z ≤ exp 54 →
+  ∀ z : ℝ, exp 20 ≤ z →
     ((primesDesc z).map fun p : ℕ => -Real.log (1 - 1 / ((p : ℝ) - 1))).sum ≤
       Real.log (Real.log z / Real.log 3000) - 1 / 500
 
@@ -120,7 +126,7 @@ lemma prod_ge_exp : ∀ ps : List ℕ, (∀ p ∈ ps, 3 ≤ p) →
     rw [neg_add, neg_neg, exp_add, exp_log hpos]
 
 /-- The lowest label coordinate, from the premise. -/
-theorem t0_ge (hP : T0Premise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 54) :
+theorem t0_ge (hP : T0Premise) {z : ℝ} (hz1 : exp 20 ≤ z) :
     Real.log 3000 * exp (1 / 500) / Real.log z ≤
       endpoint (gOf (primesDesc z)) (primesDesc z).length := by
   have h3 : ∀ p ∈ primesDesc z, 3 ≤ p := fun p hp => by have := primesDesc_ge z p hp; omega
@@ -129,7 +135,7 @@ theorem t0_ge (hP : T0Premise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 5
   have hlz : 20 ≤ Real.log z := by rw [← log_exp 20]; exact log_le_log (exp_pos _) hz1
   have hl3 : 0 < Real.log 3000 := log_pos (by norm_num)
   have hlz0 : 0 < Real.log z := by linarith
-  have hS := hP z hz1 hz2
+  have hS := hP z hz1
   calc Real.log 3000 * exp (1 / 500) / Real.log z
       = exp (-(Real.log (Real.log z / Real.log 3000) - 1 / 500)) := by
         rw [neg_sub, exp_sub, exp_log (div_pos hlz0 hl3)]
@@ -137,10 +143,10 @@ theorem t0_ge (hP : T0Premise) {z : ℝ} (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 5
     _ ≤ _ := exp_le_exp.2 (by linarith)
 
 /-- Rational check: `t ≤ ℓ (1 + 1/500) / zl` with `ℓ = 8 + r ≤ log 3000`
-(`e^ℓ ≤ e^8/(1-r) ≤ 2.7182818286^8/(1-r) ≤ 3000`), and `zl ≤ 54`. -/
+(`e^ℓ ≤ e^8/(1-r) ≤ 2.7182818286^8/(1-r) ≤ 3000`). -/
 def t0Chk (r t zl : ℚ) : Bool :=
   decide (0 ≤ r) && decide (r < 1) && decide ((27182818286 / 10000000000 : ℚ) ^ 8 ≤ 3000 * (1 - r)) &&
-  decide (0 < zl) && decide (zl ≤ 54) && decide (t * zl ≤ (8 + r) * (1 + 1 / 500))
+  decide (0 < zl) && decide (t * zl ≤ (8 + r) * (1 + 1 / 500))
 
 lemma log3000_ge {r : ℚ} (h0 : 0 ≤ r) (h1 : r < 1)
     (h : (27182818286 / 10000000000 : ℚ) ^ 8 ≤ 3000 * (1 - r)) : (8 : ℝ) + r ≤ Real.log 3000 := by
@@ -171,13 +177,9 @@ theorem t0_ge_chk (hP : T0Premise) {r t zl : ℚ} (hc : t0Chk r t zl = true) {z 
     (t : ℝ) ≤ endpoint (gOf (primesDesc z)) (primesDesc z).length := by
   unfold t0Chk at hc
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-  obtain ⟨⟨⟨⟨⟨h0, h1⟩, he⟩, hzl0⟩, hzl⟩, ht⟩ := hc
-  have hz0 : 0 < z := (exp_pos 20).trans_le hz1
+  obtain ⟨⟨⟨⟨h0, h1⟩, he⟩, hzl0⟩, ht⟩ := hc
   have hlz : 20 ≤ Real.log z := by rw [← log_exp 20]; exact log_le_log (exp_pos _) hz1
-  have hzlR : (zl : ℝ) ≤ 54 := by exact_mod_cast hzl
-  have hz2' : z ≤ exp 54 := by
-    rw [← exp_log hz0]; exact exp_le_exp.2 (hz2.trans hzlR)
-  refine le_trans ?_ (t0_ge hP hz1 hz2')
+  refine le_trans ?_ (t0_ge hP hz1)
   have hl := log3000_ge h0 h1 he
   have htR : (t : ℝ) * zl ≤ (8 + r) * (1 + 1 / 500) := by
     have := (Rat.cast_le (K := ℝ)).2 ht; push_cast at this; exact this

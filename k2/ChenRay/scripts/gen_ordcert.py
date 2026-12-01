@@ -1,6 +1,10 @@
 """Ordinary certificate of a ray segment: writes ChenRay/Ray/OrdCert/OC<NN>.lean.
 
-    python3 gen_ordcert.py NN [--data K2DIR] [--out OUTDIR] [--chain JSONL]
+    python3 gen_ordcert.py NN [--data K2DIR] [--out OUTDIR] [--chain JSONL] [--base B] [--dry]
+
+Segments 00–33 come from `dponly_chain_200_357.jsonl`, 34–44 from `dponly_chain_357_up.jsonl`
+(`--chain .../dponly_chain_357_up.jsonl`, base 34). Floats used only to choose capacities are
+evaluated overflow-safely (large `L1`); the certificate values are exact Fractions.
 
 Reads the segment's packed mass data (Ray/Packed/Seg<NN>, Real<NN>) and σ = 0 moment data
 (Ray/Mom/S<NN>s0) from the Lean files under K2DIR, chooses the capacities (`Klo`, one `K` per q-bin
@@ -69,7 +73,7 @@ def mom(k2, nn):
     return dict(alpha=_rat(top, 'alpha'), rr=_rat(top, 'rr'), t0=_rat(top, 't0'), Z=_nat(top, 'Z'),
                 zl=_rat(top, 'zl'), n=_nat(_find(files, 'n'), 'n'), Y=_pair(_find(files, yname), yname),
                 W=int(re.search(r'runMS (\d+) n', top).group(1)), js=js,
-                real='real_mom_bound' in top)
+                real='real_mom_bound' in top and 'Real.exp 54' not in top)
 
 # ---------------------------------------------------------------- exact helpers
 def ceil_q(q): return -((-q.numerator) // q.denominator)
@@ -83,6 +87,15 @@ def tay(x, N):
         if k: t = t * x / k
         s += t
     return s
+
+def xp(x):
+    """overflow-safe exp for the capacity search (`inf` above e^700)"""
+    return math.exp(x) if x < 700 else math.inf
+
+def fl(q):
+    """overflow-safe float of a Fraction"""
+    try: return float(q)
+    except OverflowError: return math.inf if q > 0 else -math.inf
 
 def ln_up(j): return Q(1, j) - Q(1, 2 * j * j) + Q(1, 3 * j ** 3)
 
@@ -124,7 +137,7 @@ def build(k2, nn, row):
     for K in range(Z + 1, Kmax + 1):
         R = R_of(K)
         if R > L1: break
-        e = 2 * math.exp(lM(False, K) - lv - L / 2) * (max(6.254, 43 / 80 * float(R)) + L / 800)
+        e = 2 * xp(lM(False, K) - lv - L / 2) * (max(6.254, 43 / 80 * float(R)) + L / 800)
         val = 1 - Tlo(K) - e
         if best is None or val > best[0]: best = (val, K)
     Klo = best[1]
@@ -140,7 +153,7 @@ def build(k2, nn, row):
             R = R_of(K)
             if R > cap: break
             r = 0.5 - (j + 1) / 1512
-            e = 2 * s * math.exp(lM(True, K) - lv - r * L) * (max(6.254, 43 / 80 * float(R)) + (43 / 80 * (j + 1) / 1512 + 1 / 800) * L)
+            e = 2 * s * xp(lM(True, K) - lv - r * L) * (max(6.254, 43 / 80 * float(R)) + (43 / 80 * (j + 1) / 1512 + 1 / 800) * L)
             val = hb * (1 + Tup(K)) + e
             if bb is None or val < bb[0]: bb = (val, K)
         binK.append((j, bb[1]))
@@ -181,9 +194,9 @@ def build(k2, nn, row):
     net = (1 - Tm) - Q(1, 2) * sum(hT) - sq - end - (elo + Q(1, 2) * sum(eT))
     ordLo = rd_dn(net, 40)
     assert Z + 1 <= Klo and aQ * Klo <= Rlo <= L1
-    info = dict(seg=nn, L1=row['L1'], Lam=row['Lam'], Klo=Klo, ordLo=float(ordLo),
-                lowerMain=float(1 - Tm), halfMain=float(sum(hT) / 2), errOrd=float(elo + sum(eT) / 2),
-                sqT=float(sq), endT=float(end),
+    info = dict(seg=nn, L1=row['L1'], Lam=row['Lam'], Klo=Klo, ordLo=fl(ordLo),
+                lowerMain=fl(1 - Tm), halfMain=fl(sum(hT) / 2), errOrd=fl(elo + sum(eT) / 2),
+                sqT=fl(sq), endT=fl(end),
                 py_lower=row['lower'], py_half=row['half'], py_err=row['err'], py_rem=row['rem'],
                 py_ord=row['lower'] - row['half'] - (row['err'] - row['rem']), py_net=row['net'])
     return dict(real=o['real'], L1=L1, Lam=Lam, Z=Z, jlo=jlo, Yc=Yc, vs=vs, Klo=Klo, Rlo=Rlo, Tm=Tm, Mlo=Mlo,
@@ -199,19 +212,19 @@ def lean(nn, c):
     pwE = ', '.join(f'({n}, {e})' for n, e in c['pwE'])
     m = c['m']; take = m['take']
     if c['real']:
-        rmb = f'{Mm}.real_mom_bound hP hL hz1 hz2 hz3'
+        rmb = f'{Mm}.real_mom_bound hP hL hz1 hz2'
         extra = ''
     else:
-        rmb = 'mom_real hP hL hz1 hz2 hz3'
+        rmb = 'mom_real hP hL hz1 hz2'
         extra = f'''
 /-- The real moments (`real_mom_le` composed with the segment's `mom_bound_z`). -/
 theorem mom_real (hP : T0Premise) (hL : LabelPremise) {{z : ℝ}} (hz1 : Real.exp 20 ≤ z)
-    (hz2 : Real.log z ≤ {Mm}.zl) (hz3 : z ≤ Real.exp 54) :
+    (hz2 : Real.log z ≤ {Mm}.zl) :
     ∀ ε (kk : ℤ), kk.toNat < {Mm}.n →
       M ε kk ((realPItems z {Mm}.Z {Mm}.js).map (scale (uw 0))) ≤
         Real.exp (({Mm}.alpha : ℝ) * kk.toNat) *
           ((slot {c['W']} (if ε then {Mm}.Yfin.1 else {Mm}.Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=
-  fun ε kk hk => (real_mom_le hL hz1 hz3 (by unfold {Mm}.Z; norm_num) (by unfold {Mm}.Z; norm_num) hz2
+  fun ε kk hk => (real_mom_le hL hz1 (by unfold {Mm}.Z; norm_num) (by unfold {Mm}.Z; norm_num) hz2
     (by norm_num) (by unfold {Mm}.alpha {Mm}.zl {Mm}.Z; push_cast; norm_num)
     (by unfold {Mm}.alpha; norm_num) {Mm}.js ε kk).trans ({Mm}.mom_bound_z hP hz1 hz2 ε kk hk)
 '''
@@ -295,7 +308,7 @@ theorem tab_z (hP : T0Premise) : ∀ z, exp 20 ≤ z → Real.log z ≤ (D.zl : 
 {extra}
 theorem valid (hP : T0Premise) (hL : LabelPremise) : D.toSeg.Valid :=
   valid_of_chk D basic_ok sorted_ok js_ok {Sg}.t0_ok (tab_z hP) tab_ok
-    (fun _ hz1 hz2 hz3 => {rmb})
+    (fun _ hz1 hz2 => {rmb})
     (exp_le_of_chk {Mm}.r_ok) mom_ok
 
 theorem net : (ordLo : ℝ) ≤ D.toSeg.lowerMain - D.toSeg.halfMain - D.toSeg.sqT - D.toSeg.endT -
@@ -322,12 +335,15 @@ if __name__ == '__main__':
     ap.add_argument('--out', default=os.path.join(K2DEF, 'ChenRay/Ray/OrdCert'))
     ap.add_argument('--chain', default=CHAIN)
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--base', type=int, default=None,
+                    help='segment number of the chain\'s first line (default 0; 34 for the up chain)')
     a = ap.parse_args()
     rows = [json.loads(l) for l in open(a.chain)]
+    base = a.base if a.base is not None else (34 if a.chain.endswith('_357_up.jsonl') else 0)
     os.makedirs(a.out, exist_ok=True)
     for s in a.seg:
         nn = '%02d' % int(s)
-        c = build(a.data, nn, rows[int(s)])
+        c = build(a.data, nn, rows[int(s) - base])
         if not a.dry:
             open(os.path.join(a.out, f'OC{nn}.lean'), 'w').write(lean(nn, c))
         print(json.dumps(c['info']), flush=True)

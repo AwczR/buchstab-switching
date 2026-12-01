@@ -407,18 +407,18 @@ theorem tab_z (hP : T0Premise) : ∀ z, exp 20 ≤ z → Real.log z ≤ (D.zl : 
 
 /-- The real moments (`real_mom_le` composed with the segment's `mom_bound_z`). -/
 theorem mom_real (hP : T0Premise) (hL : LabelPremise) {z : ℝ} (hz1 : Real.exp 20 ≤ z)
-    (hz2 : Real.log z ≤ ChenRay.Ray.Mom.S01s0.zl) (hz3 : z ≤ Real.exp 54) :
+    (hz2 : Real.log z ≤ ChenRay.Ray.Mom.S01s0.zl) :
     ∀ ε (kk : ℤ), kk.toNat < ChenRay.Ray.Mom.S01s0.n →
       M ε kk ((realPItems z ChenRay.Ray.Mom.S01s0.Z ChenRay.Ray.Mom.S01s0.js).map (scale (uw 0))) ≤
         Real.exp ((ChenRay.Ray.Mom.S01s0.alpha : ℝ) * kk.toNat) *
           ((slot 128 (if ε then ChenRay.Ray.Mom.S01s0.Yfin.1 else ChenRay.Ray.Mom.S01s0.Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=
-  fun ε kk hk => (real_mom_le hL hz1 hz3 (by unfold ChenRay.Ray.Mom.S01s0.Z; norm_num) (by unfold ChenRay.Ray.Mom.S01s0.Z; norm_num) hz2
+  fun ε kk hk => (real_mom_le hL hz1 (by unfold ChenRay.Ray.Mom.S01s0.Z; norm_num) (by unfold ChenRay.Ray.Mom.S01s0.Z; norm_num) hz2
     (by norm_num) (by unfold ChenRay.Ray.Mom.S01s0.alpha ChenRay.Ray.Mom.S01s0.zl ChenRay.Ray.Mom.S01s0.Z; push_cast; norm_num)
     (by unfold ChenRay.Ray.Mom.S01s0.alpha; norm_num) ChenRay.Ray.Mom.S01s0.js ε kk).trans (ChenRay.Ray.Mom.S01s0.mom_bound_z hP hz1 hz2 ε kk hk)
 
 theorem valid (hP : T0Premise) (hL : LabelPremise) : D.toSeg.Valid :=
   valid_of_chk D basic_ok sorted_ok js_ok ChenRay.Ray.Packed.Seg01.t0_ok (tab_z hP) tab_ok
-    (fun _ hz1 hz2 hz3 => mom_real hP hL hz1 hz2 hz3)
+    (fun _ hz1 hz2 => mom_real hP hL hz1 hz2)
     (exp_le_of_chk ChenRay.Ray.Mom.S01s0.r_ok) mom_ok
 
 theorem net : (ordLo : ℝ) ≤ D.toSeg.lowerMain - D.toSeg.halfMain - D.toSeg.sqT - D.toSeg.endT -

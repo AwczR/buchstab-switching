@@ -198,7 +198,7 @@ noncomputable def bSlack (a : ℝ) (y : PItem) : ℝ :=
 
 /-- The cost hypotheses for the real items: `a = zl / (Z (1 - 1/2000))`, `K ≥ Z + 1`,
 `a K + smallSlack a js ≤ R`; `js` ascending in `j`, every `j - 1 ≤ t Z` with `t ≤ e N`. -/
-theorem costHyp_real (hL : LabelPremise) (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 54) (hZ : 0 < Z)
+theorem costHyp_real (hL : LabelPremise) (hz1 : exp 20 ≤ z) (hZ : 0 < Z)
     (hZp : Z + 2 ≤ 3001) {zl : ℝ} (hzl : Real.log z ≤ zl)
     (hjs : SmallJs js)
     (hsort : List.IsChain (fun a b : ℕ × ℕ => a.1 ≤ b.1) js) {t : ℝ}
@@ -283,7 +283,7 @@ theorem costHyp_real (hL : LabelPremise) (hz1 : exp 20 ≤ z) (hz2 : z ≤ exp 5
     intro y hy c hc
     rcases hmemL y hy with ⟨i, hi, rfl⟩ | ⟨jp, hjp, rfl⟩
     · rw [hbl i hi, add_zero, labelP_p hi]
-      have hlab := hL z hz1 hz2 i hi
+      have hlab := hL z hz1 i hi
       change (1 - 1 / 2000) * Real.log (ps[i] : ℝ) ≤ Real.log z * e (i + 1) at hlab
       have hcl := ((label_facts hZ H h3 hi).1 c hc).1
       have hc' : e (i + 1) < (c.1 : ℝ) / Z := (e_lt_cl H hi).trans_le

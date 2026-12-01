@@ -415,7 +415,7 @@ theorem tab_z (hP : T0Premise) : ∀ z, exp 20 ≤ z → Real.log z ≤ (D.zl : 
 
 theorem valid (hP : T0Premise) (hL : LabelPremise) : D.toSeg.Valid :=
   valid_of_chk D basic_ok sorted_ok js_ok ChenRay.Ray.Packed.Seg23.t0_ok (tab_z hP) tab_ok
-    (fun _ hz1 hz2 hz3 => ChenRay.Ray.Mom.S23s0.real_mom_bound hP hL hz1 hz2 hz3)
+    (fun _ hz1 hz2 => ChenRay.Ray.Mom.S23s0.real_mom_bound hP hL hz1 hz2)
     (exp_le_of_chk ChenRay.Ray.Mom.S23s0.r_ok) mom_ok
 
 theorem net : (ordLo : ℝ) ≤ D.toSeg.lowerMain - D.toSeg.halfMain - D.toSeg.sqT - D.toSeg.endT -

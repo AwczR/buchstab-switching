@@ -150,7 +150,7 @@ theorem valid_of_chk (D : OSegQ) {aLo E : ℚ} (hB : D.basicChk aLo E = true)
       D.toSeg.Tab z false k ≤ (slot 96 YM.2 k : ℝ) / 2 ^ 40)
     (hT : D.tabChk nM YM = true)
     {nO W : ℕ} {YO : ℕ × ℕ} {α rr : ℚ}
-    (hMom : ∀ z, exp 20 ≤ z → Real.log z ≤ D.zl → z ≤ exp 54 → ∀ (ε : Bool) (kk : ℤ),
+    (hMom : ∀ z, exp 20 ≤ z → Real.log z ≤ D.zl → ∀ (ε : Bool) (kk : ℤ),
       kk.toNat < nO → D.toSeg.Mom z ε kk ≤
         exp ((α : ℝ) * kk.toNat) * ((slot W (if ε then YO.1 else YO.2) kk.toNat : ℝ) / 2 ^ 40))
     (hα : exp (α : ℝ) ≤ rr) (hM : D.momChk nO W YO rr = true) : D.toSeg.Valid := by
@@ -164,13 +164,6 @@ theorem valid_of_chk (D : OSegQ) {aLo E : ℚ} (hB : D.basicChk aLo E = true)
   unfold momChk at hM
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hM
   obtain ⟨⟨⟨hrr0, hKo⟩, hMlo⟩, hMb⟩ := hM
-  have hzl54 : (D.zl : ℝ) ≤ 54 := by
-    unfold t0Chk at ht0
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at ht0
-    exact_mod_cast ht0.1.2
-  have hz54 : ∀ z, exp 20 ≤ z → Real.log z ≤ D.zl → z ≤ exp 54 := fun z hz1 hz2 => by
-    have hz0 : 0 < z := lt_of_lt_of_le (exp_pos _) hz1
-    rw [← exp_log hz0]; exact exp_le_exp.2 (hz2.trans hzl54)
   have hsl : smallSlack D.toSeg.a D.toSeg.js ≤ 0 := by
     rw [toSeg_a]
     exact slack_le_zero (by exact_mod_cast haLo) hslack
@@ -201,7 +194,7 @@ theorem valid_of_chk (D : OSegQ) {aLo E : ℚ} (hB : D.basicChk aLo E = true)
     push_cast at this; exact this
   · intro z hz1 hz2
     show D.toSeg.Mom z false (D.Klo : ℤ) ≤ (D.Mlo : ℝ)
-    have h1 := hMom z hz1 hz2 (hz54 z hz1 hz2) false (D.Klo : ℤ) (by rw [Int.toNat_natCast]; exact hKo)
+    have h1 := hMom z hz1 hz2 false (D.Klo : ℤ) (by rw [Int.toNat_natCast]; exact hKo)
     rw [Int.toNat_natCast] at h1
     simp only [Bool.false_eq_true, ite_false] at h1
     refine h1.trans ((mom_pow_le hα D.Klo _).trans ?_)
@@ -234,7 +227,7 @@ theorem valid_of_chk (D : OSegQ) {aLo E : ℚ} (hB : D.basicChk aLo E = true)
          | (intro z hz1 hz2
             show D.toSeg.Mom z true (c.K : ℤ) ≤ (c.Mp : ℝ)
             obtain ⟨hKo', hMp⟩ := hMb c hc
-            have h1 := hMom z hz1 hz2 (hz54 z hz1 hz2) true (c.K : ℤ)
+            have h1 := hMom z hz1 hz2 true (c.K : ℤ)
               (by rw [Int.toNat_natCast]; exact hKo')
             rw [Int.toNat_natCast] at h1
             simp only [ite_true] at h1

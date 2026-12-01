@@ -43,7 +43,7 @@ Notation: `X = modeVolumeX .linear N = N/2`, `V_N = sieveVolume N Zs`,
 segment's `S..s0.real_mom_bound`), `Tab ε = (segItems (endpoint (gOf (primesDesc z))) Z
 (primesDesc z).length js).foldr Step 0 ε K.toNat`.
 
-`SegHyp z Z js zl t K R`: `e^20 ≤ z ≤ e^54`, `0 < Z`, `Z + 2 ≤ 3001`, `log z ≤ zl`,
+`SegHyp z Z js zl t K R`: `e^20 ≤ z`, `0 < Z`, `Z + 2 ≤ 3001`, `log z ≤ zl`,
 `SmallJs js` (second components = odd primes `≤ 3000`, nodup), `List.IsChain (·.1 ≤ ·.1) js`,
 `t ≤ endpoint … (primesDesc z).length` (from `t0_ge_chk`), `∀ jp ∈ js, (jp.1 - 1 : ℕ) ≤ t Z`,
 `Z + 1 ≤ K`, `a K + smallSlack a js ≤ R` with `a = zl / (Z (1 - 1/2000))`,

@@ -92,7 +92,7 @@ The switched sieve is not the ordinary sieve. It uses `h = L1/1512`, `ks = ⌊15
 `log z_s = Zs h ≈ 0.146 L1`, at level `ks h`. It needs its own packed data:
 * **D1 mass**: `mass_bound_z` at `zf_s = (Zs + ½)/1512` (`Z_s = 3 Zs` cells), at level `ks`.
 * **D2 moments**: `real_mom_bound` for `σ = 0, ½, 1` with the same `z_s`.
-* **D3 range**: `LabelPremise`, `T0Premise` and `real_mom_le` up to `z ≤ e^54` (`log z_s` reaches 52.3).
+* **D3 range**: `LabelPremise`, `T0Premise` and `real_mom_le` hold for all `z ≥ e^20` (no upper cap: above `e^54` by RH/Schoenfeld, see `Labels/PrimeWindows`; `log z_s` reaches 52.3 on 200–357).
 * **D4 deletion**: the sieve must avoid the primes `p ∣ N` (`FinDivSieve` needs `(d, N) = 1`), and the main term removes `q`
   (`gq q`). The mass hypothesis is therefore needed for `W true k (L'.map (scale g))` with `L'` a sublist of the real items,
   or equivalently with densities lowered to `0`. The moments need nothing new (`M_sublist`). For the mass, a

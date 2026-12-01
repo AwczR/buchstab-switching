@@ -22,17 +22,12 @@ structure Ctx (S : OrdSeg) (N : ℕ) : Prop where
   L_ge : S.L1 ≤ Real.log N
   z_ge : exp 20 ≤ exp (S.Z * Real.log N / 4536)
   zl_ge : Real.log (exp (S.Z * Real.log N / 4536)) ≤ S.zl
-  z_le : exp (S.Z * Real.log N / 4536) ≤ exp 54
   t_le : ((S.t0 : ℚ) : ℝ) ≤ endpoint (gOf (primesDesc (exp (S.Z * Real.log N / 4536))))
     (primesDesc (exp (S.Z * Real.log N / 4536))).length
   Zs : ∀ r : ℕ, (r : ℝ) ≤ S.Zs N ↔ (r : ℝ) < exp (S.Z * Real.log N / 4536)
 
 theorem ctx (hP : T0Premise) (hS : S.Valid) {N : ℕ} (hN1 : S.L1 ≤ Real.log N)
     (hN2 : Real.log N ≤ S.Λ * S.L1) : S.Ctx N := by
-  have hc := hS.t0_ok
-  unfold t0Chk at hc
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-  obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, -⟩, hzl54⟩, -⟩ := hc
   have hL42 := hS.L1_ge
   have hlog : 0 < Real.log N := by linarith
   have hN0 : 0 < N := by
@@ -59,14 +54,14 @@ theorem ctx (hP : T0Premise) (hS : S.Valid) {N : ℕ} (hN1 : S.L1 ≤ Real.log N
     (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hN2 hZR) (by norm_num)) hS.z_hi
   have hz1 : exp 20 ≤ exp (S.Z * Real.log N / 4536) := exp_le_exp.2 (hS.z_lo.trans hzl1)
   have hz2 : Real.log (exp (S.Z * Real.log N / 4536)) ≤ S.zl := by rw [log_exp]; exact hzl2
-  refine ⟨hN0, hN4, hN1, hz1, hz2, exp_le_exp.2 (hzl2.trans (by exact_mod_cast hzl54)),
+  refine ⟨hN0, hN4, hN1, hz1, hz2,
     t0_ge_chk hP hS.t0_ok hz1 hz2, ?_⟩
   exact Zs_ceil (exp_pos _)
 
 theorem segHyp (hS : S.Valid) {N : ℕ} (C : S.Ctx N) {K : ℤ} {R : ℝ} (hK : (S.Z : ℤ) + 1 ≤ K)
     (hR : S.a * K + smallSlack S.a S.js ≤ R) :
     SegHyp (exp (S.Z * Real.log N / 4536)) S.Z S.js S.zl S.t0 K R :=
-  ⟨C.z_ge, C.z_le, hS.Z_pos, hS.Z_le, C.zl_ge, hS.js_small, hS.js_sorted, C.t_le, hS.js_le, hS.js_Z,
+  ⟨C.z_ge, hS.Z_pos, hS.Z_le, C.zl_ge, hS.js_small, hS.js_sorted, C.t_le, hS.js_le, hS.js_Z,
     hK, hR⟩
 
 lemma v_pos (hS : S.Valid) : 0 < S.v := by

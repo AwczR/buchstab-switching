@@ -26,7 +26,7 @@ def main():
     assert Fr(a, Z) <= t
     zl = Z * Fr(str(L1)) * Fr(str(Lam)) / 4536
     r = Fr(634, 100000)
-    assert t * zl <= (8 + r) * Fr(501, 500) and zl <= 54
+    assert t * zl <= (8 + r) * Fr(501, 500)
     PFX = os.environ.get("SEGPFX", "Seg")
     nsp = "ChenRay.Ray.Packed.%s%02d" % (PFX, nn)
     L = ["import %s" % nsp, "import ChenRay.Rosser.RealiseMass", "import ChenRay.Labels.PrimeWindows", "",
