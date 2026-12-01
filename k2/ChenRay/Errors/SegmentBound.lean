@@ -26,7 +26,7 @@ structure Ctx (S : OrdSeg) (N : ℕ) : Prop where
     (primesDesc (exp (S.Z * Real.log N / 4536))).length
   Zs : ∀ r : ℕ, (r : ℝ) ≤ S.Zs N ↔ (r : ℝ) < exp (S.Z * Real.log N / 4536)
 
-theorem ctx (hP : T0Premise) (hS : S.Valid) {N : ℕ} (hN1 : S.L1 ≤ Real.log N)
+theorem ctx (hP : T0Premise) (hS : S.Base) {N : ℕ} (hN1 : S.L1 ≤ Real.log N)
     (hN2 : Real.log N ≤ S.Λ * S.L1) : S.Ctx N := by
   have hL42 := hS.L1_ge
   have hlog : 0 < Real.log N := by linarith
@@ -58,22 +58,22 @@ theorem ctx (hP : T0Premise) (hS : S.Valid) {N : ℕ} (hN1 : S.L1 ≤ Real.log N
     t0_ge_chk hP hS.t0_ok hz1 hz2, ?_⟩
   exact Zs_ceil (exp_pos _)
 
-theorem segHyp (hS : S.Valid) {N : ℕ} (C : S.Ctx N) {K : ℤ} {R : ℝ} (hK : (S.Z : ℤ) + 1 ≤ K)
+theorem segHyp (hS : S.Base) {N : ℕ} (C : S.Ctx N) {K : ℤ} {R : ℝ} (hK : (S.Z : ℤ) + 1 ≤ K)
     (hR : S.a * K + smallSlack S.a S.js ≤ R) :
     SegHyp (exp (S.Z * Real.log N / 4536)) S.Z S.js S.zl S.t0 K R :=
   ⟨C.z_ge, hS.Z_pos, hS.Z_le, C.zl_ge, hS.js_small, hS.js_sorted, C.t_le, hS.js_le, hS.js_Z,
     hK, hR⟩
 
-lemma v_pos (hS : S.Valid) : 0 < S.v := by
+lemma v_pos (hS : S.Base) : 0 < S.v := by
   unfold v; have := hS.t0_pos; have := hS.vs_pos; positivity
 
-lemma v_le (hS : S.Valid) {N : ℕ} (heven : Even N) (C : S.Ctx N) :
+lemma v_le (hS : S.Base) {N : ℕ} (heven : Even N) (C : S.Ctx N) :
     S.v ≤ sieveVolume N (S.Zs N) := by
   have := sieveVolume_ge heven C.z_ge hS.Z_pos hS.Z_le hS.js_small C.Zs C.t_le
     (by exact_mod_cast hS.t0_pos.le) hS.vs_le
   simpa [v] using this
 
-lemma Mom_nonneg (hS : S.Valid) {N : ℕ} (C : S.Ctx N) (ε : Bool) (K : ℤ) :
+lemma Mom_nonneg (hS : S.Base) {N : ℕ} (C : S.Ctx N) (ε : Bool) (K : ℤ) :
     0 ≤ S.Mom (exp (S.Z * Real.log N / 4536)) ε K := by
   have H := itemHyp_real (N := 2) even_two C.z_ge hS.Z_pos hS.Z_le hS.js_small
     (Zs_ceil (exp_pos _))
@@ -86,7 +86,7 @@ lemma Mom_nonneg (hS : S.Valid) {N : ℕ} (C : S.Ctx N) (ε : Bool) (K : ℤ) :
   obtain ⟨c', hc', rfl⟩ := List.mem_map.1 hc
   exact mul_nonneg (uw_nonneg _ _) (H.prob.1 y hy c' hc')
 
-lemma Tab_nonneg (hS : S.Valid) {N : ℕ} (C : S.Ctx N) (ε : Bool) (k : ℕ) :
+lemma Tab_nonneg (hS : S.Base) {N : ℕ} (C : S.Ctx N) (ε : Bool) (k : ℕ) :
     0 ≤ S.Tab (exp (S.Z * Real.log N / 4536)) ε k := by
   have H := itemHyp_real (N := 2) even_two C.z_ge hS.Z_pos hS.Z_le hS.js_small
     (Zs_ceil (exp_pos _))
@@ -110,14 +110,14 @@ theorem lower_part (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremise)
     (hL : LabelPremise) (hS : S.Valid) {N : ℕ} (heven : Even N) (C : S.Ctx N) :
     modeVolumeX .linear (N : ℝ) * sieveVolume N (S.Zs N) * (S.lowerMain - S.Elo) ≤
       sievedVonMangoldt .linear N (S.Zs N) := by
-  have SH := segHyp hS C hS.Klo_ge hS.Rlo_ge
+  have SH := segHyp hS.toBase C hS.Klo_ge hS.Rlo_ge
   have hRN : S.Rlo ≤ Real.log N := hS.Rlo_le.trans C.L_ge
   have h := ord_lower_real hGRH hL SH heven C.Zs (hS.L1_ge.trans C.L_ge) hRN
     (hS.Tm_ok _ C.z_ge C.zl_ge)
   have hM := hS.Mlo_ok _ C.z_ge C.zl_ge
-  have hM0 := Mom_nonneg hS C false S.Klo
-  have hv := v_pos hS
-  have hV := v_le hS heven C
+  have hM0 := Mom_nonneg hS.toBase C false S.Klo
+  have hv := v_pos hS.toBase
+  have hV := v_le hS.toBase heven C
   have hX : 0 ≤ modeVolumeX .linear (N : ℝ) := X_nonneg N
   set L := Real.log N
   set c := max (3127 / 500 : ℝ) (43 / 80 * S.Rlo)
@@ -195,11 +195,11 @@ theorem bin_err (hS : S.Valid) {N : ℕ} (heven : Even N) (C : S.Ctx N) {b : OBi
       modeVolumeX .linear (N : ℝ) * sieveVolume N (S.Zs N) * S.Ebin b := by
   have hL42 := hS.L1_ge
   have hX := X_nonneg N
-  have hv := v_pos hS
-  have hV := v_le hS heven C
+  have hv := v_pos hS.toBase
+  have hV := v_le hS.toBase heven C
   have hSb := Sbin_nonneg hj1 (show 0 ≤ S.L1 by linarith)
   have hM := hS.bin_Mp b hb _ C.z_ge C.zl_ge
-  have hM0 := Mom_nonneg hS C true b.K
+  have hM0 := Mom_nonneg hS.toBase C true b.K
   have hMp : 0 ≤ b.Mp := hM0.trans hM
   have hL0 : 0 ≤ Real.log N := by linarith [C.L_ge]
   set L := Real.log N
@@ -308,7 +308,7 @@ theorem bin_part (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremise)
     have := Real.log_lt_log hq0 h2
     rw [log_exp] at this
     exact this.le
-  have SH := segHyp hS C (hS.bin_K b hb) (hS.bin_R b hb)
+  have SH := segHyp hS.toBase C (hS.bin_K b hb) (hS.bin_R b hb)
   have h := ord_upper_sum_real hGRH hL SH heven C.Zs (hL42.trans C.L_ge)
     (hS.bin_Tp b hb _ C.z_ge C.zl_ge) B hQ hRN
   -- main term
@@ -318,11 +318,11 @@ theorem bin_part (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremise)
   have hrec := bin_recip_le hGRH hj1 hja C.L_ge B hInB
   rw [htot] at h
   have hTp0 : 0 ≤ 1 + b.Tp := by
-    have := (Tab_nonneg hS C true b.K.toNat).trans (hS.bin_Tp b hb _ C.z_ge C.zl_ge)
+    have := (Tab_nonneg hS.toBase C true b.K.toNat).trans (hS.bin_Tp b hb _ C.z_ge C.zl_ge)
     linarith
   have hX := X_nonneg N
-  have hv := v_pos hS
-  have hV := v_le hS heven C
+  have hv := v_pos hS.toBase
+  have hV := v_le hS.toBase heven C
   have hV0 : 0 ≤ sieveVolume N (S.Zs N) := hv.le.trans hV
   have hmain : (∑ q ∈ B, 1 / ((q : ℝ) - 1)) * modeVolumeX .linear (N : ℝ) * sieveVolume N (S.Zs N) *
       (1 + b.Tp) ≤ modeVolumeX .linear (N : ℝ) * sieveVolume N (S.Zs N) * (S.Hb b.j * (1 + b.Tp)) := by

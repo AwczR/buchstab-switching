@@ -4,7 +4,7 @@ Input: the JSON of gen_mom.py. Output: ChenRay/Ray/Mom/<Name>/C<i>.lean (steps, 
 checkpoint, kernel checks `runMS … = some …`, `msMetaOk … = true`), the init file I.lean
 (initial row, `initOk`, packed start) and <Name>.lean composing the chunks.
 
-usage: python3 gen_mom_lean.py SEG.json NAME OUTROOT [budget]
+usage: python3 gen_mom_lean.py SEG.json NAME OUTROOT [budget | wX]  (wX: budget X // W)
 """
 import json, sys, os
 
@@ -68,7 +68,7 @@ def metad(s):
 
 def main():
     seg, name, root = sys.argv[1], sys.argv[2], sys.argv[3]
-    budget = int(sys.argv[4]) if len(sys.argv) > 4 else 1300
+    barg = sys.argv[4] if len(sys.argv) > 4 else '1300'   # 'wX': chunk weight X // W (wide slots)
     sys.set_int_max_str_digits(0)
     d = json.load(open(seg))
     assert d['s'] == S
@@ -80,7 +80,8 @@ def main():
     Yt0, Yf0 = y0l[:], y0l[:]
     for st in steps0: Yt0, Yf0 = step(st, Yt0, Yf0, n0)
     B = max(66, MAXB[0] + 1)
-    W = next(w for w in range(128, 1025, 32) if eb + B < w)
+    W = next(w for w in range(128, 4097, 32) if eb + B < w)
+    budget = max(200, int(barg[1:]) // W) if barg.startswith('w') else int(barg)
     steps = d['steps']; n = d['K'] + 1
     qn, qd = d['q']
     y = [2 ** S]
@@ -170,7 +171,9 @@ def main():
           "    t0 (t0_ge_chk hP t0_ok hz1 hz2) alpha (by unfold alpha; norm_num) qn qd (by decide) (by decide)",
           "    q_ok rr r_ok %d js _ _ _ _ %d smalls_ok cells_ok (by unfold t0 Z; norm_num)" % (d['k2s'], a),
           "    (by rw [List.take_append_drop, List.take_append_drop]; exact metas_ok) y0 y0_eq fit_ok init_ok",
-          "    Yfin (by rw [List.take_append_drop]; exact run_all)", "",
+          "    Yfin (by rw [List.take_append_drop]; exact run_all)", ""]
+    if d.get('alam', d['Lam']) == d['Lam']:   # alpha = (1 - σ) zl / (Z (1 - η)): the real moments follow
+        L += [
           "/-- Support moments (`σ = %s`) of the real weights `p^(-σ)` on the real items. -/" % d['sigma'],
           "theorem real_mom_bound (hP : T0Premise) (hL : LabelPremise) {z : ℝ} (hz1 : Real.exp 20 ≤ z)",
           "    (hz2 : Real.log z ≤ zl) :",
@@ -180,8 +183,8 @@ def main():
           "          ((slot " + str(W) + " (if ε then Yfin.1 else Yfin.2) kk.toNat : ℝ) / 2 ^ 40) :=",
           "  fun ε kk hk => (real_mom_le hL hz1 (by unfold Z; norm_num) (by unfold Z; norm_num) hz2",
           "    (by norm_num) (by unfold alpha zl Z; push_cast; norm_num) (by unfold alpha; norm_num) js ε kk).trans",
-          "    (mom_bound_z hP hz1 hz2 ε kk hk)",
-          "", "end %s" % ns]
+          "    (mom_bound_z hP hz1 hz2 ε kk hk)", ""]
+    L += ["end %s" % ns]
     open(os.path.join(root, "%s.lean" % name), "w").write("\n".join(L) + "\n")
     print(name, "chunks", m, cuts, "final logM", d['logMt'], d['logMf'])
 

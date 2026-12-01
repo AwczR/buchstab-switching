@@ -8,7 +8,12 @@ hi = c/Z, lo = max((c-1)/Z, t0), and unscaled weight sum <= m_c r^c.
 Scaling: alpha = (1-sigma) Lam L1 / (K0 (1-eta)); q >= e^{-alpha} (1/q <= Taylor_8(alpha)),
 r >= e^{alpha} (r (1-alpha/64)^64 >= 1).
 Singles: c_u >= p^{-sigma} (c_u^2 p^{2 sigma} >= 1), scaled bound c_u q^j.
-Usage: gen_mom.py L1 Lam zf k2sigma K out.json   (k2sigma = 2 sigma in {0,1,2})"""
+Optional ALAM (default Lam): the scaling uses alpha = (1-sigma) ALAM L1 / (K0 (1-eta)) while t0 (the cells)
+stays that of the whole segment [L1, Lam L1]; ALAM = 1 gives the bottom-end DP used by the
+scale-covariant ordinary certificate (`OrdCertS`).
+There is no log-bin width here: costs are in units h1 = L1/K0 fixed by the Lean mass/label structure,
+and the slot count n = K + 1 does not grow with L1 (the Python moment DP's hg has no counterpart).
+Usage: gen_mom.py L1 Lam zf k2sigma K out.json [ALAM]   (k2sigma = 2 sigma in {0,1,2})"""
 import sys, math, json
 from fractions import Fraction as Fr
 sys.path.insert(0, '/home/claude/indep'); sys.path.insert(0, '/mnt/project-files/ray-analysis/code')
@@ -59,7 +64,8 @@ def main():
     L1 = Fr(sys.argv[1]); Lam = Fr(sys.argv[2]); zf = float(sys.argv[3]); k2s = int(sys.argv[4]); K = int(sys.argv[5])
     sig = Fr(k2s, 2)
     n = K + 1
-    alpha = (1 - sig) * Lam * L1 / (K0 * (1 - ETA))
+    alam = Fr(sys.argv[7]) if len(sys.argv) > 7 else Lam
+    alpha = (1 - sig) * alam * L1 / (K0 * (1 - ETA))
     h1 = float(L1) / K0
     Z = int(math.floor(zf * 1512)) * (K0 // 1512)
     q = up(1 / tay(alpha, 8)) if alpha > 0 else Fr(1)
@@ -118,7 +124,7 @@ def main():
     af = float(alpha)
     lt = math.log(Yt[K] / 2 ** S) + af * K
     lf = math.log(Yf[K] / 2 ** S) + af * K
-    out = dict(L1=str(L1), Lam=str(Lam), zf=zf, sigma=str(sig), k2s=k2s, K=K, s=S, Z=Z,
+    out = dict(L1=str(L1), Lam=str(Lam), alam=str(alam), zf=zf, sigma=str(sig), k2s=k2s, K=K, s=S, Z=Z,
                alpha=[alpha.numerator, alpha.denominator], q=[q.numerator, q.denominator],
                r=[r.numerator, r.denominator], t0=[t0.numerator, t0.denominator],
                a=min(s['c'] for s in steps if s['kind'] == 'cell') - 1, nS=n1,

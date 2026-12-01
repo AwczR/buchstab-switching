@@ -55,14 +55,14 @@ def mass(k2, nn):
     seg = open(f'{k2}/ChenRay/Ray/Packed/Seg{nn}.lean').read()
     yname = re.search(r'def Yfin : ℕ × ℕ := (\w+)', seg).group(1)
     chunks = sorted(glob.glob(f'{k2}/ChenRay/Ray/Packed/Seg{nn}/C*.lean'))
-    m = re.search(r'seg_mass_bound n 40 48 .*? js _ _ _ _ (\d+)', real, re.S)
+    m = re.search(r'seg_mass_bound n 40 (\d+) .*? js _ _ _ _ (\d+)', real, re.S)
     take = int(re.search(r'steps\.take (\d+)', real).group(1))
     return dict(t0=_rat(real, 't0'), Z=_nat(real, 'Z'), zl=_rat(real, 'zl'),
                 n=_nat(_find(chunks, 'n'), 'n'), Y=_pair(_find(chunks, yname), yname),
-                a=int(m.group(1)), take=take)
+                b=int(m.group(1)), a=int(m.group(2)), take=take)
 
-def mom(k2, nn):
-    base = f'{k2}/ChenRay/Ray/Mom/S{nn}s0'
+def mom(k2, nn, suf='s0'):
+    base = f'{k2}/ChenRay/Ray/Mom/S{nn}{suf}'
     if not os.path.exists(base + '.lean'): return None
     top = open(base + '.lean').read()
     if 'real_mom_bound' not in top and 'mom_bound_z' not in top: return None
@@ -293,7 +293,7 @@ theorem tab_z (hP : T0Premise) : ∀ z, exp 20 ≤ z → Real.log z ≤ (D.zl : 
     D.toSeg.Tab z true k ≤ (slot 96 {Sg}.Yfin.1 k : ℝ) / 2 ^ 40 ∧
     D.toSeg.Tab z false k ≤ (slot 96 {Sg}.Yfin.2 k : ℝ) / 2 ^ 40 := by
   intro z hz1 hz2
-  have h := seg_tab_bound {Sg}.n 40 48 (by decide) (by norm_num) (by norm_num)
+  have h := seg_tab_bound {Sg}.n 40 {m['b']} (by decide) (by norm_num) (by norm_num)
     (winHyp_primes (primesDesc z) (Z := {Sg}.Z) (by decide) fun p hp => by
       have := primesDesc_ge z p hp; unfold {Sg}.Z; omega)
     {Sg}.t0 (t0_ge_chk hP {Sg}.t0_ok hz1 hz2) {Sg}.js _ _ _ _ {m['a']}

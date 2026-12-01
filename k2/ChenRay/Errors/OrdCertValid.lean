@@ -170,28 +170,34 @@ theorem valid_of_chk (D : OSegQ) {aLo E : ℚ} (hB : D.basicChk aLo E = true)
   have haR : D.toSeg.a = (D.aQ : ℝ) := toSeg_a D
   have hsl' : smallSlack (D.aQ : ℝ) D.js ≤ 0 := by rw [← haR]; exact hsl
   have hbinsD : ∀ c ∈ D.bins, D.binChk c = true := hbins
-  refine ⟨hZeq, hZpos, hZle, smallJs_of_eq hjs, hsort, ?_, fun jp hjp => (hjle jp hjp).2, ht0, ht0p,
-    hvsp, hvsle,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro jp hjp
+  have hjsle : ∀ jp ∈ D.toSeg.js, ((jp.1 - 1 : ℕ) : ℝ) ≤ 2 * (D.toSeg.t0 * D.toSeg.Z) := by
+    intro jp hjp
     have := (hjle jp hjp).1
     show (((jp.1 - 1 : ℕ) : ℚ) : ℝ) ≤ 2 * ((D.t0 : ℝ) * (D.Z : ℝ))
     exact_mod_cast this
-  · have h := (Rat.cast_le (K := ℝ)).2 hL1; push_cast at h; exact h
-  · show (20 : ℝ) ≤ (D.Z : ℝ) * (D.L1 : ℝ) / 4536; exact_mod_cast hzlo
-  · show (D.Z : ℝ) * ((D.Λ : ℝ) * (D.L1 : ℝ)) / 4536 ≤ (D.zl : ℝ); exact_mod_cast hzhi
-  · show (D.Z : ℤ) + 1 ≤ (D.Klo : ℤ); exact_mod_cast hKlo
-  · rw [haR]
-    have h1 : (D.aQ : ℝ) * (D.Klo : ℝ) ≤ (D.Rlo : ℝ) := by exact_mod_cast hRlo
-    change (D.aQ : ℝ) * (((D.Klo : ℤ) : ℝ)) + smallSlack (D.aQ : ℝ) D.js ≤ (D.Rlo : ℝ)
-    push_cast; linarith
-  · show (D.Rlo : ℝ) ≤ (D.L1 : ℝ); exact_mod_cast hRloL
-  · intro z hz1 hz2
+  have hTm : ∀ z, exp 20 ≤ z → Real.log z ≤ D.toSeg.zl →
+      D.toSeg.Tab z false D.toSeg.Klo.toNat ≤ D.toSeg.Tm := by
+    intro z hz1 hz2
     show D.toSeg.Tab z false ((D.Klo : ℤ).toNat) ≤ (D.Tm : ℝ)
     rw [Int.toNat_natCast]
     refine (hTab z hz1 hz2 D.Klo hKn).2.trans ?_
     have : (((slot 96 YM.2 D.Klo : ℚ) / 2 ^ 40 : ℚ) : ℝ) ≤ (D.Tm : ℝ) := by exact_mod_cast hTm
     push_cast at this; exact this
+  have hbj : D.toSeg.bins.map OBin.j = List.range' D.toSeg.jlo (D.toSeg.Yc - D.toSeg.jlo) := by
+    show (D.bins.map OBinQ.toOBin).map OBin.j = _
+    rw [List.map_map]; exact hbinsj
+  refine ⟨⟨hZeq, hZpos, hZle, smallJs_of_eq hjs, hsort, hjsle, fun jp hjp => (hjle jp hjp).2, ht0,
+    ht0p, hvsp, hvsle, ?_, ?_, ?_, ?_, hTm, hbj, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have h := (Rat.cast_le (K := ℝ)).2 hL1; push_cast at h; exact h
+  · show (20 : ℝ) ≤ (D.Z : ℝ) * (D.L1 : ℝ) / 4536; exact_mod_cast hzlo
+  · show (D.Z : ℝ) * ((D.Λ : ℝ) * (D.L1 : ℝ)) / 4536 ≤ (D.zl : ℝ); exact_mod_cast hzhi
+  · show (D.Z : ℤ) + 1 ≤ (D.Klo : ℤ); exact_mod_cast hKlo
+  rotate_left 3
+  · rw [haR]
+    have h1 : (D.aQ : ℝ) * (D.Klo : ℝ) ≤ (D.Rlo : ℝ) := by exact_mod_cast hRlo
+    change (D.aQ : ℝ) * (((D.Klo : ℤ) : ℝ)) + smallSlack (D.aQ : ℝ) D.js ≤ (D.Rlo : ℝ)
+    push_cast; linarith
+  · show (D.Rlo : ℝ) ≤ (D.L1 : ℝ); exact_mod_cast hRloL
   · intro z hz1 hz2
     show D.toSeg.Mom z false (D.Klo : ℤ) ≤ (D.Mlo : ℝ)
     have h1 := hMom z hz1 hz2 false (D.Klo : ℤ) (by rw [Int.toNat_natCast]; exact hKo)
@@ -199,8 +205,6 @@ theorem valid_of_chk (D : OSegQ) {aLo E : ℚ} (hB : D.basicChk aLo E = true)
     simp only [Bool.false_eq_true, ite_false] at h1
     refine h1.trans ((mom_pow_le hα D.Klo _).trans ?_)
     exact_mod_cast hMlo
-  · show (D.bins.map OBinQ.toOBin).map OBin.j = _
-    rw [List.map_map]; exact hbinsj
   all_goals first
     | (intro b hb
        obtain ⟨c, hc, rfl⟩ := mem_toSeg_bins hb

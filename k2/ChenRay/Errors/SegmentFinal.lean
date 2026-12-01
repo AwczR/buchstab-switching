@@ -16,7 +16,7 @@ namespace OrdSeg
 
 variable {S : OrdSeg}
 
-lemma mem_bins_j (hS : S.Valid) {j : ℕ} : j ∈ S.bins.map OBin.j ↔ S.jlo ≤ j ∧ j < S.Yc := by
+lemma mem_bins_j (hS : S.Base) {j : ℕ} : j ∈ S.bins.map OBin.j ↔ S.jlo ≤ j ∧ j < S.Yc := by
   rw [hS.bins_j, List.mem_range'_1]; omega
 
 /-! ## The medium primes -/
@@ -42,7 +42,7 @@ theorem medium_split (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremis
     simp only [M, mediumPrimesReal, Finset.mem_filter, Finset.mem_range] at hq
     obtain ⟨-, hp, hndvd, hZq, hqY⟩ := hq
     have hq0 : (0 : ℝ) < q := by exact_mod_cast hp.pos
-    rw [List.mem_toFinset, mem_bins_j hS]
+    rw [List.mem_toFinset, mem_bins_j hS.toBase]
     have hzq : exp (S.Z * L / 4536) ≤ q := by
       by_contra h
       exact absurd ((C.Zs q).2 (lt_of_not_ge h)) (not_le.2 hZq)
@@ -76,7 +76,7 @@ theorem medium_split (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHPremis
         (S.Hb b.j * (1 + b.Tp) + S.Ebin b)).sum := by
     apply List.sum_le_sum
     intro b hb
-    have hjb : S.jlo ≤ b.j := ((mem_bins_j hS).1 (List.mem_map_of_mem hb)).1
+    have hjb : S.jlo ≤ b.j := ((mem_bins_j hS.toBase).1 (List.mem_map_of_mem hb)).1
     exact bin_part hGRH hL hS heven C hb hjb
   rw [List.sum_map_mul_left, List.sum_map_add] at h3
   linarith
@@ -90,7 +90,7 @@ lemma Zs_ge (N : ℕ) : exp (S.Z * Real.log N / 4536) - 1 ≤ S.Zs N := by
     intro h; rw [Nat.ceil_eq_zero] at h; linarith [exp_pos (S.Z * Real.log N / 4536)])
   rw [Nat.cast_sub h2, Nat.cast_one]; linarith
 
-theorem square_part (hS : S.Valid) {N : ℕ} (heven : Even N) (C : S.Ctx N) :
+theorem square_part (hS : S.Base) {N : ℕ} (heven : Even N) (C : S.Ctx N) :
     ∑ q ∈ largePrimesReal N (S.Zs N),
         ∑ p ∈ (sievedPrimesReal N (S.Zs N)).filter (fun p => q ^ 2 ∣ N - p),
           primeShiftWeight .linear N p ≤
@@ -163,13 +163,13 @@ theorem ord_segment_bound (hGRH : BuchstabSwitchingK2.CitedPremises.UpstreamGRHP
     modeVolumeX .linear (N : ℝ) * sieveVolume N (S.Zs N) *
         (S.lowerMain - S.halfMain - S.sqT - S.endT - S.errOrd) ≤
       ordinaryScore .linear N (S.Zs N) Y := by
-  have C := ctx hP hS hN1 hN2
+  have C := ctx hP hS.toBase hN1 hN2
   have hlow := lower_part hGRH hL hS heven C
   have hmed := medium_split hGRH hL hS heven C hY
-  have hsq := square_part hS heven C
+  have hsq := square_part hS.toBase heven C
   have hvm := vonMangoldt_sub_sievedPrimes_le .linear (show 2 ≤ N by have := C.N4; omega)
     (Z := S.Zs N)
-  have hend := endpoint_discrepancy_le .linear (N := N) hS.L1_ge hN1 (v_pos hS) (v_le hS heven C)
+  have hend := endpoint_discrepancy_le .linear (N := N) hS.L1_ge hN1 (v_pos hS.toBase) (v_le hS.toBase heven C)
   simp only [show modeWeightMax .linear = 1 from rfl, show modeNormConst .linear = 2 from rfl]
     at hvm hend
   have hL0 : 0 ≤ Real.log N := by linarith [hS.L1_ge]

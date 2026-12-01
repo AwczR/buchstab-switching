@@ -100,8 +100,8 @@ noncomputable def errOrd : ℝ := S.Elo + 1 / 2 * (S.bins.map S.Ebin).sum
 /-- The sieve level `Zs = ⌈z⌉₊ - 1`, `z = exp(Z log N / 4536)`. -/
 noncomputable def Zs (N : ℕ) : ℝ := ((⌈exp (S.Z * Real.log N / 4536)⌉₊ - 1 : ℕ) : ℝ)
 
-/-- The hypotheses on the segment data (none depends on `N`). -/
-structure Valid : Prop where
+/-- The hypotheses on the segment data shared by both certificate forms (none depends on `N`). -/
+structure Base : Prop where
   Z_eq : S.Z = 3 * S.jlo
   Z_pos : 0 < S.Z
   Z_le : S.Z + 2 ≤ 3001
@@ -117,16 +117,20 @@ structure Valid : Prop where
   z_lo : 20 ≤ S.Z * S.L1 / 4536
   z_hi : S.Z * (S.Λ * S.L1) / 4536 ≤ S.zl
   Klo_ge : (S.Z : ℤ) + 1 ≤ S.Klo
-  Rlo_ge : S.a * S.Klo + smallSlack S.a S.js ≤ S.Rlo
-  Rlo_le : S.Rlo ≤ S.L1
   Tm_ok : ∀ z, exp 20 ≤ z → Real.log z ≤ S.zl → S.Tab z false S.Klo.toNat ≤ S.Tm
-  Mlo_ok : ∀ z, exp 20 ≤ z → Real.log z ≤ S.zl → S.Mom z false S.Klo ≤ S.Mlo
   bins_j : S.bins.map OBin.j = List.range' S.jlo (S.Yc - S.jlo)
   bin_K : ∀ b ∈ S.bins, (S.Z : ℤ) + 1 ≤ b.K
-  bin_R : ∀ b ∈ S.bins, S.a * b.K + smallSlack S.a S.js ≤ b.R
-  bin_RL : ∀ b ∈ S.bins, b.R ≤ S.L1 * (1 - ((b.j : ℝ) + 1) / 1512)
   bin_j : ∀ b ∈ S.bins, 3 * (b.j + 1) ≤ 1512
   bin_Tp : ∀ b ∈ S.bins, ∀ z, exp 20 ≤ z → Real.log z ≤ S.zl → S.Tab z true b.K.toNat ≤ b.Tp
+
+/-- The hypotheses of the fixed-level certificate: support levels `R ≥ a K` with `a` at the top of
+the segment, and moment bounds `Mom ≤ M` uniform over the segment. -/
+structure Valid extends Base S : Prop where
+  Rlo_ge : S.a * S.Klo + smallSlack S.a S.js ≤ S.Rlo
+  Rlo_le : S.Rlo ≤ S.L1
+  Mlo_ok : ∀ z, exp 20 ≤ z → Real.log z ≤ S.zl → S.Mom z false S.Klo ≤ S.Mlo
+  bin_R : ∀ b ∈ S.bins, S.a * b.K + smallSlack S.a S.js ≤ b.R
+  bin_RL : ∀ b ∈ S.bins, b.R ≤ S.L1 * (1 - ((b.j : ℝ) + 1) / 1512)
   bin_Mp : ∀ b ∈ S.bins, ∀ z, exp 20 ≤ z → Real.log z ≤ S.zl → S.Mom z true b.K ≤ b.Mp
 
 end OrdSeg

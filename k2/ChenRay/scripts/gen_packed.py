@@ -4,6 +4,10 @@ Input: a schedule JSON (steps with kind/j/E/N/IP and p, or m and ratio; K) from 
 Output: ChenRay/Ray/Packed/Seg<NN>/C<i>.lean, each holding one chunk of steps, its metadata,
 the checkpoint after it, and the kernel checks `run … = some …`, `metaOk … = true`.
 
+The slot bound `b` (every slot `< 2^b`) is 48 unless some slot needs more (large `L1`: the scaled
+tails of the low label cells reach `2^12`); then the least `b` that fits and passes `okStep` is used,
+and `run 96 n 40 b` is emitted (gen_real / gen_ordcert read `b` back from `<PFX><NN>.lean`).
+
 usage: python3 gen_packed.py SEG.json NN OUTROOT [budget]
 """
 import json, sys, os
@@ -51,8 +55,8 @@ class Packed:
         IP = int(st['IP'])
         return tuple(self.ceil(S, IP * self.ceil(S, self.numer(st, Y[0], Y[1], e))) for e in (True, False))
 
-    def fits(self, x):
-        return x & ((2 ** W - 2 ** B) * self.ones) == 0
+    def fits(self, x, b=None):
+        return x & ((2 ** W - 2 ** (B if b is None else b)) * self.ones) == 0
 
 
 def lit(v):
@@ -89,6 +93,15 @@ def main():
         acc += w
     cuts.append(len(steps))
     P = Packed(n); Y = (0, 0)
+    global B
+    for st in steps:   # first pass: the least slot bound b >= 48
+        Y = P.step(st, Y)
+        while not (P.fits(Y[0], B) and P.fits(Y[1], B)): B += 1
+    for st in steps:   # okStep side conditions
+        Es = sum(int(e) for e in st['E']); IP = int(st['IP'])
+        assert Es * 2 ** B + Es * 2 ** S + 2 ** S <= 2 ** W, ('okStep', B)
+        assert IP * ((Es * 2 ** B + Es * 2 ** S) // 2 ** S + 1) + 2 ** S <= 2 ** W, ('okStep IP', B)
+    Y = (0, 0)
     ns = "ChenRay.Ray.Packed.%s%02d" % (PFX, nn)
     out = os.path.join(root, "%s%02d" % (PFX, nn)); os.makedirs(out, exist_ok=True)
     for c in range(len(cuts) - 1):
@@ -107,7 +120,7 @@ def main():
               "def Y%d : ℕ × ℕ :=\n  (%s,\n   %s)" % (c + 1, lit(Y[0]), lit(Y[1])), "",
               "theorem meta%d_ok : metaOk n 40 steps%d meta%d = true := by decide +kernel" % (c, c, c), "",
               "set_option maxRecDepth 100000 in",
-              "theorem run%d : run 96 n 40 48 steps%d Y%d = some Y%d := by decide +kernel" % (c, c, c, c + 1), "",
+              "theorem run%d : run 96 n 40 %d steps%d Y%d = some Y%d := by decide +kernel" % (c, B, c, c, c + 1), "",
               "end %s" % ns]
         open(os.path.join(out, "C%d.lean" % c), "w").write("\n".join(L) + "\n")
     m = len(cuts) - 1
@@ -125,14 +138,14 @@ def main():
     for c in range(1, m):
         proof = "(metaOk_append _ _ _ _ _ _ %s meta%d_ok)" % (proof, c)
     L += ["  exact %s" % proof, "",
-          "theorem run_all : run 96 n 40 48 steps (0, 0) = some Yfin := by",
+          "theorem run_all : run 96 n 40 %d steps (0, 0) = some Yfin := by" % B,
           "  unfold steps Yfin",
           "  rw [%s]" % ", ".join(["run_append"] * (m - 1)),
           "  rw [show ((0, 0) : ℕ × ℕ) = Y0 from rfl, run0, %s]" % ", ".join(
               "Option.bind_some, run%d" % c for c in range(1, m)), "",
           "end %s" % ns]
     open(os.path.join(root, "%s%02d.lean" % (PFX, nn)), "w").write("\n".join(L) + "\n")
-    print("seg", nn, "chunks", m, cuts)
+    print("seg", nn, "chunks", m, cuts, "b", B)
 
 
 if __name__ == '__main__':
