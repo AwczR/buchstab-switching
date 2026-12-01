@@ -296,17 +296,17 @@ noncomputable def segMItems (e : ℕ → ℝ) (Z N : ℕ) (α : ℝ) (k : ℕ) (
   mlabelList e Z (fun c => exp (α * c)) N ++ msmallItems k js
 
 /-- Moments of the real items of a segment from a successful packed moment run. -/
-theorem seg_mom_bound (n s b : ℕ) (hn : 1 ≤ n) (hs : s ≤ 128) (hb : b ≤ 128) {N : ℕ}
+theorem seg_mom_bound (W n s b : ℕ) (hW : 1 ≤ W) (hn : 1 ≤ n) (hs : s ≤ W) (hb : b ≤ W) {N : ℕ}
     (H : WinHyp e Z N) (t0 : ℚ) (ht0 : (t0 : ℝ) ≤ e N) (α : ℝ) (hα : 0 ≤ α) (q r : ℚ)
     (hq : exp (-α) ≤ q) (hr : exp α ≤ r) (k : ℕ) (js : List (ℕ × ℕ))
     (dsS dsC : List StepData) (msS msC : List MSMeta) (a : ℕ)
     (hS : msSmallsChk k q js dsS msS = true) (hC : msCellsChk Z t0 r (a + 1) dsC msC = true)
     (ha : (a : ℚ) / Z ≤ t0) (hmeta : msMetaOk n s (dsS ++ dsC) (msS ++ msC) = true)
-    (y0 : ℕ) (hy0 : pk 128 (tab (slot 128 y0) n) = y0) (hyb : ∀ k < n, slot 128 y0 k < 2 ^ b)
-    (hinit : ∀ k < n, exp (-α * k) ≤ (slot 128 y0 k : ℝ) / 2 ^ s)
-    (Y : ℕ × ℕ) (hrun : runMS 128 n s b (dsS ++ dsC) (y0, y0) = some Y) :
+    (y0 : ℕ) (hy0 : pk W (tab (slot W y0) n) = y0) (hyb : ∀ k < n, slot W y0 k < 2 ^ b)
+    (hinit : ∀ k < n, exp (-α * k) ≤ (slot W y0 k : ℝ) / 2 ^ s)
+    (Y : ℕ × ℕ) (hrun : runMS W n s b (dsS ++ dsC) (y0, y0) = some Y) :
     ∀ ε (kk : ℤ), kk.toNat < n → M ε kk (segMItems e Z N α k js) ≤
-      exp (α * kk.toNat) * ((slot 128 (if ε then Y.1 else Y.2) kk.toNat : ℝ) / 2 ^ s) := by
+      exp (α * kk.toNat) * ((slot W (if ε then Y.1 else Y.2) kk.toNat : ℝ) / 2 ^ s) := by
   obtain ⟨hFS, hlS⟩ := msSmalls_forall₂ k α hq js dsS msS hS
   obtain ⟨hFC, hlC, hZ⟩ := msCells_forall₂ H ht0 α hr (a + 1) dsC msC (by omega) hC
   rw [Nat.add_sub_cancel] at hFC
@@ -316,13 +316,13 @@ theorem seg_mom_bound (n s b : ℕ) (hn : 1 ≤ n) (hs : s ≤ 128) (hb : b ≤ 
     exact List.rel_append hFS hFC
   have hD := forall₂_msdom n s α _ _ _ hmeta hF
   -- the scaled start table
-  set T0' : Tab := fun _ kk => if kk < n then (slot 128 y0 kk : ℝ) / 2 ^ s else exp (-α * kk)
+  set T0' : Tab := fun _ kk => if kk < n then (slot W y0 kk : ℝ) / 2 ^ s else exp (-α * kk)
     with hT0'
   have hT0'n : ∀ ε kk, 0 ≤ T0' ε kk := by
     intro ε kk; simp only [hT0']; split_ifs <;> positivity
-  have hrun' : runMS 128 n s b (dsS ++ dsC) (pk 128 (tab (slot 128 y0) n), pk 128 (tab (slot 128 y0) n)) =
+  have hrun' : runMS W n s b (dsS ++ dsC) (pk W (tab (slot W y0) n), pk W (tab (slot W y0) n)) =
       some Y := by rw [hy0]; exact hrun
-  have hle := runMS_sound 128 n s b (by norm_num) hn hs hb hD T0' (slot 128 y0) (slot 128 y0)
+  have hle := runMS_sound W n s b hW hn hs hb hD T0' (slot W y0) (slot W y0)
     hT0'n (fun kk hk => ⟨hyb kk hk, hyb kk hk⟩)
     (fun ε kk hk => by simp only [hT0', hk, ↓reduceIte]; cases ε <;> simp) Y hrun'
   -- Rel between unscaled (from 1) and scaled
@@ -384,19 +384,19 @@ theorem seg_mom_bound (n s b : ℕ) (hn : 1 ≤ n) (hs : s ≤ 128) (hb : b ≤ 
   cases ε <;> simpa using this
 
 /-- `seg_mom_bound` with the exponential, initial-row and fit conditions as data checks
-(`W = 128`, `s = 40`, `b = 66`). -/
-theorem seg_mom_bound_chk (n : ℕ) (hn : 1 ≤ n) {N : ℕ} (H : WinHyp e Z N) (t0 : ℚ)
+(any `W ≥ 66`, `s = 40`, `b = 66`). -/
+theorem seg_mom_bound_chk (W : ℕ) (hW : 66 ≤ W) (n : ℕ) (hn : 1 ≤ n) {N : ℕ} (H : WinHyp e Z N) (t0 : ℚ)
     (ht0 : (t0 : ℝ) ≤ e N) (α : ℚ) (hα : 0 ≤ α) (qn qd : ℕ) (hqd : 0 < qd) (hqn : 0 < qn)
     (hqc : expLowChk α 8 ((qd : ℚ) / qn) = true) (r : ℚ) (hrc : expUpChk α 64 r = true)
     (k : ℕ) (js : List (ℕ × ℕ)) (dsS dsC : List StepData) (msS msC : List MSMeta) (a : ℕ)
     (hS : msSmallsChk k ((qn : ℚ) / qd) js dsS msS = true)
     (hC : msCellsChk Z t0 r (a + 1) dsC msC = true)
     (ha : (a : ℚ) / Z ≤ t0) (hmeta : msMetaOk n 40 (dsS ++ dsC) (msS ++ msC) = true)
-    (y0 : ℕ) (hy0 : pk 128 (tab (slot 128 y0) n) = y0) (hfit : fitsB 128 n 66 y0 = true)
-    (hinit : initOk (n - 1) 40 qn qd (slot 128 y0) = true)
-    (Y : ℕ × ℕ) (hrun : runMS 128 n 40 66 (dsS ++ dsC) (y0, y0) = some Y) :
+    (y0 : ℕ) (hy0 : pk W (tab (slot W y0) n) = y0) (hfit : fitsB W n 66 y0 = true)
+    (hinit : initOk (n - 1) 40 qn qd (slot W y0) = true)
+    (Y : ℕ × ℕ) (hrun : runMS W n 40 66 (dsS ++ dsC) (y0, y0) = some Y) :
     ∀ ε (kk : ℤ), kk.toNat < n → M ε kk (segMItems e Z N (α : ℝ) k js) ≤
-      exp ((α : ℝ) * kk.toNat) * ((slot 128 (if ε then Y.1 else Y.2) kk.toNat : ℝ) / 2 ^ 40) := by
+      exp ((α : ℝ) * kk.toNat) * ((slot W (if ε then Y.1 else Y.2) kk.toNat : ℝ) / 2 ^ 40) := by
   have hqR : exp (-(α : ℝ)) ≤ (((qn : ℚ) / qd : ℚ) : ℝ) := by
     have h := le_exp_of_chk hqc
     have hqnR : (0 : ℝ) < qn := by exact_mod_cast hqn
@@ -404,14 +404,14 @@ theorem seg_mom_bound_chk (n : ℕ) (hn : 1 ≤ n) {N : ℕ} (H : WinHyp e Z N) 
     push_cast at h ⊢
     rw [exp_neg, inv_le_comm₀ (exp_pos _) (by positivity), inv_div]; exact h
   have hrR := exp_le_of_chk hrc
-  have hyb : ∀ kk < n, slot 128 y0 kk < 2 ^ 66 :=
-    fitsB_spec 128 n 66 (by norm_num) (by norm_num) (slot 128 y0)
+  have hyb : ∀ kk < n, slot W y0 kk < 2 ^ 66 :=
+    fitsB_spec W n 66 (by omega) (by omega) (slot W y0)
       (fun kk _ => Nat.mod_lt _ (by positivity)) (by rw [hy0]; exact hfit)
-  have hinit' : ∀ kk < n, exp (-(α : ℝ) * kk) ≤ (slot 128 y0 kk : ℝ) / 2 ^ 40 := by
+  have hinit' : ∀ kk < n, exp (-(α : ℝ) * kk) ≤ (slot W y0 kk : ℝ) / 2 ^ 40 := by
     intro kk hk
-    refine init_scaled (n - 1) 40 qn qd (slot 128 y0) α hinit ?_ hqd kk (by omega)
+    refine init_scaled (n - 1) 40 qn qd (slot W y0) α hinit ?_ hqd kk (by omega)
     push_cast at hqR; exact hqR
-  exact seg_mom_bound n 40 66 hn (by norm_num) (by norm_num) H t0 ht0 α (by exact_mod_cast hα)
+  exact seg_mom_bound W n 40 66 (by omega) hn (by omega) hW H t0 ht0 α (by exact_mod_cast hα)
     _ r hqR hrR k js dsS dsC msS msC a hS hC ha hmeta y0 hy0 hyb hinit' Y hrun
 
 end ChenRay.Rosser.Packed
