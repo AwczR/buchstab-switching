@@ -137,7 +137,7 @@ def main():
     assert all(t['kind'] == 'single' for t in steps[:nS]) and all(t['kind'] == 'cell' for t in steps[nS:])
     fr = lambda x: "%d / %d" % (x.numerator, x.denominator)
     L = ["import %s.C%d" % (ns, m - 1), "import ChenRay.Rosser.RealiseMom", "import ChenRay.Labels.PrimeWindows", "import ChenRay.Support.RealMoments", ""] + hdr("the chunks composed, and the segment moment theorem") + [
-         "namespace %s" % ns, "", "open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels ChenRay.Support", "",
+         "namespace %s" % ns, "", "open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels ChenRay.Support", ""] + (["set_option maxRecDepth 100000", ""] if m > 60 else []) + [
          "def steps : List StepData := %s" % cat("steps"), "",
          "def metas : List MSMeta := %s" % cat("meta"), "",
          "def Yfin : ℕ × ℕ := Y%d" % m, "",
