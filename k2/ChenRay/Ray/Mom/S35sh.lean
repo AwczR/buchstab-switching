@@ -1,4 +1,4 @@
-import ChenRay.Ray.Mom.S35sh.C4
+import ChenRay.Ray.Mom.S35sh.C10
 import ChenRay.Rosser.RealiseMom
 import ChenRay.Labels.PrimeWindows
 import ChenRay.Support.RealMoments
@@ -9,20 +9,20 @@ namespace ChenRay.Ray.Mom.S35sh
 
 open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels ChenRay.Support
 
-def steps : List StepData := steps0 ++ steps1 ++ steps2 ++ steps3 ++ steps4
+def steps : List StepData := steps0 ++ steps1 ++ steps2 ++ steps3 ++ steps4 ++ steps5 ++ steps6 ++ steps7 ++ steps8 ++ steps9 ++ steps10
 
-def metas : List MSMeta := meta0 ++ meta1 ++ meta2 ++ meta3 ++ meta4
+def metas : List MSMeta := meta0 ++ meta1 ++ meta2 ++ meta3 ++ meta4 ++ meta5 ++ meta6 ++ meta7 ++ meta8 ++ meta9 ++ meta10
 
-def Yfin : ℕ × ℕ := Y5
+def Yfin : ℕ × ℕ := Y11
 
 theorem metas_ok : msMetaOk n 40 steps metas = true := by
   unfold steps metas
-  exact (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ meta0_ok meta1_ok) meta2_ok) meta3_ok) meta4_ok)
+  exact (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ meta0_ok meta1_ok) meta2_ok) meta3_ok) meta4_ok) meta5_ok) meta6_ok) meta7_ok) meta8_ok) meta9_ok) meta10_ok)
 
 theorem run_all : runMS 160 n 40 67 steps Y0 = some Yfin := by
   unfold steps Yfin
-  rw [runMS_append, runMS_append, runMS_append, runMS_append]
-  rw [run0, Option.bind_some, run1, Option.bind_some, run2, Option.bind_some, run3, Option.bind_some, run4]
+  rw [runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append]
+  rw [run0, Option.bind_some, run1, Option.bind_some, run2, Option.bind_some, run3, Option.bind_some, run4, Option.bind_some, run5, Option.bind_some, run6, Option.bind_some, run7, Option.bind_some, run8, Option.bind_some, run9, Option.bind_some, run10]
 
 def alpha : ℚ := 4290329087 / 90674640000
 

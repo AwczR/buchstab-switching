@@ -1,4 +1,4 @@
-import ChenRay.Ray.Mom.W35s0.C8
+import ChenRay.Ray.Mom.W35s0.C20
 import ChenRay.Rosser.RealiseMom
 import ChenRay.Labels.PrimeWindows
 import ChenRay.Support.RealMoments
@@ -9,20 +9,20 @@ namespace ChenRay.Ray.Mom.W35s0
 
 open ChenRay.Rosser ChenRay.Rosser.Packed ChenRay.Labels ChenRay.Support
 
-def steps : List StepData := steps0 ++ steps1 ++ steps2 ++ steps3 ++ steps4 ++ steps5 ++ steps6 ++ steps7 ++ steps8
+def steps : List StepData := steps0 ++ steps1 ++ steps2 ++ steps3 ++ steps4 ++ steps5 ++ steps6 ++ steps7 ++ steps8 ++ steps9 ++ steps10 ++ steps11 ++ steps12 ++ steps13 ++ steps14 ++ steps15 ++ steps16 ++ steps17 ++ steps18 ++ steps19 ++ steps20
 
-def metas : List MSMeta := meta0 ++ meta1 ++ meta2 ++ meta3 ++ meta4 ++ meta5 ++ meta6 ++ meta7 ++ meta8
+def metas : List MSMeta := meta0 ++ meta1 ++ meta2 ++ meta3 ++ meta4 ++ meta5 ++ meta6 ++ meta7 ++ meta8 ++ meta9 ++ meta10 ++ meta11 ++ meta12 ++ meta13 ++ meta14 ++ meta15 ++ meta16 ++ meta17 ++ meta18 ++ meta19 ++ meta20
 
-def Yfin : ℕ × ℕ := Y9
+def Yfin : ℕ × ℕ := Y21
 
 theorem metas_ok : msMetaOk n 40 steps metas = true := by
   unfold steps metas
-  exact (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ meta0_ok meta1_ok) meta2_ok) meta3_ok) meta4_ok) meta5_ok) meta6_ok) meta7_ok) meta8_ok)
+  exact (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ (msMetaOk_append _ _ _ _ _ _ meta0_ok meta1_ok) meta2_ok) meta3_ok) meta4_ok) meta5_ok) meta6_ok) meta7_ok) meta8_ok) meta9_ok) meta10_ok) meta11_ok) meta12_ok) meta13_ok) meta14_ok) meta15_ok) meta16_ok) meta17_ok) meta18_ok) meta19_ok) meta20_ok)
 
 theorem run_all : runMS 288 n 40 131 steps Y0 = some Yfin := by
   unfold steps Yfin
-  rw [runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append]
-  rw [run0, Option.bind_some, run1, Option.bind_some, run2, Option.bind_some, run3, Option.bind_some, run4, Option.bind_some, run5, Option.bind_some, run6, Option.bind_some, run7, Option.bind_some, run8]
+  rw [runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append, runMS_append]
+  rw [run0, Option.bind_some, run1, Option.bind_some, run2, Option.bind_some, run3, Option.bind_some, run4, Option.bind_some, run5, Option.bind_some, run6, Option.bind_some, run7, Option.bind_some, run8, Option.bind_some, run9, Option.bind_some, run10, Option.bind_some, run11, Option.bind_some, run12, Option.bind_some, run13, Option.bind_some, run14, Option.bind_some, run15, Option.bind_some, run16, Option.bind_some, run17, Option.bind_some, run18, Option.bind_some, run19, Option.bind_some, run20]
 
 def alpha : ℚ := 4290329087 / 45337320000
 
