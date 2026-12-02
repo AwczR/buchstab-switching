@@ -8,6 +8,7 @@ switched moments at α_N = (1 - σ) log N/(4536 (1 - η)) bounded by the convex 
 ALAM = 1) and top (Ray/Mom/W<NN>s0, sh) runs: M_σ(N) <= e^{α_N K} max(s_bottom, s_top), s = e^{-α K} M.
 The support factor is a_N K, a_N = log N/(4536 (1 - η)). Prints one row per segment (worst piece)."""
 import sys, json, math, re
+import mpmath
 import swhi
 
 ETA = 1 / 2000
@@ -41,8 +42,8 @@ def run(jd, width, nn):
         a1 = a + (b - a) * i / npc; b1 = a + (b - a) * (i + 1) / npc
         al = b1 / (4536 * (1 - ETA))
         E = dict(D)
-        E['M0'] = math.exp(al * K) * max(s0b, s0t)
-        E['MH'] = math.exp(al / 2 * K) * max(shb, sht)
+        E['M0'] = mpmath.exp(al * K) * max(s0b, s0t)
+        E['MH'] = mpmath.exp(al / 2 * K) * max(shb, sht)
         E['INFL'] = al * K
         r = swhi.swHi_box(E, a1, b1)
         if params is None:
@@ -51,8 +52,8 @@ def run(jd, width, nn):
         if worst is None or r['swHi'] > worst['swHi']:
             worst = r
     ordLo = float(S['ordLo'])
-    return dict(seg=nn, ordLo=ordLo, T1=worst['T1'], T2=worst['T2'], T3=worst['T3'], swHi=worst['swHi'],
-                net=ordLo - worst['swHi'], piece=worst['piece'], pieces=npc,
+    return dict(seg=nn, ordLo=ordLo, T1=float(worst['T1']), T2=float(worst['T2']), T3=float(worst['T3']),
+                swHi=float(worst['swHi']), net=float(ordLo - worst['swHi']), piece=worst['piece'], pieces=npc,
                 bot_over_top0=s0b / s0t, bot_over_toph=shb / sht)
 
 

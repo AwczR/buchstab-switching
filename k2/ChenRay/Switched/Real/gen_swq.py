@@ -187,13 +187,13 @@ def run(jd, width, nn, only=None):
         Ps.append(piece(C, aq, bq))
         al = float(bq) / (4536 * (1 - 1 / 2000))
         E = dict(D)
-        E['M0'] = math.exp(al * D['K']) * float(C['m0'])
-        E['MH'] = math.exp(al / 2 * D['K']) * float(C['mh'])
+        E['M0'] = mpmath.exp(al * D['K']) * float(C['m0'])
+        E['MH'] = mpmath.exp(al / 2 * D['K']) * float(C['mh'])
         E['M1'] = float(C['m1'])
         E['INFL'] = al * D['K']
         r = swhi.swHi_box(E, float(aq), float(bq), nbf=lambda l: 256,
                           params=[(0.5, 1.0)] * len(Ps[-1]['wts']))
-        model.append(r['swHi'])
+        model.append(float(r['swHi']))
     if only is not None:
         Ps = Ps[:only]
     return C, Ps, model

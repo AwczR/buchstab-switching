@@ -6,6 +6,7 @@ Reads the segment data from the Lean sources (OrdCert/OC, Packed/SegW, Mom/W, Se
 evaluates swHi(L) on a grid of L in [L1, Λ L1], for the envelope parameters (r, ℓ, nb) of explicit.py
 (r ∈ {1/2,1,2,3}, ℓ ∈ {1/2,1,2,4}, nb = 4096), chosen per window by the smallest winE."""
 import sys, re, math, json
+import mpmath
 from fractions import Fraction as Fr
 
 ROOT = '../../'
@@ -88,8 +89,12 @@ def seg(nn):
     S['t0'] = oc_t0(oc)
     S['v'] = S['t0'] * S['vs']
     Zw = int(re.search(r'^def Z : ℕ := (\d+)', pk, re.M).group(1)); zl = qdef(pk, 'zl')
-    R = rd(f'Switched/Real/R{nn}.lean')
-    K = int(re.search(r'^def K : ℤ := (\d+)', R, re.M).group(1))
+    try:
+        R = rd(f'Switched/Real/R{nn}.lean')
+        K = int(re.search(r'^def K : ℤ := (\d+)', R, re.M).group(1))
+    except FileNotFoundError:   # no fixed-level R file: the capacity as gen_real_sw.py
+        nv = lambda p: int(re.search(r'^def n : ℕ := (\d+)', rd(p), re.M).group(1))
+        K = min([nv(f'Ray/Packed/SegW{nn}/C0.lean')] + [nv(f'Ray/Mom/W{nn}{s}/I.lean') for s in ('s0', 'sh', 's1')]) - 1
     Yp = yfin(f'Ray/Packed/SegW{nn}.lean', f'Ray/Packed/SegW{nn}')
     Tg = Fr(slot(96, Yp[0], K), 2 ** 40)
     Ms = {}
@@ -225,9 +230,9 @@ def env(sLoU, sHiU, bCell, r, l, nb):
 
 
 def winE(HQ, qHi, HR, rHi, cE, sE, fE, M0, MH, M1, INFL):
-    q0 = math.sqrt(HQ); qh = math.sqrt(HQ * qHi / 2); r0 = math.sqrt(HR); rh = math.sqrt(HR * rHi / 2)
+    q0 = mpmath.sqrt(HQ); qh = mpmath.sqrt(HQ * qHi / 2); r0 = mpmath.sqrt(HR); rh = mpmath.sqrt(HR * rHi / 2)
     mass = q0 * r0 * M0 + (qh * r0 + q0 * rh) * MH + qh * rh * M1
-    return ((km0 * cE + km1 * fE) * mass + (km0 * sE) * (INFL * mass)) * SCALE / math.pi
+    return ((km0 * cE + km1 * fE) * mass + (km0 * sE) * (INFL * mass)) * SCALE / mpmath.pi
 
 
 GRID = [(r, l) for r in (0.5, 1.0, 2.0, 3.0) for l in (0.5, 1.0, 2.0, 4.0)]
@@ -320,12 +325,12 @@ def swHi_box(D, a, b, nbf=lambda l: math.ceil(256 / l), params=None):
     S = D['S']; d = D['d']; v = float(S['v'])
     Zo = S['Z']; Zw = D['Zw']; bS = float(S['Lam'] * S['L1'])
     lsU = Zw * b / 4536 - 1e-3
-    T1 = (2 * b / v) * math.exp(lsU - a)
+    T1 = (2 * b / v) * mpmath.exp(lsU - a)
     lzL = Zo * a / 4536 - 1e-6
-    hErr = 199 / 5000 * (3 * lzL + 6) * math.exp(-lzL / 2) + 6 * math.exp(-lzL) / lzL + 0.148 * math.exp(-lzL / 2) + \
-        2 * (10 + lsU / 3) * math.exp(-lzL)
-    RV = (Zo * a / (Zw * a - 4.536)) * math.exp(hErr) * math.exp((b / lzL) * math.exp(-lzL) / (1 - 2 * math.exp(-lzL)))
-    El = math.exp(cdivU(d['es'][0], a) / 1e5)
+    hErr = 199 / 5000 * (3 * lzL + 6) * mpmath.exp(-lzL / 2) + 6 * mpmath.exp(-lzL) / lzL + 0.148 * mpmath.exp(-lzL / 2) + \
+        2 * (10 + lsU / 3) * mpmath.exp(-lzL)
+    RV = (Zo * a / (Zw * a - 4.536)) * mpmath.exp(hErr) * mpmath.exp((b / lzL) * mpmath.exp(-lzL) / (1 - 2 * mpmath.exp(-lzL)))
+    El = mpmath.exp(cdivU(d['es'][0], a) / 1e5)
     T2 = (1 + float(D['Tg'])) * (1 + 1 / (El - 2)) * RV * (d['MN'] / F ** 3)
     tot = 0.0; ch = []
     for i, (fd, qI, qH, rI, rH, sI, sH) in enumerate(win_boxes(d, a, b)):
@@ -333,8 +338,8 @@ def swHi_box(D, a, b, nbf=lambda l: math.ceil(256 / l), params=None):
         best = None
         for (r, l) in ([params[i]] if params else GRID):
             cE, sE = env_box(sI, sH, b, r, l, nbf(l))
-            val = winE(HQ, math.exp(qH[1] / 1e5), HR, math.exp(rH[1] / 1e5), cE, sE, sE, D['M0'], D['MH'], D['M1'], D['INFL'])
+            val = winE(HQ, mpmath.exp(qH[1] / 1e5), HR, mpmath.exp(rH[1] / 1e5), cE, sE, sE, D['M0'], D['MH'], D['M1'], D['INFL'])
             if best is None or val < best[0]: best = (val, (r, l))
         tot += best[0] / fd; ch.append(best[1])
-    T3 = (2 * a * math.exp(-a / 2) / v) * tot
+    T3 = (2 * a * mpmath.exp(-a / 2) / v) * tot
     return dict(T1=T1, T2=T2, T3=T3, swHi=T1 + T2 + T3, params=ch)

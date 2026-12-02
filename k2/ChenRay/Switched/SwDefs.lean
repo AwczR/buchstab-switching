@@ -46,8 +46,8 @@ def consP : List (ℕ × ℕ) → List ((ℕ × ℕ) × (ℕ × ℕ))
 /-- `e^t ≥ eLo t` (`t ≥ 0`). -/
 def eLo (t : ℚ) : ℚ := expLoQ t 8 14 80
 
-/-- `e^t ≤ eUp t` (`0 ≤ t ≤ 256`). -/
-def eUp (t : ℚ) : ℚ := expUpQ t 8 14 80
+/-- `e^t ≤ eUp t` (`0 ≤ t ≤ 4096`). -/
+def eUp (t : ℚ) : ℚ := expUpQ t 12 14 80
 
 /-- `e^(-t) ≤ eNeg t` (`t ≥ 0`). -/
 def eNeg (t : ℚ) : ℚ := 1 / eLo t
@@ -195,7 +195,7 @@ def boxQ (B : WBox) (wt : ℚ × ℚ × ℚ) (M0 MH M1 I bC : ℚ) : ℚ :=
 
 /-- The conditions of `box_sound`. -/
 def boxChk (B : WBox) (wt : ℚ × ℚ × ℚ) (bC : ℚ) : Bool :=
-  decide (0 < B.fd ∧ 200000 ≤ B.qL.1 ∧ 200000 ≤ B.rL.1 ∧ B.qH.2 ≤ 25600000 ∧ B.rH.2 ≤ 25600000 ∧
+  decide (0 < B.fd ∧ 200000 ≤ B.qL.1 ∧ 200000 ≤ B.rL.1 ∧ B.qH.2 ≤ 409600000 ∧ B.rH.2 ≤ 409600000 ∧
     B.qL.1 ≤ B.qH.2 ∧ B.rL.1 ≤ B.rH.2 ∧
     0 ≤ wt.1 ∧ 0 ≤ wt.2.1 ∧ 0 ≤ wt.2.2 ∧ 0 < eLo (U B.qL.1 / 2) ∧ 0 < eLo (U B.rL.1 / 2) ∧
     U B.qH.2 / U B.qL.1 ≤ eLo wt.1 ∧ U B.rH.2 / U B.rL.1 ≤ eLo wt.2.1 ∧
@@ -281,8 +281,8 @@ def chk : Bool :=
     1 ≤ P.e0lo ∧ ((P.e0lo - 1 : ℕ) : ℚ) < (C.e0 : ℚ) / F * P.aq * 100000 ∧
     0 < C.v ∧ 0 < eLo (P.aq / 2) ∧ 0 ≤ P.aq - C.Zw * P.bq / 4536 ∧
     0 < eLo (P.aq - C.Zw * P.bq / 4536) ∧ 2 < P.El ∧ 20 ≤ P.uL C ∧ 0 < eLo (P.uL C / 2) ∧
-    2 * P.eu C ^ 2 < 1 ∧ 4536 / 1000 < C.Zw * P.aq ∧ 0 ≤ P.h1 C ∧ P.h1 C ≤ 256 ∧ 0 ≤ P.h2 C ∧
-    P.h2 C ≤ 256 ∧ P.Iq C ≤ 256 ∧ 0 ≤ C.m0 ∧ 0 ≤ C.mh ∧ 0 ≤ C.m1 ∧ 0 ≤ C.Tg ∧ 0 ≤ P.t3) &&
+    2 * P.eu C ^ 2 < 1 ∧ 4536 / 1000 < C.Zw * P.aq ∧ 0 ≤ P.h1 C ∧ P.h1 C ≤ 4096 ∧ 0 ≤ P.h2 C ∧
+    P.h2 C ≤ 4096 ∧ P.Iq C ≤ 4096 ∧ 0 ≤ C.m0 ∧ 0 ≤ C.mh ∧ 0 ≤ C.m1 ∧ 0 ≤ C.Tg ∧ 0 ≤ P.t3) &&
   P.edgeOK C.y P.yI && (C.es.zip P.eI).all (fun eI => P.edgeOK eI.1 eI.2) &&
   (P.boxes.zip P.wts).all (fun Bw => boxChk Bw.1 Bw.2 P.bq) && P.chkT C
 

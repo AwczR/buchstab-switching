@@ -13,7 +13,7 @@ open ChenRay.Support BuchstabSwitchingK2 BuchstabSwitchingK2.FiniteSlabs Real
 
 lemma eLo_le {t : ℚ} (ht : 0 ≤ t) : (eLo t : ℝ) ≤ exp (t : ℝ) := expLoQ_le ht 8 14 80
 
-lemma le_eUp {t : ℚ} (ht : 0 ≤ t) (h : t ≤ 256) : exp (t : ℝ) ≤ (eUp t : ℝ) :=
+lemma le_eUp {t : ℚ} (ht : 0 ≤ t) (h : t ≤ 4096) : exp (t : ℝ) ≤ (eUp t : ℝ) :=
   le_expUpQ ht (by norm_num; exact h) (by norm_num) 80
 
 lemma eNeg_le {t : ℚ} (ht : 0 ≤ t) (hp : 0 < eLo t) : exp (-(t : ℝ)) ≤ (eNeg t : ℝ) :=
@@ -150,11 +150,11 @@ theorem box_sound {B : WBox} {wt : ℚ × ℚ × ℚ} {bC : ℚ} (hB : boxChk B 
   have hqe : exp ((w.qHiU : ℝ) / 100000) ≤ (eUp (U B.qH.2) : ℝ) := by
     refine le_trans (exp_le_exp.2 ?_) (le_eUp (by unfold U; positivity) ?_)
     · rw [U_cast]; exact div_le_div_of_nonneg_right (by exact_mod_cast hqh2) (by norm_num)
-    · unfold U; rw [div_le_iff₀ (by norm_num)]; exact_mod_cast (by omega : B.qH.2 ≤ 256 * 100000)
+    · unfold U; rw [div_le_iff₀ (by norm_num)]; exact_mod_cast (by omega : B.qH.2 ≤ 4096 * 100000)
   have hre : exp ((w.rHiU : ℝ) / 100000) ≤ (eUp (U B.rH.2) : ℝ) := by
     refine le_trans (exp_le_exp.2 ?_) (le_eUp (by unfold U; positivity) ?_)
     · rw [U_cast]; exact div_le_div_of_nonneg_right (by exact_mod_cast hrh2) (by norm_num)
-    · unfold U; rw [div_le_iff₀ (by norm_num)]; exact_mod_cast (by omega : B.rH.2 ≤ 256 * 100000)
+    · unfold U; rw [div_le_iff₀ (by norm_num)]; exact_mod_cast (by omega : B.rH.2 ≤ 4096 * 100000)
   have hqQ0 : (0 : ℝ) ≤ hqQ B Lq := by
     have := eNeg_pos hpq
     have : (0 : ℚ) ≤ hqQ B Lq :=
