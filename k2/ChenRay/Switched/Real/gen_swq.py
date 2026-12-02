@@ -124,6 +124,11 @@ def pdef(i, P):
 HDR = 'import ChenRay.Switched.SwDefs\n'
 
 
+def prs(P):
+    """Binary scale of the probe of `pre` (≈ e^{-aq/2}): 160 significant bits."""
+    return int(float(P['aq']) / 2 / math.log(2)) + 160
+
+
 def probe(nn, C, Ps, scratch):
     """Evaluate T3 and the value of each piece with Lean (`#eval`)."""
     import subprocess, os
@@ -132,7 +137,7 @@ def probe(nn, C, Ps, scratch):
         o += pdef(i, P)
         o += [f'#eval IO.println s!"T3 {i} {{(P{i}.T3 C * 2 ^ 64).ceil}}"',
               f'#eval IO.println s!"V0 {i} {{((P{i}.T1 C + P{i}.T2 C) * 2 ^ 64).ceil}}"',
-              f'#eval IO.println s!"PR {i} {{(P{i}.pre C * 2 ^ 256).ceil}}"', '']
+              f'#eval IO.println s!"PR {i} {{(P{i}.pre C * 2 ^ {prs(P)}).ceil}}"', '']
     path = f'{scratch}/probe{nn}.lean'
     open(path, 'w').write('\n'.join(o))
     env = dict(os.environ)
@@ -148,7 +153,7 @@ def probe(nn, C, Ps, scratch):
     for i, P in enumerate(Ps):
         P['t3'] = Fr(res[('T3', i)], 2 ** 64)
         # val = T1 + T2 + pre * t3 ≤ (V0 + PR * t3) (both rounded up)
-        vals.append(Fr(res[('V0', i)], 2 ** 64) + Fr(res[('PR', i)], 2 ** 256) * P['t3'])
+        vals.append(Fr(res[('V0', i)], 2 ** 64) + Fr(res[('PR', i)], 2 ** prs(P)) * P['t3'])
     return vals
 
 
