@@ -103,7 +103,7 @@ def seg(nn):
         W = int(re.search(r'slot (\d+) \(if ε', ms).group(1))
         al = qdef(ms, 'alpha')
         Ym = yfin(f'Ray/Mom/W{nn}{s}.lean', f'Ray/Mom/W{nn}{s}')
-        Ms[s] = math.exp(float(al) * K) * slot(W, Ym[0], K) / 2 ** 40
+        Ms[s] = mpmath.exp(mpmath.mpf(float(al)) * K) * slot(W, Ym[0], K) / 2 ** 40
     sm = rd(f'Switched/SegMass/S{nn}.lean')
     m = re.search(r'def d : SegData := ⟨(\d+), (\d+), (\d+), (\d+),\s*\[([\d, ]+)\], (\d+)⟩', sm)
     d = dict(L0=int(m.group(1)), L1=int(m.group(2)), hg=int(m.group(3)), y=int(m.group(4)),
